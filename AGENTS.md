@@ -4,40 +4,95 @@ An open-source online store that a merchant runs by talking to an AI assistant. 
 
 ## One orchestrator, one chat per task
 
-- **The orchestrator chat** plans. It splits the project into tickets, tells the maintainer which chats to open, in what order and which can run in parallel, and hands over a paste-ready prompt for each. It leaves the building to the other chats.
-- **Every other chat does one ticket**, then stops. Tickets whose blockers are all closed run in parallel; a blocked ticket waits for its blockers to be merged.
-- **The ticket and this file are the handover.** A new chat starts from them, with no summary of earlier chats needed. When finished, comment on the ticket with what changed and what the next chat should know.
+- **The orchestrator chat** plans. It keeps the task list below current and tells the maintainer which chats to open, in what order, which can run in parallel, and what to paste into each. It leaves the building to the other chats.
+- **Every other chat does one task**, then stops. The maintainer says which, for example "Do Task 2".
+- **This file is the handover.** A new chat starts from its task below, with no summary of earlier chats needed.
 
-`gh issue list` shows where the project stands.
+## Tasks
+
+Say "task" and use these numbers when talking to the maintainer.
+
+| Task | What | When | Status |
+| --- | --- | --- | --- |
+| 1 | Bring minshop in and get it running | First | In progress |
+| 2 | Store designs | After 1, in parallel with 3 and 4 | Waiting |
+| 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Waiting |
+| 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
+| 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
+
+When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
+
+### Task 1: Bring minshop in and get it running
+
+Details are in GitHub issue #1. A small side job, checking names for the project, runs in its own chat (issue #2).
+
+### Task 2: Store designs
+
+- Let the merchant switch design in Admin → Settings and see it on the next page load, with no rebuild. minshop picks the design at build time in `theme.config.json`. Load only the active design's styles, clear cached pages on a switch, and fall back to the default if the saved design is unknown. Record the approach in `docs/adr/`.
+- Add a design built from HyperUI components (MIT, https://github.com/markmead/hyperui; notes in `docs/research/templates.md`), clearly different from minshop's three.
+- Add two more designs for different kinds of shop, such as fashion and electronics. Show the maintainer mock-ups before building these two.
+- Each design is its own folder in `src/themes/` and follows the contract in `CUSTOMIZING.md`, so subagents can build them in parallel.
+
+Done when all six designs switch in the built store without a rebuild, look right on phone and desktop with visible keyboard focus, and the checks pass. Put screenshots on the pull request.
+
+### Task 3: Run the store from an AI assistant
+
+minshop's MCP server (`mcp/src/index.ts`) covers products and orders only.
+
+- Split that file into one file per area first, with no change in behaviour. Subagents can then add areas in parallel.
+- Add tools for store settings, categories, product images, content pages and shipping, with the same validation and cache clearing as Admin. Allow hiding or deleting a product.
+- Deletes affect one named item at a time and are marked destructive.
+- Payment, email and other secret keys stay in Admin: a tool may say whether one is set, never its value.
+- If images can be fetched from a URL, limit type and size, and block private and internal addresses.
+
+Done when a store can be filled and set up over MCP and the changes show in the storefront, visitors without the token cannot see or call these tools, and the checks and `/security-review` pass.
+
+### Task 4: Currencies, and a test on free Cloudflare
+
+- Let the merchant choose a currency in the setup wizard and Admin → Settings; minshop sets it in `src/config.ts`. Use it everywhere prices are shown or charged, including the MCP server's prices.
+- Offer the currencies Stripe supports, including no-decimal (JPY) and three-decimal (KWD) ones. Block a currency change once products or orders exist, with a clear message. Past orders keep the currency they were paid in.
+- Deploy the store and MCP server with demo data to the maintainer's free Cloudflare account. The maintainer signs in; stop and ask if anything needs a payment card. Measure CPU time against the free plan's 10 ms limit (notes in `docs/research/cf-deploy.md`).
+
+Done when USD, JPY and KWD stores show correct prices and send correct amounts to checkout, covered by tests, and the pull request says what worked and what failed on free Cloudflare.
+
+### Task 5: Finish and get v0.1 ready to publish
+
+- Add MCP tools to switch design and to read and set the currency, following Admin's rules.
+- Rename the project to the name the maintainer chose. Keep the credit to minshop.
+- Rewrite the README: what it is, screenshots, the shortest setup path, connecting an AI assistant, and what is untested.
+- Follow that setup path from scratch on a free Cloudflare account and fix what breaks.
+- Run `/code-review` against `docs/brief.md`, `/security-review` on the whole repo, and check Git history for secrets and personal details. Draft the release notes.
+
+Done when a new store has been deployed by following only the README. Making the repo public and publishing the release wait for the maintainer's yes.
 
 ## Keep the maintainer posted
 
 - **Do your one task, then stop and report**: what is done, what is not, and what should go to another chat.
 - **Report at least every 10 minutes while working**, in a line or two: what just finished, what is next.
-- **Being given a ticket is the go-ahead to finish that ticket.** Anything beyond it that could run longer than 10 minutes needs a yes first, with an estimate.
+- **Being given a task is the go-ahead to finish that task.** Anything beyond it that could run longer than 10 minutes needs a yes first, with an estimate.
 - **Give every background job and subagent a 10-minute limit.** At the limit, stop it and report what it produced.
-- **Research only what blocks the ticket.** Answer it with a quick check of the code or official docs, then build.
+- **Research only what blocks the task.** Answer it with a quick check of the code or official docs, then build.
 
 ## Subagents and skills
 
-- **Run subagents in parallel** when a ticket has independent parts, such as separate files, or code and its review. Give each its own files to change. Do small or sequential work yourself.
-- **Use a skill when it fits the work**, and carry on without one when it would not help. `/ask-matt` maps which skill suits which situation. Usual fits: `/implement` for a ticket, `/tdd` for logic, `/impeccable` for storefront design, `/diagnosing-bugs` for a stubborn bug, `/code-review` before merging, `/security-review` for admin access, payments and MCP tokens.
+- **Run subagents in parallel** when a task has independent parts, such as separate files, or code and its review. Give each its own files to change. Do small or sequential work yourself.
+- **Use a skill when it fits the work**, and carry on without one when it would not help. `/ask-matt` maps which skill suits which situation. Usual fits: `/implement` for a task, `/tdd` for logic, `/impeccable` for storefront design, `/diagnosing-bugs` for a stubborn bug, `/code-review` before merging, `/security-review` for admin access, payments and MCP tokens.
 - Some skills only run when the maintainer types them. When one of those would help, say which and why.
 
 ## Read before you
 
-- **plan or write a ticket**: `docs/brief.md`, the goal, scope and decisions.
+- **plan or change a task**: `docs/brief.md`, the goal, scope and decisions.
 - **name something or revisit a choice**: `CONTEXT.md` (the glossary) and `docs/adr/` (decisions and their reasons), where they exist.
 - **rely on a Cloudflare or MCP limit**: `docs/research/`, first-pass notes that nobody has double-checked. They predate the move to minshop, so where they disagree with the working code, follow the code.
 
 ## Working alongside other chats
 
-Several chats work on this repo at once, some in Claude Code and some in Codex, and none can see another's transcript. The repo and its issues are the only shared memory.
+Several chats work on this repo at once, some in Claude Code and some in Codex, and none can see another's transcript. The repo is the only shared memory.
 
-- **Claim a ticket before anything else.** Take an open, unassigned ticket whose blockers are all closed, then run `gh issue edit <number> --add-assignee @me`. An assigned ticket is taken.
-- **Build in your own worktree**, on a branch named `ticket/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request that says `Closes #<number>`.
+- **Before starting, run `git fetch` and look for an existing `task/<number>-...` branch or pull request for your task.** If there is one, another chat has it: stop and tell the maintainer. Otherwise push your branch straight away to claim the task.
+- **Build in your own worktree**, on a branch named `task/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request.
 - **Write down what you settle, in the same piece of work.** A term goes in `CONTEXT.md`, a hard-to-reverse choice in `docs/adr/`, a change of scope in `docs/brief.md`.
-- **When you find work outside your ticket**, open an issue for it and carry on.
+- **When you find work outside your task**, mention it in your report and carry on. The orchestrator decides where it goes.
 - **Merge your own pull request** once tests and code review pass. Changes to admin access or the database wait for the maintainer.
 
 ## Rules for this project
@@ -51,7 +106,7 @@ Several chats work on this repo at once, some in Claude Code and some in Codex, 
 
 ### Issue tracker
 
-Specs and tickets are GitHub issues, handled with `gh`. See `docs/agents/issue-tracker.md`.
+The task list above is the plan. GitHub issues are for bug reports and requests, handled with `gh`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
