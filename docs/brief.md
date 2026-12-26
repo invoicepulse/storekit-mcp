@@ -2,6 +2,12 @@
 
 Written 26 December 2026, before any code existed. It records the goal, the options discussed and a recommended v0.1. It is input to planning, not an instruction to start building. Where an ADR in `docs/adr/` or the published spec disagrees with this brief, the ADR or spec wins.
 
+## Decided since (27 December 2026)
+
+- v0.1 is planned around a demo store. Product sizes and colours are left out.
+- Checkout is WhatsApp only: no online payment and no saved orders. Saved orders come in the next version.
+- The name "StoreKit" is dropped, because it is Apple's in-app purchase framework. The new name is open.
+
 ## 1. Read this first
 
 Build a genuinely usable, open-source toolkit that lets different people launch and manage their own small e-commerce storefronts using an MCP-compatible AI assistant. Storefronts should deploy into each user's own Cloudflare account and be usable within the relevant free-tier allowances at small scale.

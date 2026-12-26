@@ -1,6 +1,13 @@
 # Storefront MCP toolkit
 
-An open-source toolkit for running a small online store by talking to an AI assistant. Each merchant deploys their own copy into their own Cloudflare account, manages it over MCP, and receives orders as prefilled WhatsApp messages. "StoreKit MCP" is a working title.
+An open-source toolkit for running a small online store by talking to an AI assistant. Each merchant deploys their own copy into their own Cloudflare account, manages it over MCP, and receives orders as prefilled WhatsApp messages. The name "StoreKit MCP" is being replaced.
+
+## Keep the maintainer posted
+
+- **Do one task, then stop and report**: what is done, what is not, and what should go to another chat. Wait for a reply before starting the next task.
+- **Report at least every 10 minutes while working**, in a line or two: what just finished, what is next.
+- **Before anything that could run longer than 10 minutes, ask first** and say how long it should take. This covers background jobs, subagents and workflows.
+- **Give every background job a 10-minute limit.** At the limit, stop it and report what it produced.
 
 ## Stages
 
@@ -28,6 +35,7 @@ Several chats work on this repo at once, some in Claude Code and some in Codex, 
 - **Build in your own worktree**, on a branch named `ticket/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request that says `Closes #<number>`.
 - **Write down what you settle, in the same piece of work.** A term goes in `CONTEXT.md`, a hard-to-reverse choice in `docs/adr/`, a change of scope in a comment on the spec issue.
 - **When you find work outside your ticket**, open an issue for it and carry on.
+- **Merge your own pull request** once tests and code review pass. Changes to admin access or the database wait for the maintainer.
 
 ## Rules for this project
 
