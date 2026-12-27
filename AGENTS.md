@@ -14,7 +14,7 @@ Say "task" and use these numbers when talking to the maintainer.
 
 | Task | What | When | Status |
 | --- | --- | --- | --- |
-| 1 | Bring minshop in and get it running | First | In progress |
+| 1 | Bring minshop in and get it running | First | Done |
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Waiting |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Waiting |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
@@ -25,6 +25,12 @@ When you finish, set your task's status to Done in your pull request, and add a 
 ### Task 1: Bring minshop in and get it running
 
 Details are in GitHub issue #1. A small side job, checking names for the project, runs in its own chat (issue #2).
+
+For the next chats:
+
+- **Start with `docs/codebase.md`.** Use Node 22; on this machine it is in `~/.local/share/node22/bin`, so put that first on your `PATH`. Run `npm ci` and `npm ci --prefix mcp` in your worktree.
+- **Admin saves that clear the cache return an error page locally, although the data is saved.** That covers products, categories, navigation, page edits, settings and finishing the setup wizard. Local Wrangler has no `cache.purge`, so `purgeCacheTags` in `src/features/cache/purge.ts` throws after the write. It is minshop's bug ([issue 24](https://github.com/ddyy/minshop/issues/24), with an unmerged fix in PR 25), and that report says deployed stores with caching off, our default, are affected too. We have not changed it.
+- **`npm run verify` needs port 8791 free.** If the D1 test exits right after printing the Worker log, the port is taken: set `D1_TEST_PORT` to another one.
 
 ### Task 2: Store designs
 
@@ -61,6 +67,7 @@ Done when USD, JPY and KWD stores show correct prices and send correct amounts t
 - Rename the project to the name the maintainer chose. Keep the credit to minshop.
 - Rewrite the README: what it is, screenshots, the shortest setup path, connecting an AI assistant, and what is untested.
 - Follow that setup path from scratch on a free Cloudflare account and fix what breaks.
+- Switch on GitHub private vulnerability reporting when the repo goes public, and update `SECURITY.md`.
 - Run `/code-review` against `docs/brief.md`, `/security-review` on the whole repo, and check Git history for secrets and personal details. Draft the release notes.
 
 Done when a new store has been deployed by following only the README. Making the repo public and publishing the release wait for the maintainer's yes.
@@ -82,6 +89,7 @@ Done when a new store has been deployed by following only the README. Making the
 ## Read before you
 
 - **plan or change a task**: `docs/brief.md`, the goal, scope and decisions.
+- **edit code**: `docs/codebase.md`, minshop's map of the code: commands, architecture, invariants, recipes and known traps.
 - **name something or revisit a choice**: `CONTEXT.md` (the glossary) and `docs/adr/` (decisions and their reasons), where they exist.
 - **rely on a Cloudflare or MCP limit**: `docs/research/`, first-pass notes that nobody has double-checked. They predate the move to minshop, so where they disagree with the working code, follow the code.
 
