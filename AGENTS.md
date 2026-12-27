@@ -99,6 +99,8 @@ Several chats work on this repo at once, some in Claude Code and some in Codex, 
 
 - **Before starting, run `git fetch` and look for an existing `task/<number>-...` branch or pull request for your task.** If there is one, another chat has it: stop and tell the maintainer. Otherwise push your branch straight away to claim the task.
 - **Build in your own worktree**, on a branch named `task/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request.
+- **Keep disk use small; this machine is nearly full.** Check `df -h /` before installing. Get packages by copying another worktree's `node_modules` with `cp -al`, which shares the files, then run `npm install` only if the versions differ. Use one working copy per task, and put screenshots, logs and test stores in one folder, `/tmp/task-<number>/`.
+- **Clean up before your final report**: stop the servers you started, then delete your `/tmp/task-<number>/` folder and any extra worktrees whose work is committed. Remove your main worktree once its pull request is merged. Touch only what your own chat created.
 - **Write down what you settle, in the same piece of work.** A term goes in `CONTEXT.md`, a hard-to-reverse choice in `docs/adr/`, a change of scope in `docs/brief.md`.
 - **When you find work outside your task**, mention it in your report and carry on. The orchestrator decides where it goes.
 - **Merge your own pull request** once tests and code review pass. Changes to admin access or the database wait for the maintainer.
