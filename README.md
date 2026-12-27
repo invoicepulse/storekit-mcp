@@ -85,9 +85,9 @@ A few decisions in here are worth reading even if you never deploy a store:
 ```sh
 npm install
 
-# One shot: build, migrate + seed the local DB, and generate the two local
+# One shot: build, migrate the local DB, and generate the two local
 # secrets (SECRETS_KEK + AUTH_SECRET) into .dev.vars
-npm run provision:local -- --seed
+npm run provision:local
 
 npm run dev                        # http://localhost:4321
 ```
@@ -604,7 +604,7 @@ The tier is fixed when the session opens and carried into the Durable Object as 
 
 **Discovery:** set `MCP_URL` on the *storefront* to this endpoint and it is advertised in `llms.txt`, so an agent that finds the store also finds the MCP server. Unset, nothing is advertised — the storefront cannot derive a separate Worker's hostname, and many instances never deploy one.
 
-**Identifiers are prefixed public IDs** (server version 2.0.0, a breaking change from 1.x): every tool takes and returns public IDs, never database row IDs. `get_product`/`update_product` take a `prod_…` ID (a slug also works as a convenience); `get_order`/`fulfill_order` take an `ord_…` ID (legacy hex/UUID order public IDs are still accepted). Numeric IDs are rejected with a clear error. Results are projected DTOs: `id` is the public ID (refunds keep their preserved legacy UUIDs), orders carry a customer-facing `reference` (the token part of `ord_<token>`), and `create_product`/`update_product` return `{ id, slug }`.
+**Identifiers are prefixed public IDs** (server version 2.0.0, a breaking change from 1.x): every tool takes and returns public IDs, never database row IDs. `get_product`/`update_product` take a `prod_…` ID (a slug also works as a convenience); `get_order`/`fulfill_order` take an `ord_…` ID (legacy hex/UUID order public IDs are still accepted). Numeric IDs are rejected with a clear error. Results are projected DTOs: `id` is the public ID (refunds keep their preserved legacy UUIDs), orders carry a customer-facing `reference` (the token part of `ord_<token>`), and `create_product`/`update_product` return `{ id, slug, price }`. Every amount comes twice: as the stored integer (`price_cents`) and as people write it (`"price": "¥1,000"`), always in the store currency, or the order's own for orders. Both write tools refuse a price in any other currency.
 
 The two list tools accept `limit` and `offset` and return the page alongside `total`, `limit`, and `offset`, so clients can walk large catalogs and order histories without one oversized response.
 

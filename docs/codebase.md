@@ -16,8 +16,9 @@ npm run verify     # complete storefront + D1 + MCP green/red gate
 ```
 
 `npm run verify` is the single signal that a change is sound: it runs unit tests,
-full Astro diagnostics, the production build, the clean-room D1 integration, and
-the MCP typecheck/deployment dry run. If it's green, the change holds together.
+full Astro diagnostics, the production build, the clean-room D1 integration
+(including whole USD, JPY, KWD and IDR stores), and the MCP typecheck, deployment
+dry run and price test. If it's green, the change holds together.
 Run it after every meaningful edit, not just at the end.
 
 Other commands: `npm run dev` (astro dev), `npm run preview` (wrangler dev =

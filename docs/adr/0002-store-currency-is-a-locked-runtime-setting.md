@@ -16,5 +16,6 @@ Amounts are kept in the units of Stripe's `amount`, on our own table of decimal 
 - An order keeps the currency it was paid in. Revenue totals count only orders in the store currency, because adding yen to dollars means nothing.
 - Prices round to a step Stripe accepts: 0.010 in the five three-decimal currencies, whole units in króna and Ugandan shilling.
 - Demo products lock the currency like any others. A merchant who loads them and then wants another currency has to delete them first.
+- There is no upgrade step for a store that set its currency in source code, because none has been published with this code. Moving a minshop store that sells in another currency here means writing its `currency` setting before the new version goes live, or its prices would read as dollars.
 - Saved shipping rates keep the number the merchant typed: 5.00 USD becomes 5.000 KWD. Admin asks them to check the rates.
 - Code reads the currency from the request's settings, or from D1. There is no default to fall back on when that read fails: an error page is better than dollar prices in a yen store.

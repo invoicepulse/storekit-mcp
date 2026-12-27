@@ -41,7 +41,8 @@ tail.stdout.setEncoding('utf8').on('data', (chunk) => {
       continue;
     }
     const url = event.event?.request?.url;
-    if (!url) continue;
+    // A Durable Object has its own, much larger, CPU limit.
+    if (!url || event.executionModel === 'durableObject') continue;
     const [tag, index] = (new URL(url).searchParams.get('cpu') ?? '').split('-');
     if (tag !== run) continue;
     samples.get(requests[Number(index)].name).push({ cpu: event.cpuTime, outcome: event.outcome });
