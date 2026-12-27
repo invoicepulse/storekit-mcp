@@ -336,8 +336,14 @@ part of `npm run verify`.
 ## Your theme, and upstream's
 
 `src/themes/default/` belongs to upstream and receives improvements. Your
-theme is a copy of it, created and selected when your store was scaffolded, and
-upstream never writes there.
+theme is a copy of it that upstream never writes to. A fresh clone uses
+`default`, so make the copy before you edit anything:
+
+```bash
+cp -R src/themes/default src/themes/your-store
+```
+
+Then set `theme.config.json` to `{ "theme": "your-store" }`.
 
 That separation is the point: edit your own theme and an upstream change to the
 default can never collide with your work. Editing `default/` directly gives that
@@ -352,14 +358,14 @@ put them.
 The shipped designs are reference implementations, and they are also legitimate
 starting points. Copy one's CONTENTS into your own theme rather than selecting it
 directly — a store that selects `studio` is editing an upstream directory again,
-with all the collision it was scaffolded to avoid:
+with all the collision a copy avoids:
 
 ```bash
-rm -rf src/themes/your-store
+rm -rf src/themes/your-store   # only if you have no edits there to keep
 cp -R src/themes/studio src/themes/your-store
 ```
 
-Leave `theme.config.json` naming `your-store`. Then run the gates:
+Make sure `theme.config.json` names `your-store`. Then run the gates:
 
 ```bash
 npm run theme:check

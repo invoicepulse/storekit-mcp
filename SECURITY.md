@@ -5,8 +5,9 @@ security reports get priority over everything else.
 
 ## Reporting a vulnerability
 
-Open this repository's **Security** tab on GitHub and choose **Report a
-vulnerability**. That opens a private advisory only the maintainer can see.
+Private reporting is not switched on yet, because this repository is not public.
+It has to be on before the first release. Reports will then go through this
+repository's **Security** tab on GitHub, under **Report a vulnerability**.
 
 Include a description, steps to reproduce, and the impact you believe it has.
 Please don't open a public issue for anything exploitable, and don't test

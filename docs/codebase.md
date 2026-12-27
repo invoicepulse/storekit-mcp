@@ -253,7 +253,7 @@ These cost afternoons. Most are in the README "Gotchas" section too.
 
 ## Conventions
 
-- Comments explain *why*, match surrounding density. No attribution in commits.
+- Comments explain *why*, match surrounding density.
 - Colocate tests: `foo.ts` + `foo.test.ts`. Test pure logic; integration (D1/R2)
   is verified against `wrangler dev`.
 - Don't install npm packages without asking. Don't run deploy/publish commands
