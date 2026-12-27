@@ -1,0 +1,32 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * STORE-OWNED. Edit freely — this file belongs to your store.
+ *
+ * One black rule, the merchant's footer links and the store name. The links come
+ * from Admin → Navigation, and there may be none.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="mt-16 border-t border-ink px-4 py-8 text-[0.8125rem] sm:px-6">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4">
+    {
+      model.footerLinks.length > 0 && (
+        <nav aria-label="Footer" class="flex flex-wrap gap-x-6">
+          {model.footerLinks.map((link) => (
+            <a href={link.href} class="py-1.5 underline-offset-4 hover:underline">
+              {link.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+    <span class="text-muted">&copy; {model.storeName}</span>
+  </div>
+</footer>

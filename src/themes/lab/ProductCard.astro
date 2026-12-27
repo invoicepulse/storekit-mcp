@@ -1,0 +1,40 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Lab: a light tile with the name and price inside, above or beside the photo.
+ *
+ * The tile picks its own layout from its width (`.lab-tile` in tokens.css), so the
+ * same card works in the bento and in the row of related products. Keep it one link
+ * and keep the root an `<li>`. Every value on `card` is already resolved.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  /** How wide the photo is drawn, from ProductGrid. */
+  sizes?: string;
+}
+
+const { card, index = 0, headingLevel = 'h2', sizes } = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="lab-tile reveal" style={`animation-delay:${Math.min(index, 8) * 45}ms`}>
+  <a href={card.href} class="lab-face">
+    <div class="lab-text">
+      <Heading class="lab-name">{card.name}</Heading>
+      <p class="lab-price">{card.formattedPrice}</p>
+      {!card.inStock && <span class="lab-lamp lab-out mt-3">Sold out</span>}
+    </div>
+    <div class="lab-stage">
+      <StoreImage
+        image={card.image}
+        fade
+        sizes={sizes}
+        class={`lab-object${card.inStock ? '' : ' opacity-60'}`}
+      />
+    </div>
+  </a>
+</li>

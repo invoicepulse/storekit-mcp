@@ -3,8 +3,10 @@
 These files belong to your store. Upstream will not rewrite them, and you can
 change them without reading the payment, database, or caching code.
 
-Everything here is compiled with the app at deploy time. There is no runtime
-theme engine and no code editor in Admin — you edit source, build, and deploy.
+Every build carries all the designs in `src/themes/`. The merchant picks one in
+**Admin → Settings → Design**, and shoppers see it on their next page, with no
+rebuild. Changing how a design looks, or adding one, is source work: edit, build,
+deploy. (In file names and code a design is called a "theme".)
 
 ## What you own
 
@@ -15,10 +17,12 @@ theme engine and no code editor in Admin — you edit source, build, and deploy.
 | `src/themes/<your-theme>/Header.astro` | Logo, announcement bar, navigation, search, cart and account placement. |
 | `src/themes/<your-theme>/Footer.astro` | Footer navigation and store attribution. |
 | `src/themes/<your-theme>/ProductCard.astro` | Every product card — catalog, category, search, and the "You may also like" row. |
-| `src/themes/<your-theme>/Catalog.astro` | The catalog page at both `/` and `/products`: headings, category links, grid, empty state. |
+| `src/themes/<your-theme>/ProductGrid.astro` | How a list of cards is laid out: catalog, category, and search results. |
+| `src/themes/<your-theme>/Catalog.astro` | The catalog at `/` and `/products`, and every category page: headings, category links, sort, empty state. |
 | `src/themes/<your-theme>/ProductDetail.astro` | The product page: gallery, details, purchase panel, and recommendations. |
 | `src/themes/<your-theme>/ContentPage.astro` | The frame around a merchant's Markdown page. |
-| `src/themes/<your-theme>/tokens.css` | Your theme's design tokens: the `@theme` block (colors, fonts, radii) plus the prose and container scales. |
+| `src/themes/<your-theme>/tokens.css` | Your theme's design tokens: the `@theme` block (colors, fonts, radii), the prose and container scales, and any other CSS the design needs. |
+| `src/themes/<your-theme>/preview.svg` | The small picture of your design in the Admin picker, 320 × 200. |
 
 That is the whole store-owned surface.
 
@@ -31,9 +35,9 @@ controls listed below and change where they sit rather than what they emit.
 ## What you don't own
 
 `src/features/storefront/` is upstream: the presentation models your templates
-receive, and the controls they compose. `src/layouts/Layout.astro`,
-`src/styles/global.css`, and everything under `src/features/` and `src/pages/`
-are application code.
+receive, and the controls they compose. `src/layouts/Layout.astro`, the other
+files in `src/styles/`, and everything under `src/features/` and `src/pages/` are
+application code.
 
 The split is not about trust — your templates are ordinary source with full
 build-time authority. It is about surface area: a visual change should not
@@ -93,6 +97,18 @@ aspect hint that prevents layout shift, and the LCP behavior for the first card
 on a page. Copying its markup to adjust spacing loses all three — wrap it or
 pass `class` instead.
 
+Pass `sizes` too when your tiles are much wider or narrower than a 352px card,
+for example `sizes="(min-width: 64rem) 66vw, 100vw"` on a large opening tile.
+Stores with on-demand image sizes use it to choose the file, and a wrong hint
+means a blurry photo.
+
+## The product grid contract
+
+`ProductGrid.astro` receives `cards`, a list of `ProductCardModel`, and lays them
+out. The catalog, category pages, and search results all use it, so try it with
+any number of cards from 1 to 24 and check that the last row still looks
+deliberate.
+
 ## The shell contract
 
 `Header.astro` and `Footer.astro` receive a `StorefrontShellModel`: store name,
@@ -119,15 +135,16 @@ header changes its positioning context.
 
 ## The catalog contract
 
-`Catalog.astro` receives a `CatalogPageModel`: eyebrow, heading, category links,
-product cards, and finished `sort` and `pagination` models. It runs no queries
+`Catalog.astro` receives a `CatalogPageModel`: eyebrow, heading, trail, category
+links, product cards, and finished `sort` and `pagination` models. It runs no queries
 and reads no query parameters — the loader has already parsed, bounded, and
 validated everything, and tagged the response for cache invalidation.
 
-Two controls to keep:
+Three controls to keep:
 
 | Control | What it owns |
 | --- | --- |
+| `<CatalogTrail>` | The breadcrumb on a category page: its landmark, its name, and `aria-current`. |
 | `<CatalogSort>` | Sort links whose hrefs encode the direction flip and deliberately drop `page`. |
 | `<CatalogPagination>` | The pagination landmark, `aria-current="page"`, and `rel=prev`/`rel=next`. |
 
@@ -135,9 +152,11 @@ Those URLs are not cosmetic: they decide which pages exist, which one is
 canonical, and how many cache entries the catalog occupies. Restyle the controls
 with `class`; don't rebuild their links.
 
-The same `Catalog.astro` renders `/` and `/products`, so one edit changes both —
-which is why sort and page links are built from the current path rather than a
-hardcoded one.
+The same `Catalog.astro` renders `/`, `/products`, and every category page, which is
+why sort and page links are built from the current path rather than a hardcoded
+one. On a category page `model.trail` leads back to the shop and `model.categories`
+holds that category's children. On the catalog the trail is empty and
+`model.eyebrow` is shown instead.
 
 ## The product page contract
 
@@ -153,7 +172,7 @@ presentation, and getting them subtly wrong is invisible on the page.
 
 | Control | What it owns |
 | --- | --- |
-| `<ProductGallery>` | Frame anchors the variant selector scrolls to, and LCP treatment on the first frame only. |
+| `<ProductGallery>` | Frame anchors the variant selector scrolls to, LCP treatment on the first frame only, keyboard access to the photo strip, and thumbnail names. |
 | `<ProductPurchaseForm>` | Form actions and methods, `product_id`/`variant_id`/`extra` field names, sold-out and required states, and `data-fullpage`. |
 
 `data-fullpage` deserves a specific warning. The shell's cart script intercepts
@@ -161,8 +180,9 @@ submits to open the drawer; that attribute is what tells it to stand back so
 Buy now performs a real navigation to `/express`. Rebuild the form without it
 and nothing errors — Buy now just quietly stops working.
 
-Both controls take a `class`. `<ProductGallery>` also takes `soldOutLabel` if
-you want different wording.
+`<ProductGallery>` takes a `class`, and `soldOutLabel` if you want different
+wording. `<ProductPurchaseForm>` takes neither: wrap it in an element of your own
+and style it from `tokens.css`.
 
 ## The content page contract
 
@@ -282,10 +302,20 @@ matters:
   surface; the contract suite enforces the required names for every theme in
   the tree.
 
-Only your active theme's directory is scanned for utilities (inactive themes are
-excluded per build, and generated files under `src/styles/themes/` wire
-that up — never edit or commit them). Classes you add in your theme are
-generated without touching any config file.
+Each design is compiled into its own stylesheet, holding its own utilities and no
+other design's, and a page links only the active one. Generated files under
+`src/styles/themes/` wire that up; never edit or commit them. Classes you add in
+your theme are picked up without touching any config file.
+
+**Put extra CSS in `tokens.css`, never in a `<style>` block or a CSS import in a
+template.** Astro bundles those into the page, so shoppers would download them
+under every design. `npm run theme:check` rejects them. Start your class names
+with your design's id, for example `.acme-hero`. A font or image that `tokens.css`
+points to with a relative `url()` loads only while your design is active.
+
+**Keyboard focus is handled for you** in `src/styles/storefront.css`: one ring,
+with a gap in the page colour so it shows on any background. Set `--focus-ring` to
+recolour it, for the whole design or for one dark area. Never remove it.
 
 Admin is deliberately NOT part of any of this: it compiles its own stylesheet
 (`src/styles/admin.css`) with a frozen palette, so authenticated Admin pages
@@ -308,8 +338,8 @@ The first enforces the import and request-context boundary, following each file
 through its local dependencies — a control that imports a helper that imports a
 binding is caught, not just a direct import.
 
-The second renders your components from their models and asserts what has to
-hold for any design: public IDs rather than row IDs, no stock counts, resolved
+The second renders every design's components from their models and asserts what has
+to hold for any of them: public IDs rather than row IDs, no stock counts, resolved
 image URLs, LCP priority on the first card only, form and landmark semantics,
 and the behavior hooks the cart drawer depends on. It ignores classes, wrappers,
 copy, and layout, so a redesign should pass it unchanged.
@@ -324,6 +354,11 @@ Then look at the result:
 npm run dev
 ```
 
+Add `?design=<your-theme>` to any address to see that design without changing the
+store's setting. This works in `npm run dev` only. Stop the dev server before you
+run the tests or a build in the same folder, and start it again after: they clear
+the package cache it is using.
+
 Check `/`, `/products`, a category, a search result, and a product page, at
 mobile and desktop widths. Try a long product name, a sold-out item, and an
 empty search — those are where card layouts break.
@@ -333,39 +368,26 @@ matches the *default* design byte-for-byte. It exists for upstream extraction
 work. If you have customized anything, it is supposed to fail, and it is not
 part of `npm run verify`.
 
-## Your theme, and upstream's
+## Adding your own design
 
-`src/themes/default/` belongs to upstream and receives improvements. Your
-theme is a copy of it that upstream never writes to. A fresh clone uses
-`default`, so make the copy before you edit anything:
+The shipped designs in `src/themes/` are improved by updates to this project. Keep
+your work in a design of your own, so an update can never collide with it. The ids
+`default`, `studio`, `market`, `corner`, `runway` and `lab` are reserved.
 
-```bash
-cp -R src/themes/default src/themes/your-store
-```
+1. Copy the shipped design closest to what you want:
 
-Then set `theme.config.json` to `{ "theme": "your-store" }`.
+   ```bash
+   cp -R src/themes/default src/themes/your-store
+   ```
 
-That separation is the point: edit your own theme and an upstream change to the
-default can never collide with your work. Editing `default/` directly gives that
-guarantee up.
+2. Add it to the list in `src/features/design/designs.ts`, with a name and one
+   sentence describing it. That is what the merchant reads in Admin.
+3. Replace `preview.svg` with a small picture of your design.
+4. If shoppers should see it before anyone picks a design in Admin, name it in
+   `theme.config.json`: `{ "theme": "your-store" }`. That file also names the
+   design a store falls back to when its saved one no longer exists.
 
-The same rule covers the other shipped designs, `studio/` and `market/`, and
-their ids are reserved along with `default` so upstream always has somewhere to
-put them.
-
-## Starting from Studio or Market
-
-The shipped designs are reference implementations, and they are also legitimate
-starting points. Copy one's CONTENTS into your own theme rather than selecting it
-directly — a store that selects `studio` is editing an upstream directory again,
-with all the collision a copy avoids:
-
-```bash
-rm -rf src/themes/your-store   # only if you have no edits there to keep
-cp -R src/themes/studio src/themes/your-store
-```
-
-Make sure `theme.config.json` names `your-store`. Then run the gates:
+Then run the gates:
 
 ```bash
 npm run theme:check
@@ -373,19 +395,11 @@ npm run test:storefront-contract
 npm run verify
 ```
 
-Provenance: `default`, `studio`, and `market` are original designs written for
-this repository. They embed no third-party assets — every font stack resolves
-to system faces, and Studio's grain texture is an inline SVG authored here — so
-copying one into your theme carries no license or attribution obligation.
-
-Which theme is active is one value:
-
-```json
-{ "theme": "your-store" }
-```
-
-in `theme.config.json`. Change it and rebuild to try another theme;
-`THEME=<id> npm run dev` does the same thing for one command.
+**What you owe when you copy one.** `default`, `studio` and `market` are minshop's
+own designs and embed nothing from elsewhere. `corner` is adapted from HyperUI and
+uses Heroicons, and `runway` and `lab` each include one font under the SIL Open Font
+License. If you copy those, keep the credit comments, the `fonts/OFL.txt` file, and
+their entries in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Resetting a file
 
@@ -401,5 +415,6 @@ so the default is always one command away.
 ## Caching
 
 Template changes take effect on deploy — the deploy purges the previous
-version's HTML. Admin-managed content (products, logo, navigation) purges on its
+version's HTML. Switching design in Admin purges it too, so shoppers get the new
+design on their next page. Admin-managed content (products, logo, navigation) purges on its
 own schedule and needs no template change.

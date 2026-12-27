@@ -55,8 +55,13 @@
    is about imagery, so it takes the width and tightens the top. */
 :root {
   --page-max: 96rem;
-  --page-pad-x: 3rem;
+  --page-pad-x: 1.5rem;
   --page-pad-y: 2rem;
+}
+@media (min-width: 640px) {
+  :root {
+    --page-pad-x: 3rem;
+  }
 }
 
 /*

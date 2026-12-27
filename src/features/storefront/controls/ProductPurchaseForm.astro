@@ -125,7 +125,7 @@ const showAny = model.showAddToCart || model.showBuyNow;
         )}
       </form>
     ) : (
-      <div class="mt-10 flex gap-3">
+      <div class="mt-10 flex flex-wrap gap-3">
         {model.soldOut && (
           <span class="cursor-not-allowed rounded-md border border-line px-8 py-3 text-sm font-medium uppercase tracking-wider text-faint">
             Sold out

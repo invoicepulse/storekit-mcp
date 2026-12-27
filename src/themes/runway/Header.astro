@@ -1,0 +1,83 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+
+/**
+ * STORE-OWNED. Edit freely — this file belongs to your store.
+ *
+ * A white bar that stays at the top: links on the left, the store name in the
+ * middle, search, account and cart on the right. The two sides always get the room
+ * they need and the name gives way, so nothing covers anything else.
+ *
+ * Keep the four Store* controls: the cart drawer, the search form and the menu
+ * button hang on them. `data-cart-open` lives inside <StoreCartControl>.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+// A long list of links stays behind the menu button at every width, instead of
+// being cut short to fit beside the store name.
+const roomForLinks = model.headerLinks.reduce((sum, link) => sum + link.text.length + 4, 0) <= 80;
+// On phones a long name is set smaller, over two lines.
+const longName = !model.logo && model.storeName.length > 12;
+---
+
+{
+  model.announcement && (
+    <div class="bg-brand px-4 py-2.5 text-center text-[0.8125rem] leading-snug text-on-brand">
+      {model.announcement.href ? (
+        <a href={model.announcement.href} class="underline-offset-4 hover:underline">
+          {model.announcement.text}
+        </a>
+      ) : (
+        model.announcement.text
+      )}
+    </div>
+  )
+}
+
+<header class="sticky top-0 z-30 bg-paper">
+  <div class="runway-bar grid h-16 items-center gap-3 px-4 text-[0.8125rem] sm:gap-6 sm:px-6">
+    <nav aria-label="Primary" class="runway-menu flex min-w-0 items-center">
+      <StoreNav
+        links={model.headerLinks}
+        class={roomForLinks ? 'hidden min-w-0 items-center gap-6 xl:flex' : 'hidden'}
+        disclosureClass={roomForLinks ? 'relative xl:hidden' : 'relative'}
+      />
+    </nav>
+    <a
+      href="/"
+      aria-label={model.storeName}
+      class:list={['runway-wordmark block min-w-0 truncate font-serif', longName && 'runway-wordmark-long']}
+    >
+      {
+        model.logo ? (
+          <img src={model.logo.src} alt={model.logo.alt} class="h-8 w-auto max-w-full object-contain sm:h-10 sm:max-w-56" />
+        ) : (
+          model.storeName
+        )
+      }
+    </a>
+    <div class="runway-actions flex items-center justify-end gap-3 sm:gap-6">
+      <StoreSearch
+        action={model.search.action}
+        query={model.search.query}
+        class="hidden min-w-0 lg:block"
+        inputClass="h-9 w-36 border-0 border-b border-ink bg-transparent px-0 text-[0.8125rem] placeholder:text-faint"
+      />
+      <a href={model.search.action} aria-label="Search" class="flex h-11 w-9 items-center justify-center lg:hidden">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.75" />
+          <path d="m13 13 5 5" />
+        </svg>
+      </a>
+      {model.account.enabled && <StoreAccountControl href={model.account.href} class="py-3 underline-offset-4 hover:underline" />}
+      {model.cart.enabled && <StoreCartControl href={model.cart.href} class="inline-flex items-center gap-1 py-3 underline-offset-4 hover:underline" />}
+    </div>
+  </div>
+</header>

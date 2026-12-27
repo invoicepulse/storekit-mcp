@@ -1,0 +1,110 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+
+/**
+ * Lab: a large title, the photo beside a light buying panel, then a data sheet.
+ *
+ * Composition only: every price, URL and image on `model` is already resolved. Keep
+ * <ProductGallery> and <ProductPurchaseForm>, which own the photo links, the field
+ * names and the sold-out states, and keep every `data-` attribute: the page script
+ * uses them to update the price and to share.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="flex flex-wrap items-center gap-1.5 text-[0.9375rem] font-medium">
+  <a href={model.backHref} class="lab-pill gap-2">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="rtl:-scale-x-100" aria-hidden="true">
+      <path d="M13 8H3m4.5-4.5L3 8l4.5 4.5" />
+    </svg>
+    Shop
+  </a>
+  {
+    model.categories.map((category) => (
+      <a href={category.href} class="lab-pill">
+        {category.text}
+      </a>
+    ))
+  }
+</div>
+
+{
+  model.error && (
+    <p class="mt-4 rounded-md bg-amber-50 px-5 py-4 text-amber-900 ring-1 ring-amber-300">{model.error}</p>
+  )
+}
+
+<h1 class="mb-6 mt-5 px-1 font-serif sm:mb-7">
+  {model.name}
+</h1>
+
+<div class="grid items-start gap-(--lab-gap) lg:grid-cols-2">
+  <ProductGallery images={model.images} hero={model.heroImage} soldOut={model.soldOut} class="lab-gallery reveal" />
+
+  <div class="lab-buy reveal flex min-w-0 flex-col rounded-lg bg-surface p-5 sm:p-8" style="animation-delay:70ms">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p
+        class="text-4xl font-semibold tabular-nums tracking-[-0.035em] sm:text-5xl"
+        data-price-display
+        data-base={model.priceCents}
+        data-currency={model.currency}
+      >
+        {model.priceVaries && <span class="text-xl font-medium tracking-normal text-muted">from </span>}
+        {model.formattedPrice}
+      </p>
+      {
+        model.lowStock && (
+          <p data-low-stock class="lab-lamp">
+            Low stock
+          </p>
+        )
+      }
+    </div>
+    {model.digitalDelivery && <p class="mt-3 text-muted">Digital download</p>}
+
+    <ProductPurchaseForm model={purchase} />
+
+    {/* Hidden until the page script confirms the browser can share or copy. */}
+    <button
+      type="button"
+      data-share
+      data-share-title={model.name}
+      class="mt-3 hidden min-h-11 w-fit items-center gap-2 self-center rounded-full px-4 text-[0.9375rem] font-medium text-muted hover:text-ink"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+      </svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</div>
+
+{
+  model.descriptionHtml && (
+    <section class="lab-sheet mt-(--lab-gap) grid gap-x-10 gap-y-6 rounded-lg bg-surface p-6 sm:p-9 lg:grid-cols-[1fr_2fr]">
+      <h2 class="text-2xl tracking-[-0.025em]">Details</h2>
+      <div class="markdown-content text-muted" set:html={model.descriptionHtml} />
+    </section>
+  )
+}
+
+{
+  model.related.length > 0 && (
+    <section class="mt-20">
+      <h2 class="mb-6 px-1 text-3xl tracking-[-0.03em] sm:text-4xl">You may also like</h2>
+      <ul class="grid grid-cols-2 gap-(--lab-gap) lg:grid-cols-4">
+        {model.related.map((card, i) => (
+          <ProductCard card={card} index={i} headingLevel="h3" />
+        ))}
+      </ul>
+    </section>
+  )
+}

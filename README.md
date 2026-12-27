@@ -506,12 +506,22 @@ to someone who hit the URL beforehand.
 
 ## Theming
 
-> **Customizing the storefront:** see [CUSTOMIZING.md](CUSTOMIZING.md) for the
-> full store-owned surface — your theme, its templates and tokens, the
-> controls to keep, and the checks to run.
+> **Customizing the storefront:** see [CUSTOMIZING.md](CUSTOMIZING.md) for how to
+> change a design or add your own: its templates and tokens, the controls to keep,
+> and the checks to run.
 
+Choose how the store looks in **Admin → Settings → Design**. Shoppers see the new design on their next page, with no rebuild, and products, pages and settings stay as they are. Six designs are included:
 
-Minshop ships selectable **themes** — as on other platforms, except a theme here is compiled source selected at build time, not a package installed at runtime. Brand color, accent, font, and corner radius are **design tokens** in your theme's `tokens.css` (`src/themes/<your-theme>/tokens.css`, a Tailwind v4 `@theme` block) — rebrand a clone by editing a few values, no component changes:
+| Design | Look | Suits |
+| --- | --- | --- |
+| **Classic** (the default) | Warm paper, serif headings, thin lines | Most shops |
+| **Studio** | Near-black, led by large images | Art, prints, one-off pieces |
+| **Market** | Compact, many products on screen | Large catalogues and supplies |
+| **Corner** | White with green buttons and a category sidebar | General stores |
+| **Runway** | Tall photos edge to edge, poster-size headlines | Clothing, shoes, accessories |
+| **Lab** | Soft tiles and large type on cool grey | Gadgets, audio, computer gear |
+
+Brand color, accent, font, and corner radius are **design tokens** in each design's `tokens.css` (`src/themes/<design>/tokens.css`, a Tailwind v4 `@theme` block). To rebrand, copy a design and edit a few values, with no component changes:
 
 ```css
 @theme {
@@ -522,7 +532,7 @@ Minshop ships selectable **themes** — as on other platforms, except a theme he
 }
 ```
 
-These generate the `bg-brand` / `border-brand` / `text-accent` utilities used across the UI, so changing one value re-skins every button and link at once. (`src/styles/overrides.css` is a later, normally empty override layer applied after your theme's tokens.) There is no runtime templating or theme engine: the components are the template, and tokens are the knobs.
+These generate the `bg-brand` / `border-brand` / `text-accent` utilities used across the UI, so changing one value re-skins every button and link at once. (`src/styles/overrides.css` is a later, normally empty override layer applied after your theme's tokens.) The designs are ordinary source files compiled into the build, so changing or adding one still needs a deploy; only choosing between them does not.
 
 ## Gotchas
 

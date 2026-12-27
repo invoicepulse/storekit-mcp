@@ -82,7 +82,7 @@ const { model, purchase } = Astro.props;
     }
     {
       model.descriptionHtml && (
-        <div class="markdown-content mt-6 max-w-prose text-muted" set:html={model.descriptionHtml} />
+        <div class="markdown-content mt-6 w-full max-w-prose text-muted" set:html={model.descriptionHtml} />
       )
     }
 

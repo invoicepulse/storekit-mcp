@@ -35,6 +35,16 @@ export const DESIGNS: readonly Design[] = [
     name: 'Corner',
     description: 'Clean white with green buttons and a category sidebar. For general stores with several kinds of products.',
   },
+  {
+    id: 'runway',
+    name: 'Runway',
+    description: 'Tall photos edge to edge in black and white, with poster-size headlines. For clothing, shoes and accessories.',
+  },
+  {
+    id: 'lab',
+    name: 'Lab',
+    description: 'Each product on its own soft tile, with large type on cool grey. For gadgets, audio and computer gear.',
+  },
 ];
 
 /** Shown until the merchant picks a design, and whenever the saved one is unknown.
