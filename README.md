@@ -4,7 +4,7 @@
 
 **Built on [minshop](https://github.com/ddyy/minshop) by Daniel Yang** (MIT). The store, admin and MCP server here are minshop's code, imported at the commit recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project adds to it; the plan is in [docs/brief.md](docs/brief.md).
 
-> **Early work.** This repo is minshop plus the start of our additions; so far, running the whole store over [MCP](#mcp-server-shop-it-or-operate-it-from-an-assistant). We have run the store and admin locally with demo products and completed a demo checkout. We have not yet deployed it to Cloudflare, taken a real payment, or connected an AI assistant app to its MCP server. The guide below is minshop's own, so where it describes deployment, payment providers or costs, that is minshop's description and not something we have tested.
+> **Early work.** This repo is minshop plus the start of our additions: designs you can switch between, a currency you choose, and running the whole store over [MCP](#mcp-server-shop-it-or-operate-it-from-an-assistant). We have run the store and admin locally with demo products and completed a demo checkout, and [deployed them to a free Cloudflare account](docs/research/free-plan-deploy.md) with an earlier version of the MCP server. We have not yet run the new MCP tools there, taken a real payment, sent a real email, or connected an AI assistant app. The guide below is minshop's own, so where it describes payment providers, email, custom domains or costs, that is minshop's description and not something we have tested.
 
 Created in [T3 Code](https://t3.codes).
 
@@ -510,7 +510,7 @@ to someone who hit the URL beforehand.
 > change a design or add your own: its templates and tokens, the controls to keep,
 > and the checks to run.
 
-Choose how the store looks in **Admin → Settings → Design**. Shoppers see the new design on their next page, with no rebuild, and products, pages and settings stay as they are. This is tested on a local build; clearing Cloudflare's own cached pages has not been tested on a live store yet, and if it fails they refresh within 10 minutes. Six designs are included:
+Choose how the store looks in **Admin → Settings → Design**. Shoppers see the new design on their next page, with no rebuild, and products, pages and settings stay as they are. This is tested on a local build, and on Cloudflare with page caching on, where the switch cleared the cached pages at once. If that ever fails, they refresh within 10 minutes. Six designs are included:
 
 | Design | Look | Suits |
 | --- | --- | --- |
@@ -618,9 +618,9 @@ In local dev the magic link is also logged to the server console, so you can tes
 
 Every tool in the Remove column takes one named item at a time and is marked destructive, so your assistant can ask you first.
 
-**What stays in Admin.** The first-run setup and admin password, payment methods, email, bot protection, all keys, refunds, shipping labels, product variants and digital downloads. `get_store_settings` says which payment and email keys are set, never what they are.
+**What stays in Admin.** The first-run setup and admin password, the store's currency and design, payment methods, email, bot protection, all keys, refunds, shipping labels, product variants and digital downloads. `get_store_settings` says which payment and email keys are set, never what they are.
 
-**The same rules as Admin.** Operator tools that change the store run inside the storefront Worker, through a service binding, with the code Admin uses. They clear the storefront's cached pages too. The reasons are in [docs/adr/0003](docs/adr/0003-operator-tools-run-inside-the-storefront.md).
+**The same rules as Admin.** Operator tools that change the store run inside the storefront Worker, through a service binding, with the code Admin uses. They clear the storefront's cached pages too. A tool refuses a field it does not have, so something it cannot do never looks as if it worked. The reasons for this design are in [docs/adr/0003](docs/adr/0003-operator-tools-run-inside-the-storefront.md).
 
 **Images from the web.** `upload_media` and `add_product_image` can take an image address. The MCP Worker downloads it, accepts only public HTTPS addresses, and refuses private or internal ones, anything over 5 MB, and anything that is not a JPEG, PNG, WebP or GIF. They also take the image itself as base64, up to 2.5 MB.
 
@@ -636,7 +636,7 @@ Every tool in the Remove column takes one named item at a time and is marked des
 
 **Identifiers are prefixed public IDs**, never database row IDs. Products, categories and pages also accept a slug, and orders accept legacy hex/UUID public IDs. Numeric IDs are rejected with a clear error. Weights are grams.
 
-**Amounts come twice:** as the stored whole number (`price_cents`) and as people write it (`"price": "¥1,000"`), in the store currency, or the order's own for orders. Prices and shipping rates are saved in the store currency; naming another one is refused.
+**Amounts come twice:** as the stored whole number (`price_cents`) and as people write it (`"price": "¥1,000"`), in the store currency, or the order's own for orders. Prices and shipping rates are saved in the store currency. The product tools also take a `currency` as a check, and refuse a price meant for another one.
 
 The list tools for products, orders and images accept `limit` and `offset` and return the page alongside `total`, so clients can walk large catalogs without one oversized response.
 
@@ -659,7 +659,7 @@ npm run mcp:deploy
 
 To try it on your machine, copy `mcp/.dev.vars.example` to `mcp/.dev.vars`, use `DB` as the database id if your `wrangler.jsonc` has none, then run `npm run preview` and `npm run mcp:dev` in two terminals. They find each other and share the local database.
 
-**What is tested:** `npm run verify` builds both Workers, runs a store through these tools, and checks the pages a shopper gets. That is on local Wrangler. We have not yet run it on Cloudflare, or connected an assistant app to it.
+**What is tested:** `npm run verify` builds both Workers, runs a store through these tools, and checks the pages a shopper gets. That is on your own machine and downloads nothing from the web, so we checked adding an image by its web address by hand. We have not yet run these tools on Cloudflare, connected an assistant app, or sent a real email.
 
 ## Agent API (catalog + checkout)
 

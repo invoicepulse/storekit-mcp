@@ -65,8 +65,8 @@ Done when a store can be filled and set up over MCP and the changes show in the 
 For the next chats:
 
 - **Operator tools run inside the storefront Worker**, not in `mcp/`. The reasons are in `docs/adr/0003-operator-tools-run-inside-the-storefront.md`, and `docs/codebase.md` has the recipe for adding one ("An operator tool").
-- **Design and currency tools (Task 5):** add them to `update_store_settings`. Its rules live in `src/features/settings/update.ts`, shared with Admin, and it already clears the right pages.
-- **Deploying (Task 5):** deploy the storefront before the MCP Worker, which now links to it by name. The MCP server Task 4 deployed is the old one, so these tools have not run on real Cloudflare yet. Look first at whether a change over MCP clears cached pages, whether `upload_media` with a `url` works, and how much CPU a 2.5 MB base64 image takes.
+- **Design and currency tools (Task 5):** the design fits in `update_store_settings`. Its rules live in `src/features/settings/update.ts`, shared with Admin, and it already clears the right pages. Give the currency its own tool, because `setStoreCurrency()` saves by itself. When shipping rates are already saved they keep their numbers, so ¥5 where it said $5: say so in the answer, as Admin does. Then take both out of "set in Admin" in the README and `mcp/src/tools/settings.ts`.
+- **Deploying (Task 5):** deploy the storefront before the MCP Worker, which now links to it by name. The MCP server Task 4 deployed is the old one, so these tools have not run on real Cloudflare yet. Look first at whether a change over MCP clears cached pages, whether `upload_media` with a `url` works (it does on this machine), and how much CPU a 2.5 MB base64 image takes.
 
 ### Task 4: Currencies, and a test on free Cloudflare
 

@@ -199,7 +199,9 @@ To swap/add a provider, write one adapter file + wire the factory:
   `mcp/src/tools/<area>.ts`. If Admin does the same thing, put the rule in the
   feature's folder and call it from both (see `categories/save.ts`), and return the
   cache tags Admin purges. Name a tool that destroys something `delete_…` or
-  `remove_…` and let it take one named item. Cover it in
+  `remove_…` and let it take one named item. Make every input object a
+  `z.strictObject`: a plain one drops a field it does not know, and the assistant is
+  told it worked. Explain money fields with `PRICE_UNIT` from `mcp/src/money.ts`. Cover it in
   `test/integration/mcp/<area>.mjs`, which runs against both built Workers:
   `npx astro build && node --experimental-strip-types test/integration/mcp.mjs <area>`.
 - **A page layout preset:** add ONE entry to `PAGE_LAYOUTS` in
