@@ -56,7 +56,8 @@ const TABLES = {
              price_cents INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'usd', image_key TEXT,
              stock INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
              weight_grams INTEGER, requires_shipping INTEGER NOT NULL DEFAULT 1`,
-  orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, currency TEXT NOT NULL DEFAULT 'usd'`,
+  orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, currency TEXT NOT NULL DEFAULT 'usd',
+           payment_method TEXT`,
   checkout_reservations: `public_id TEXT PRIMARY KEY, payment_method TEXT NOT NULL DEFAULT 'stripe',
                           status TEXT NOT NULL DEFAULT 'active',
                           expires_at TEXT NOT NULL DEFAULT (datetime('now', '+30 minutes'))`,
@@ -137,8 +138,8 @@ await check('a code outside the list is refused', async () => {
 const LOCKS = [
   ['a product', "INSERT INTO products (name, slug, price_cents) VALUES ('Mug', 'mug', 1000)", /has products priced in US Dollar \(USD\).*delete every product/],
   ['an order', "INSERT INTO orders (currency) VALUES ('usd')", /has taken orders in US Dollar \(USD\).*can no longer change/],
-  ['an open checkout', "INSERT INTO checkout_reservations (public_id) VALUES ('hold')", /A checkout in US Dollar \(USD\) is still open/],
-  ['a payment still clearing', "INSERT INTO checkout_reservations (public_id, status) VALUES ('hold', 'payment_pending')", /A checkout in US Dollar \(USD\) is still open/],
+  ['an open checkout', "INSERT INTO checkout_reservations (public_id) VALUES ('hold')", /A shopper is still paying in US Dollar \(USD\)\. If that checkout expires unpaid/],
+  ['a payment still clearing', "INSERT INTO checkout_reservations (public_id, status) VALUES ('hold', 'payment_pending')", /A shopper is still paying in US Dollar \(USD\)\. If that checkout expires unpaid/],
 ];
 
 for (const [what, insert, message] of LOCKS) {
@@ -161,7 +162,7 @@ for (const [what, insert, message] of LOCKS) {
   });
 }
 
-await check('finished, expired and demo checkouts do not lock the currency', async () => {
+await check('finished and expired checkouts and demo orders do not lock the currency', async () => {
   const db = await freshDb();
   for (const status of ['expired', 'released', 'failed']) {
     await db.prepare('INSERT INTO checkout_reservations (public_id, status) VALUES (?1, ?1)').bind(status).run();
@@ -170,7 +171,9 @@ await check('finished, expired and demo checkouts do not lock the currency', asy
   await db
     .prepare("INSERT INTO checkout_reservations (public_id, expires_at) VALUES ('lost', datetime('now', '-1 minute'))")
     .run();
+  // Any visitor can do these for free.
   await db.prepare("INSERT INTO checkout_reservations (public_id, payment_method) VALUES ('try-out', 'demo')").run();
+  await db.prepare("INSERT INTO orders (payment_method) VALUES ('demo')").run();
   assert.equal(await currencyLock(db), null);
   assert.equal((await setStoreCurrency(db, 'jpy')).changed, true);
 });

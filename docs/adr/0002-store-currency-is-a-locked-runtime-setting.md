@@ -1,6 +1,6 @@
 # The store currency is a setting that locks with the first product
 
-minshop set the currency in source code, so changing it meant editing a file and deploying again. It is now one row in the settings table, chosen in the setup wizard or in Admin → Settings. A price is stored as a bare integer, and only the currency says what it means: 1000 is $10.00, ¥1,000 or KWD 1.000. So the currency can change only while the store has no products, no orders and no checkout in progress.
+minshop set the currency in source code, so changing it meant editing a file and deploying again. It is now one row in the settings table, chosen in the setup wizard or in Admin → Settings. A price is stored as a bare integer, and only the currency says what it means: 1000 is $10.00, ¥1,000 or KWD 1.000. So the currency can change only while the store has no products, no orders and no checkout in progress. Demo orders do not count: they move no money, and any visitor can place one.
 
 Amounts are kept in the units of Stripe's `amount`, on our own table of decimal places in `src/money.ts`. The alternative, `Intl.NumberFormat`, takes its decimals from the runtime's ICU data. Node 22 says that rupiah, forint, Colombian pesos and eleven other currencies have none, while Stripe expects two, so a 50,000 rupiah product would be charged as 500. ICU data also changes between releases, which would silently rescale every stored price.
 

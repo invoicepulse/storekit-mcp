@@ -32,19 +32,22 @@ export interface CurrencyLock {
   checkouts: boolean;
 }
 
+// Demo orders and checkouts move no money, and any visitor can place one, so they do not
+// lock. IS NOT, because an old order may have no payment method.
+const REAL_ORDER = "SELECT 1 FROM orders WHERE payment_method IS NOT 'demo'";
 // Expiry counts, not only status: nothing sweeps a card checkout whose expiry webhook
-// never came, and that row must not lock the currency forever. Demo checkouts take no
-// money and stay open for a day, so a merchant trying the store out is not held up.
-const OPEN_CHECKOUT = `payment_method <> 'demo'
-  AND (status = 'payment_pending' OR (status = 'active' AND expires_at > datetime('now')))`;
+// never came, and that row must not lock the currency forever.
+const OPEN_CHECKOUT = `SELECT 1 FROM checkout_reservations
+  WHERE payment_method <> 'demo'
+    AND (status = 'payment_pending' OR (status = 'active' AND expires_at > datetime('now')))`;
 
 /** Null when the currency can still change. */
 export async function currencyLock(db: D1Database): Promise<CurrencyLock | null> {
   const row = await db
     .prepare(
       `SELECT EXISTS (SELECT 1 FROM products) AS products,
-              EXISTS (SELECT 1 FROM orders) AS orders,
-              EXISTS (SELECT 1 FROM checkout_reservations WHERE ${OPEN_CHECKOUT}) AS checkouts`,
+              EXISTS (${REAL_ORDER}) AS orders,
+              EXISTS (${OPEN_CHECKOUT}) AS checkouts`,
     )
     .first<{ products: number; orders: number; checkouts: number }>();
   const lock = {
@@ -64,7 +67,7 @@ export function currencyLockMessage(lock: CurrencyLock, currency: string): strin
   if (lock.products) {
     return `This store has products priced in ${name}. To change the currency, delete every product first.`;
   }
-  return `A checkout in ${name} is still open. Try again once it is paid or has expired.`;
+  return `A shopper is still paying in ${name}. If that checkout expires unpaid, you can change the currency. Once it is paid, you no longer can.`;
 }
 
 export type SetCurrencyResult =
@@ -109,8 +112,8 @@ export async function setStoreCurrency(db: D1Database, value: unknown): Promise<
         `INSERT INTO settings (key, value)
          SELECT 'currency', ?1
           WHERE NOT EXISTS (SELECT 1 FROM products)
-            AND NOT EXISTS (SELECT 1 FROM orders)
-            AND NOT EXISTS (SELECT 1 FROM checkout_reservations WHERE ${OPEN_CHECKOUT})
+            AND NOT EXISTS (${REAL_ORDER})
+            AND NOT EXISTS (${OPEN_CHECKOUT})
             AND COALESCE((SELECT value FROM settings WHERE key = ?2), '') = ?3
          ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')
          RETURNING value`,

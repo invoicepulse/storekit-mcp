@@ -160,13 +160,26 @@ async function runStore(store) {
       assert.match(await page('/llms.txt'), new RegExp(`All prices are in ${store.code.toUpperCase()}\\.`));
     });
 
+    // The currency form posts like a plain form, without the header saveSettings() adds.
+    const submitCurrency = (code) => post('/admin/settings', { _action: 'save_currency', currency: code });
+
     await check('the currency can change while the store is empty', async () => {
+      const zone = { name: 'US', countries: ['US'], freeOverCents: null, rates: [{ label: 'Post', pricing: { type: 'flat', amountCents: 500 } }] };
+      await db
+        .prepare("INSERT INTO settings (key, value) VALUES ('shipping_config', ?)")
+        .bind(JSON.stringify({ schema: 3, revision: 1, enabled: true, packageWeightGrams: 0, zones: [zone] }))
+        .run();
       for (const code of ['eur', store.code]) {
-        const res = await saveSettings({ _action: 'save_currency', currency: code });
-        assert.equal(res.status, 204, await res.text());
+        const res = await submitCurrency(code);
+        assert.equal(res.status, 303, await res.text());
         assert.equal(await savedCurrency(), code);
+        const flash = res.headers.getSetCookie().find((line) => line.startsWith('flash=')).split(';')[0];
+        const settings = await send('/admin/settings', { headers: { cookie: `${cookie}; ${flash}` } });
+        assert.match(await settings.text(), /shipping rates kept the same numbers/);
         assert.match(await page('/llms.txt'), new RegExp(`All prices are in ${code.toUpperCase()}\\.`));
       }
+      // Back to the default rates, which the rest of this test expects.
+      await db.prepare("DELETE FROM settings WHERE key = 'shipping_config'").run();
     });
 
     let product;
@@ -195,9 +208,9 @@ async function runStore(store) {
     });
 
     await check('the currency is refused once there are products', async () => {
-      const res = await saveSettings({ _action: 'save_currency', currency: 'eur' });
-      assert.equal(res.status, 400);
-      assert.match(await res.text(), new RegExp(`products priced in .*\\(${store.code.toUpperCase()}\\)`));
+      const res = await submitCurrency('eur');
+      assert.equal(res.status, 200, 'the page comes back with the reason on it');
+      assert.match(visibleText(await res.text()), new RegExp(`products priced in .*\\(${store.code.toUpperCase()}\\)`));
       assert.equal(await savedCurrency(), store.code);
     });
 

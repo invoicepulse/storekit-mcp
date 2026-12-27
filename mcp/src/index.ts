@@ -39,7 +39,7 @@ import {
 } from '../../src/features/ids/publicId';
 import type { D1Database } from '@cloudflare/workers-types';
 import { formatMoney } from '../../src/money';
-import { CURRENCY_CHECK, PRICE_UNIT, priceProblem } from './money';
+import { AMOUNT_UNIT, CURRENCY_CHECK, PRICE_UNIT, priceProblem } from './money';
 
 async function secureEqual(provided: string, expected: string): Promise<boolean> {
   const encoder = new TextEncoder();
@@ -127,9 +127,12 @@ function orderDto(o: Order) {
     amount_total_cents: o.amount_total_cents,
     amount_total: formatMoney(o.amount_total_cents, o.currency),
     shipping_cents: o.shipping_cents,
+    shipping: formatMoney(o.shipping_cents, o.currency),
     shipping_label: o.shipping_label,
     discount_cents: o.discount_cents,
+    discount: formatMoney(o.discount_cents, o.currency),
     tax_cents: o.tax_cents,
+    tax: formatMoney(o.tax_cents, o.currency),
     currency: o.currency,
     status: o.status,
     payment_method: o.payment_method,
@@ -279,7 +282,7 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
         description:
           'Start a purchase. Returns checkout_url, order_status_url, and — on the ' +
           'lightning rail — a payable BOLT11 invoice an agent can settle with no human. ' +
-          'Poll order_status_url until it reports paid.',
+          `Poll order_status_url until it reports paid. ${AMOUNT_UNIT}`,
         inputSchema: {
           items: z
             .array(
@@ -364,7 +367,8 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
       {
         description:
           'List orders, newest first, one page at a time. Each order id is its ord_… public ID ' +
-          '(or a preserved legacy public ID); reference is the customer-facing order reference.',
+          '(or a preserved legacy public ID); reference is the customer-facing order reference. ' +
+          AMOUNT_UNIT,
         inputSchema: {
           limit: z.number().int().min(1).max(200).default(50),
           offset: z.number().int().nonnegative().default(0),
@@ -388,7 +392,7 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
           'is the total the payment provider confirmed and order.external_refunded_cents is ' +
           'what was recorded by hand; order.refunded_cents is their sum, capped at the order ' +
           'total. Each refund amount_cents is a delta, not a running total, and is negative ' +
-          'for a correction.',
+          `for a correction. ${AMOUNT_UNIT}`,
         inputSchema: { id: z.string().min(1).describe('ord_… public ID (or legacy public ID)') },
       },
       async ({ id }) => {

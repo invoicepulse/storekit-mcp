@@ -64,7 +64,7 @@ export function currencyOptions(): Array<{ code: string; label: string }> {
 
 /** Shown beside the picker: the one regional limit Stripe puts on this list. */
 export const UAE_ONLY_NOTE =
-  'Stripe charges BHD, JOD, KWD, OMR and TND only for accounts in the United Arab Emirates.';
+  'Card payments in BHD, JOD, KWD, OMR and TND work only if your Stripe account is in the United Arab Emirates.';
 
 /**
  * Roughly how many units buy what one US dollar buys, as a power of ten. Only for

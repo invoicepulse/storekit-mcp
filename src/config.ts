@@ -202,6 +202,8 @@ function defaultConfig(): SiteConfig {
     },
     shipping: {
       enabled: true,
+      // Amounts here are US cents. In another currency a store starts from a rough
+      // equivalent (500 is ¥500 or KRW 5,000), until it saves its own in Admin → Shipping.
       zones: [
         {
           countries: ['US'],

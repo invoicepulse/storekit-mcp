@@ -34,7 +34,10 @@ describe('supported currencies', () => {
   it('names every currency for the picker', () => {
     expect(currencyName('kwd')).toBe('Kuwaiti Dinar');
     expect(currencyOptions().find((o) => o.code === 'jpy')?.label).toBe('JPY – Japanese Yen');
-    expect(currencyOptions()).toHaveLength(CURRENCY_CODES.length);
+    // A misspelled code has no name, so Intl hands the code back.
+    for (const { code, label } of currencyOptions()) {
+      expect(label).not.toBe(`${code.toUpperCase()} – ${code.toUpperCase()}`);
+    }
   });
 });
 

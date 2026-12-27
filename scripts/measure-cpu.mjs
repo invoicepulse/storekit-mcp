@@ -5,6 +5,7 @@
 //
 // requests.json: { "origin": "https://…", "headers": { "cookie": "…" }, "requests": [
 //   { "name": "Catalog", "path": "/", "method": "GET", "body": "…", "headers": {} } ] }
+// Keep that file outside the repository: an admin_session cookie is a working login.
 //
 // Reads the numbers Cloudflare itself records: `wrangler tail` reports cpuTime for each
 // request. Every request carries a tag in its query string, so other traffic on the
