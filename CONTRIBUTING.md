@@ -1,8 +1,8 @@
-# Contributing to minshop
+# Contributing
 
 Thanks for wanting to help. Small, focused PRs land fast here; big surprise PRs
-usually stall. This page covers the mechanics. [AGENTS.md](AGENTS.md) is the
-deeper map of the codebase: the architecture, the recipes, and the traps. Read
+usually stall. This page covers the mechanics. [docs/codebase.md](docs/codebase.md) is
+the deeper map of the codebase: the architecture, the recipes, and the traps. Read
 it before editing anything non-trivial.
 
 ## Setup

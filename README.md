@@ -1,15 +1,20 @@
-# minshop
+<img src="assets/icon.svg" width="64" height="64" alt="">
 
-[![Verify](https://github.com/ddyy/minshop/actions/workflows/verify.yml/badge.svg)](https://github.com/ddyy/minshop/actions/workflows/verify.yml)
-[![npm](https://img.shields.io/npm/v/create-minshop?label=create-minshop)](https://www.npmjs.com/package/create-minshop)
-[![npm downloads](https://img.shields.io/npm/dm/create-minshop)](https://www.npmjs.com/package/create-minshop)
-[![License: MIT](https://img.shields.io/github/license/ddyy/minshop)](LICENSE)
+# StoreKit MCP
+
+**Built on [minshop](https://github.com/ddyy/minshop) by Daniel Yang** (MIT). The store, admin and MCP server here are minshop's code, imported at the commit recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project adds to it; the plan is in [docs/brief.md](docs/brief.md).
+
+> **Early work.** So far this repo is minshop with nothing added. We have run the store and admin locally with demo products and completed a demo checkout. We have not yet deployed it to Cloudflare, taken a real payment, or connected an AI assistant to its MCP server. Known problem: when run locally, saving in Admin or finishing setup shows an error page even though the change is saved ([minshop issue 24](https://github.com/ddyy/minshop/issues/24)). The guide below is minshop's own, so where it describes deployment, payment providers or costs, that is minshop's description and not something we have tested.
+
+Created in [T3 Code](https://t3.codes).
+
+---
 
 An open-source store an agent can pay for itself. Agents read the catalog and pay a Lightning invoice with no human in the loop — over plain JSON or over MCP; people check out the normal way with Stripe. Merchants can run the store over MCP too.
 
 It's a small, server-rendered store for Cloudflare Workers (D1 + R2) with a full admin, multiple payment rails, and an optional MCP server, within the free tier to start. No brand is baked in: store name and time zone are set during onboarding, so it clones cleanly as a template.
 
-**[Live demo](https://demo.minshop.dev/)** (agent API at /api/products, /api/checkout). Uses test payments; do not enter real personal information.
+**[minshop's live demo](https://demo.minshop.dev/)** (agent API at /api/products, /api/checkout). Uses test payments; do not enter real personal information.
 
 ![minshop storefront and checkout](docs/media/minshop.gif)
 
@@ -33,21 +38,6 @@ It's a small, server-rendered store for Cloudflare Workers (D1 + R2) with a full
 </table>
 
 It's intentionally lightweight and cheap to start. The default deployment uses Cloudflare Workers, D1, and R2 and can fit within their free-plan allowances; payment providers and optional services have their own pricing.
-
-## Scaffold a store
-
-> **Requires Node ≥ 22.12 and Git.**
-
-```sh
-npm create minshop@latest my-store
-cd my-store
-npm run provision:local -- --seed
-npm run dev
-```
-
-The initializer creates a clean repository and installs both the storefront and
-MCP dependencies. Use `--no-install` to only scaffold the files, or
-`--ref <branch-or-tag>` to start from a specific revision.
 
 ## Features
 
@@ -130,7 +120,7 @@ The order shows up in `/admin` (and in D1: `npx wrangler d1 execute minshop-db -
 
 ### One-click (Deploy to Cloudflare)
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/ddyy/minshop)
+There is no deploy button here yet: this repo has not been tested with it. The notes below are minshop's, for its own button.
 
 Forks the repo, provisions D1 plus separate R2 buckets for public images (`minshop-images`) and private deliverables (`minshop-files`), applies migrations, and deploys the free-plan default. The files bucket must stay private: never enable r2.dev or attach a custom domain. Then finish onboarding at `/admin/setup` (below). Cloudflare Images, semantic search, and Cloudflare Email are opt-in; their bindings are commented in `wrangler.jsonc`.
 
@@ -145,8 +135,9 @@ Forks the repo, provisions D1 plus separate R2 buckets for public images (`minsh
 **One shot** — provisions a fresh, fully-independent instance (its own D1, R2, Vectorize index, Worker) and sets both Worker secrets:
 
 ```sh
-npm create minshop@latest my-store
+git clone https://github.com/invoicepulse/storekit-mcp.git my-store
 cd my-store
+npm install
 npx wrangler login
 npm run provision:cf my-store      # scripts/provision-cf.sh <slug>
 ```
@@ -597,7 +588,7 @@ In local dev the magic link is also logged to the server console, so you can tes
 }
 ```
 
-The live demo is `https://demo-mcp.minshop.dev/mcp` — the buyer tier is open, so an MCP client can browse and buy from it with no configuration beyond that URL.
+minshop's live demo is `https://demo-mcp.minshop.dev/mcp` — the buyer tier is open, so an MCP client can browse and buy from it with no configuration beyond that URL.
 
 **Buyer tools:** `browse_products`, `get_product_details`, `payment_methods`, `create_checkout`, `check_order_status`. `create_checkout` returns an `order_status_url` and, on the Lightning rail, a payable BOLT11 invoice — so an agent with a wallet can complete a purchase and poll for its downloads with no human in the loop.
 

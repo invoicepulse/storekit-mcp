@@ -1,30 +1,24 @@
 # Security policy
 
-minshop handles checkout, payment webhooks, and merchant credentials, so
+This store handles checkout, payment webhooks, and merchant credentials, so
 security reports get priority over everything else.
 
 ## Reporting a vulnerability
 
-Use GitHub's private reporting:
-[Report a vulnerability](https://github.com/ddyy/minshop/security/advisories/new).
-That opens a private advisory only the maintainer can see, keeps the whole
-thread in one place, and credits you if the report leads to a fix. If you'd
-rather not use GitHub, email **dev@daniel-yang.com**.
+Open this repository's **Security** tab on GitHub and choose **Report a
+vulnerability**. That opens a private advisory only the maintainer can see.
 
-Either way, include a description, steps to reproduce, and the impact you
-believe it has. Please don't open a public issue for anything exploitable.
-You'll get an acknowledgment within 72 hours and a fix or a plan before any
-public disclosure. Reports that include a working proof of concept
-against a local or demo store are the fastest to act on.
+Include a description, steps to reproduce, and the impact you believe it has.
+Please don't open a public issue for anything exploitable, and don't test
+against stores you don't own: run your own copy locally instead.
 
-Please don't test against stores you don't own. The
-[live demo](https://demo.minshop.dev/) uses test payments only, but it's a
-shared instance; spin up your own with `npm create minshop@latest` instead.
+Most of this code comes from [minshop](https://github.com/ddyy/minshop). If the
+problem is in minshop too, please also
+[report it there](https://github.com/ddyy/minshop/security/advisories/new).
 
 ## Supported versions
 
-The `main` branch and the latest tagged release. There are no backports; fixes
-ship as a new release.
+The `main` branch. There are no releases yet.
 
 ## Scope notes
 
@@ -34,5 +28,5 @@ ship as a new release.
 - The demo payment rail is intentionally fake and places test orders; that's
   a feature, not a finding.
 - Vulnerabilities in upstream dependencies (Astro, wrangler, provider SDKs)
-  are best reported upstream, but a note here is welcome if minshop's usage
+  are best reported upstream, but a note here is welcome if this store's usage
   makes them exploitable.

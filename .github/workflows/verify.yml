@@ -79,7 +79,7 @@ jobs:
   # The main job verifies whichever theme theme.config.json names. The
   # contract suite exists precisely to hold for ANY design — so run it against
   # every other theme in the tree. Not the full `verify`: the parts this omits
-  # (integration, MCP, scaffold, Stripe country data) are set-independent and
+  # (integration, MCP, Stripe country data) are set-independent and
   # would only multiply the bill.
   themes:
     name: Verify theme (${{ matrix.theme }})

@@ -1,4 +1,7 @@
-# AGENTS.md — working on minshop
+# Codebase guide
+
+This is minshop's own `AGENTS.md`, imported with its code. The root
+[AGENTS.md](../AGENTS.md) holds this project's rules and wins where the two differ.
 
 A guide for contributors and automated tooling making changes to minshop: a
 small, full-Cloudflare ecommerce store (Astro 7 SSR on Workers + D1 + R2 +

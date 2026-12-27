@@ -11,7 +11,7 @@
  * scripts cannot interpolate the resolved id portably.
  *
  * Deliberately narrower than `npm run verify`: what it omits (integration,
- * MCP, scaffold, Stripe country data) is theme-independent, and re-running it
+ * MCP, Stripe country data) is theme-independent, and re-running it
  * per theme would triple the bill to re-prove the same thing.
  */
 import { spawnSync } from 'node:child_process';
