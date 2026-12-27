@@ -5,7 +5,7 @@ import type {
   CheckoutResult,
   WebhookResult,
 } from './provider';
-import { OPENNODE_CHECKOUT_TTL_SECONDS } from './provider';
+import { checkoutCurrency, OPENNODE_CHECKOUT_TTL_SECONDS } from './provider';
 import {
   createPendingPayment,
   getPendingByHash,
@@ -45,7 +45,7 @@ export function createOpenNodeProvider(
 
   return {
     async createCheckout(params: CreateCheckoutParams): Promise<CheckoutResult> {
-      const currency = params.lineItems[0]?.currency ?? 'usd';
+      const currency = checkoutCurrency(params.lineItems);
       // Shipping is charged only when the in-app step already priced it against a
       // submitted address; the hosted OpenNode page cannot collect one.
       const shippingCents = params.selectedShipping?.amountCents ?? 0;
