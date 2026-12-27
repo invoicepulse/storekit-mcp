@@ -7,11 +7,13 @@ interface __BaseEnv_Env {
 	STOREFRONT_URL: string;
 	MCP_RATE_LIMITER?: import("@cloudflare/workers-types").RateLimit;
 	STORE_MCP: DurableObjectNamespace<import("./src/index").StoreMcp>;
+	OPERATOR_MCP: DurableObjectNamespace<import("./src/index").OperatorMcp>;
+	STOREFRONT?: import("../src/features/operator/contract").OperatorApi;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
 		mainModule: typeof import("./src/index");
-		durableNamespaces: "StoreMcp";
+		durableNamespaces: "StoreMcp" | "OperatorMcp";
 	}
 	interface Env extends __BaseEnv_Env {}
 }

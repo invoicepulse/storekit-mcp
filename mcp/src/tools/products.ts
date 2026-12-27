@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
+import { CREATE, READ, UPDATE } from '../annotations';
 import {
   listAllProducts,
   countAllProducts,
@@ -50,7 +51,9 @@ async function resolveProduct(db: D1Database, id: string): Promise<Product | nul
 const NUMERIC_PRODUCT_ERROR =
   'Numeric row IDs are not accepted. Pass the prod_… public ID (or the slug).';
 
-export function registerProductTools(server: McpServer, db: D1Database): void {
+export function registerProductTools(server: McpServer, env: Env): void {
+  const db = env.DB;
+
   server.registerTool(
     'list_products',
     {
@@ -61,6 +64,7 @@ export function registerProductTools(server: McpServer, db: D1Database): void {
         limit: z.number().int().min(1).max(200).default(50),
         offset: z.number().int().nonnegative().default(0),
       },
+      annotations: READ,
     },
     async ({ limit, offset }) =>
       result({
@@ -76,6 +80,7 @@ export function registerProductTools(server: McpServer, db: D1Database): void {
     {
       description: 'Get one product by its prod_… public ID, or by slug as a convenience.',
       inputSchema: { id: z.string().min(1).describe('prod_… public ID, or a slug') },
+      annotations: READ,
     },
     async ({ id }) => {
       const p = await resolveProduct(db, id);
@@ -98,6 +103,7 @@ export function registerProductTools(server: McpServer, db: D1Database): void {
         currency: z.string().default('usd'),
         active: z.boolean().default(true),
       },
+      annotations: CREATE,
     },
     async ({ name, price_cents, description, stock, currency, active }) => {
       const slug = await uniqueSlug(db, slugify(name));
@@ -137,6 +143,7 @@ export function registerProductTools(server: McpServer, db: D1Database): void {
         currency: z.string().optional(),
         active: z.boolean().optional(),
       },
+      annotations: UPDATE,
     },
     async ({ id, name, price_cents, description, stock, currency, active }) => {
       const cur = await resolveProduct(db, id);

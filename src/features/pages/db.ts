@@ -41,6 +41,11 @@ export async function getPageByPublicId(db: D1Database, publicId: string): Promi
   return db.prepare('SELECT * FROM pages WHERE public_id = ?').bind(publicId).first<Page>();
 }
 
+/** Page by slug, drafts included. The storefront uses getPublishedPageBySlug. */
+export async function getPageBySlug(db: D1Database, slug: string): Promise<Page | null> {
+  return db.prepare('SELECT * FROM pages WHERE slug = ?').bind(slug).first<Page>();
+}
+
 export async function getPublishedPageBySlug(
   db: D1Database,
   slug: string,

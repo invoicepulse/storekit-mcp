@@ -25,3 +25,8 @@ export function requirePublicId(publicId: string | null, rowId: number, kind: st
   if (!publicId) throw new Error(`a ${kind} row has no public_id — run the backfill`);
   return publicId;
 }
+
+/** A result the assistant should read as "that did not work", with the reason. */
+export function failure(message: string) {
+  return { ...result(message), isError: true };
+}

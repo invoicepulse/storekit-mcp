@@ -15,7 +15,11 @@
   "name": "__NAME__-mcp",
   "main": "src/index.ts",
   "compatibility_date": "2026-07-20",
-  "compatibility_flags": ["nodejs_compat"],
+  // global_fetch_strictly_public: this Worker downloads images from addresses an
+  // assistant supplies. With it, an address on the store's own domain goes through
+  // Cloudflare's front door like anyone else's request, instead of straight to the
+  // origin behind Access and the firewall.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "observability": { "enabled": true },
   // Buyer tools proxy the storefront's public JSON API; point this at the store.
   "vars": { "STOREFRONT_URL": "https://__NAME__.workers.dev" },
@@ -31,11 +35,24 @@
       }
     ]
   },
-  // McpAgent is Durable-Object-backed (holds the MCP session).
+  // Operator tools run inside the storefront Worker, beside Admin, so they follow
+  // Admin's rules and clear its cache. This is that link: deploy the storefront
+  // first, and keep both Workers in the same Cloudflare account.
+  "services": [
+    { "binding": "STOREFRONT", "service": "__NAME__", "entrypoint": "OperatorService" }
+  ],
+  // McpAgent is Durable-Object-backed (holds the MCP session). One class per tier,
+  // so a session opened with the token is out of reach without it.
   "durable_objects": {
-    "bindings": [{ "name": "STORE_MCP", "class_name": "StoreMcp" }]
+    "bindings": [
+      { "name": "STORE_MCP", "class_name": "StoreMcp" },
+      { "name": "OPERATOR_MCP", "class_name": "OperatorMcp" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StoreMcp"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["StoreMcp"] },
+    { "tag": "v2", "new_sqlite_classes": ["OperatorMcp"] }
+  ],
   // Same database as the storefront Worker.
   "d1_databases": [
     {

@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { CREATE, READ } from '../annotations';
 import { result } from '../results';
 
 /**
@@ -33,6 +34,7 @@ export function registerShopTools(server: McpServer, env: Env): void {
         limit: z.number().int().min(1).max(100).optional(),
         offset: z.number().int().min(0).optional(),
       },
+      annotations: READ,
     },
     async ({ q, limit, offset }) => {
       const params = new URLSearchParams();
@@ -49,6 +51,7 @@ export function registerShopTools(server: McpServer, env: Env): void {
     {
       description: 'Full public detail for one product, by its storefront slug.',
       inputSchema: { slug: z.string().min(1).describe('Product slug from browse_products') },
+      annotations: READ,
     },
     async ({ slug }) =>
       result(await storefront(`/api/products/${encodeURIComponent(slug)}`)),
@@ -59,6 +62,7 @@ export function registerShopTools(server: McpServer, env: Env): void {
     {
       description: 'Which payment rails this store accepts, and its default.',
       inputSchema: {},
+      annotations: READ,
     },
     async () => result(await storefront('/api/checkout')),
   );
@@ -85,6 +89,7 @@ export function registerShopTools(server: McpServer, env: Env): void {
         discount_code: z.string().optional(),
         ship_to: z.record(z.string(), z.string()).optional().describe('Required for physical goods'),
       },
+      annotations: CREATE,
     },
     async (args) =>
       result(
@@ -103,6 +108,7 @@ export function registerShopTools(server: McpServer, env: Env): void {
         'Poll a checkout using the order_status_url token from create_checkout. ' +
         'Reports confirming/paid/refunded and any download URLs for digital goods.',
       inputSchema: { token: z.string().min(1).describe('The otk_… token from order_status_url') },
+      annotations: READ,
     },
     async ({ token }) =>
       result(await storefront(`/order/${encodeURIComponent(token)}/status`)),

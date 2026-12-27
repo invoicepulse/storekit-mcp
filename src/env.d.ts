@@ -42,6 +42,10 @@ declare namespace App {
 }
 
 declare namespace Cloudflare {
+  // Types ctx.exports, which OperatorService uses to reach the default entrypoint.
+  interface GlobalProps {
+    mainModule: typeof import('./worker');
+  }
   interface Env {
     DB: import('@cloudflare/workers-types').D1Database;
     BUCKET: import('@cloudflare/workers-types').R2Bucket;

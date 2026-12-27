@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
+import { READ, UPDATE } from '../annotations';
 import {
   listOrders,
   countOrders,
@@ -90,6 +91,7 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
         limit: z.number().int().min(1).max(200).default(50),
         offset: z.number().int().nonnegative().default(0),
       },
+      annotations: READ,
     },
     async ({ limit, offset }) =>
       result({
@@ -111,6 +113,7 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
         'total. Each refund amount_cents is a delta, not a running total, and is negative ' +
         'for a correction.',
       inputSchema: { id: z.string().min(1).describe('ord_… public ID (or legacy public ID)') },
+      annotations: READ,
     },
     async ({ id }) => {
       if (/^\d+$/.test(id.trim())) return result(NUMERIC_ORDER_ERROR);
@@ -128,7 +131,11 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
 
   server.registerTool(
     'order_stats',
-    { description: 'Store totals: order count, net revenue (cents), refunded (cents).', inputSchema: {} },
+    {
+      description: 'Store totals: order count, net revenue (cents), refunded (cents).',
+      inputSchema: {},
+      annotations: READ,
+    },
     async () => result(await orderStats(db)),
   );
 
@@ -137,6 +144,7 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
     {
       description: 'Orders + net revenue per day for the last N days (UTC).',
       inputSchema: { days: z.number().int().min(1).max(90).default(14) },
+      annotations: READ,
     },
     async ({ days }) => result(await dailyOrderTotals(db, days)),
   );
@@ -152,6 +160,7 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
         carrier: z.string().optional(),
         tracking_number: z.string().optional(),
       },
+      annotations: UPDATE,
     },
     async ({ id, carrier, tracking_number }) => {
       if (/^\d+$/.test(id.trim())) return result(NUMERIC_ORDER_ERROR);

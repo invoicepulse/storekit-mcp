@@ -1,16 +1,19 @@
 import { handle } from '@astrojs/cloudflare/handler';
 import { env } from 'cloudflare:workers';
+import { purgeCacheTags } from './features/cache/purge';
 import { sweepStaleNotifications } from './features/email/outbox';
 import { releaseExpiredReservations } from './features/orders/reservations';
 import { getSetting } from './features/settings/db';
 
+export { OperatorService } from './features/operator/service';
+
 /**
  * Worker entrypoint.
  *
- * `fetch` is Astro's, unchanged — this file exists only so the Worker can also
- * export `scheduled`. (Astro's adapter generates the entry otherwise; the
- * wrangler `main` pointing here is what swaps it. See the Cloudflare adapter's
- * custom-entrypoint docs.)
+ * `fetch` is Astro's, apart from one internal message (see purgeTags) — this file
+ * exists so the Worker can also export `scheduled` and OperatorService. (Astro's
+ * adapter generates the entry otherwise; the wrangler `main` pointing here is what
+ * swaps it. See the Cloudflare adapter's custom-entrypoint docs.)
  *
  * WHY a cron at all: every recurring job in minshop was previously driven by
  * incoming traffic — the notification sweep piggybacks on live settlements, and
@@ -50,8 +53,26 @@ async function runScheduledSweeps(): Promise<void> {
   }
 }
 
+/** What OperatorService passes when it calls this Worker's own default entrypoint. */
+interface LoopbackProps {
+  purgeTags?: string[];
+}
+
 export default {
-  fetch: handle,
+  /**
+   * Requests from the internet go straight to Astro. `purgeTags` can only come from
+   * OperatorService: Cloudflare lets nobody but this Worker's own code and config
+   * set `ctx.props`. The purge has to happen here because it only clears the cache
+   * of the entrypoint that asks for it.
+   */
+  async fetch(request, env, ctx) {
+    const { purgeTags } = (ctx.props ?? {}) as LoopbackProps;
+    if (purgeTags) {
+      await purgeCacheTags(purgeTags);
+      return new Response(null, { status: 204 });
+    }
+    return handle(request, env, ctx);
+  },
 
   // Each sweep catches its own errors, so one failing job never strands the
   // others. waitUntil keeps the invocation alive for the whole pass.
