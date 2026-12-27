@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Miniflare } from 'miniflare';
+import { createD1Worker } from '../helpers/d1.mjs';
 import {
   getActiveReservationItems,
   getSettlementReservation,
@@ -19,12 +19,7 @@ import {
   MAX_ATTEMPTS,
 } from '../../src/features/email/outboxStore.ts';
 
-const mf = new Miniflare({
-  modules: true,
-  script: 'export default { fetch() { return new Response("ok") } }',
-  compatibilityDate: '2026-07-20',
-  d1Databases: ['DB'],
-});
+const mf = createD1Worker();
 
 try {
   const db = await mf.getD1Database('DB');

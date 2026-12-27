@@ -1,5 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { withPublicId } from '../ids/publicId.ts';
+import { DEFAULT_CURRENCY } from '../currency/currencies.ts';
 
 export interface Product {
   id: number;
@@ -389,18 +390,26 @@ export async function getProductBySlug(db: D1Database, slug: string): Promise<Pr
   return db.prepare('SELECT * FROM products WHERE slug = ?').bind(slug).first<Product>();
 }
 
-/** Insert a product and return its new id (needed for category links). */
+/**
+ * Insert a product and return its new id (needed for category links).
+ *
+ * The price was read in `p.currency`, so the insert checks in the same statement that
+ * this is still the store's currency. The first product locks the currency, and this is
+ * what stops one from landing just after a change.
+ */
 export async function createProduct(db: D1Database, p: ProductInput): Promise<number> {
   return withPublicId('product', async (publicId) => {
     const row = await db
       .prepare(
         `INSERT INTO products (name, slug, description, price_cents, currency, image_key, stock, active, weight_grams, requires_shipping, public_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
+          WHERE lower(COALESCE((SELECT value FROM settings WHERE key = 'currency'), ?12)) = ?5
          RETURNING id`,
       )
-      .bind(p.name, p.slug, p.description, p.price_cents, p.currency, p.image_key, p.stock, p.active, p.weight_grams, p.requires_shipping, publicId)
+      .bind(p.name, p.slug, p.description, p.price_cents, p.currency, p.image_key, p.stock, p.active, p.weight_grams, p.requires_shipping, publicId, DEFAULT_CURRENCY)
       .first<{ id: number }>();
-    return row!.id;
+    if (!row) throw new Error('The price is not in the store currency. Reload and try again.');
+    return row.id;
   });
 }
 

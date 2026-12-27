@@ -1,7 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import { formatPrice, formatDate, getConfig } from '../../../config';
+import { formatPrice, formatDate, getConfig, priceInputValue } from '../../../config';
 import {
   countOrders,
   listOrders,
@@ -23,7 +23,8 @@ import {
   ORDER_STATUS_OPTIONS,
   ORDER_METHOD_OPTIONS,
 } from '../../../features/orders/filter';
-import { listUnmatchedRefundEvents } from '../../../features/refunds/db';
+import { listUnmatchedRefundEvents, type RefundSyncEvent } from '../../../features/refunds/db';
+import { requestCurrency } from '../../../features/currency/request';
 import {
   parseOrderOrLegacyPublicId,
   parsePublicId,
@@ -103,6 +104,15 @@ const conflictOrders = new Map(
       .map(async (e) => [e.order_id!, await getOrder(env.DB, e.order_id!)] as const),
   ),
 );
+// A provider can report a refund without its currency. The matched order's is then the
+// right one; with no order either, show a bare number and say so instead of guessing.
+const storeCurrency = await requestCurrency(Astro.locals);
+const refundAmount = (e: RefundSyncEvent) => {
+  const currency = e.currency ?? (e.order_id != null ? conflictOrders.get(e.order_id)?.currency : null);
+  return currency
+    ? formatPrice(e.cumulative_refunded_cents, currency)
+    : `${priceInputValue(e.cumulative_refunded_cents, storeCurrency)} (currency not reported)`;
+};
 const listError = Astro.url.searchParams.get('error');
 ---
 
@@ -147,7 +157,7 @@ const listError = Astro.url.searchParams.get('error');
             <li class="flex flex-wrap items-center gap-3 text-xs text-amber-900">
               <span class="font-mono">{e.provider_payment_id ?? '—'}</span>
               <span class="tabular-nums">
-                {formatPrice(e.cumulative_refunded_cents, e.currency ?? undefined)}
+                {refundAmount(e)}
               </span>
               <span>{formatDate(e.created_at, undefined, timeZone)}</span>
               {/* Two different problems wear the same badge otherwise. An

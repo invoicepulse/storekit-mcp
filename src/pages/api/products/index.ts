@@ -7,6 +7,7 @@ import { toCatalogProduct } from '../../../features/catalog/serialize';
 import { catalogJson, catalogPreflight } from '../../../features/catalog/http';
 import { parseCatalogListQuery } from '../../../features/catalog/query';
 import { getConfig } from '../../../config';
+import { requestCurrency } from '../../../features/currency/request';
 import { publicOrigin } from '../../../features/http/origin';
 import { addCacheTags, productCacheTags } from '../../../features/cache/tags';
 
@@ -21,7 +22,7 @@ export const OPTIONS: APIRoute = () => catalogPreflight();
  *   ?offset=<n>     pagination offset
  * Returns active products only. Absolute image + product urls.
  */
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
   const { query: q, limit, offset } = parseCatalogListQuery(url.searchParams);
   const origin = publicOrigin(url.origin, env.CANONICAL_ORIGIN);
 
@@ -37,15 +38,19 @@ export const GET: APIRoute = async ({ url }) => {
   }
 
   const imageBaseUrl = getConfig().images.baseUrl;
-  const categories = await categoriesForProducts(
-    env.DB,
-    page.map((p) => p.id),
-  );
+  const [categories, currency] = await Promise.all([
+    categoriesForProducts(
+      env.DB,
+      page.map((p) => p.id),
+    ),
+    requestCurrency(locals),
+  ]);
   const products = page.map((p) =>
     toCatalogProduct(
       p,
       (categories.get(p.id) ?? []).map((c) => c.name),
       origin,
+      currency,
       { imageBaseUrl },
     ),
   );

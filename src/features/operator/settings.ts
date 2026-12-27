@@ -91,7 +91,7 @@ async function describe(context: OperationContext) {
   const live = enabledMethods(settings, capabilities.vault);
   return {
     url: context.storeUrl,
-    currency: cfg.currency.toUpperCase(),
+    currency: settings.currency,
     setup_complete: settings.setupComplete,
     // The names update_store_settings takes.
     settings: {

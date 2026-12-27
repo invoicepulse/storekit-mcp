@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { PUBLIC_CACHE_CONTROL } from '../features/cache/public';
 import { env } from 'cloudflare:workers';
 import { getConfig, formatPrice } from '../config';
+import { requestCurrency } from '../features/currency/request';
 import { listProducts, countProducts } from '../features/products/db';
 import { listCategories } from '../features/categories/db';
 import { listPublishedPages } from '../features/pages/db';
@@ -22,9 +23,10 @@ const oneLine = (s: string | null, max = 100) => {
 // /llms.txt — the llmstxt.org convention: a concise, link-rich map of the store
 // for LLMs/agents. Beyond the usual catalog, it documents the JSON checkout so an
 // agentic buyer can go from "what's for sale" to "place the order" without scraping.
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, locals }) => {
   const origin = publicOrigin(url.origin, env.CANONICAL_ORIGIN);
-  const { storeName, currency } = getConfig();
+  const { storeName } = getConfig();
+  const currency = await requestCurrency(locals);
 
   const total = await countProducts(env.DB);
   const products = total > 0 ? await listProducts(env.DB, total, 0) : [];
@@ -59,7 +61,7 @@ export const GET: APIRoute = async ({ url }) => {
 
   const body = `# ${storeName}
 
-> ${storeName} is an online store you can browse and purchase from programmatically. All prices are in ${currency.toUpperCase()}. This file follows the llms.txt convention (https://llmstxt.org). Catalog and category links are live; an agent can complete a purchase via the JSON checkout endpoint under "For agents".
+> ${storeName} is an online store you can browse and purchase from programmatically. All prices are in ${currency.toUpperCase()}. In the JSON API, fields named \`cents\` or ending in \`_cents\` count the currency's smallest unit: 100000 is ${formatPrice(100_000, currency)}. This file follows the llms.txt convention (https://llmstxt.org). Catalog and category links are live; an agent can complete a purchase via the JSON checkout endpoint under "For agents".
 
 ## Products
 ${productLines.length > 0 ? productLines.join('\n') : '- (no products listed)'}

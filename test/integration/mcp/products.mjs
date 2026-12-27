@@ -26,7 +26,7 @@ export default async function products({ call, refuse, page, sql, storeUrl, chec
 
   await check('an update changes only what was passed', async () => {
     const updated = await call('update_product', { id: 'desk-lamp', name: 'Reading Lamp', price_cents: 5250 });
-    assert.deepEqual(updated, { ...lamp, name: 'Reading Lamp', price_cents: 5250 });
+    assert.deepEqual(updated, { ...lamp, name: 'Reading Lamp', price_cents: 5250, price: '$52.50' });
     const { html } = await page(lamp.url);
     assert.match(html, /Reading Lamp/);
     assert.match(html, /52\.50/);
@@ -42,17 +42,6 @@ export default async function products({ call, refuse, page, sql, storeUrl, chec
     assert.ok((await call('list_products')).products.some((p) => p.id === lamp.id && !p.active));
     await call('update_product', { id: lamp.id, active: true });
     assert.equal((await page(lamp.url)).status, 200);
-  });
-
-  await check('a price in another currency is refused, not saved as the same number', async () => {
-    assert.match(await refuse('create_product', { name: 'Vase', price_cents: 1000, currency: 'EUR' }), /sells in USD/);
-    assert.match(await refuse('update_product', { id: lamp.id, currency: 'eur' }), /sells in USD/);
-    assert.equal((await call('update_product', { id: lamp.id, currency: 'USD', price_cents: 5250 })).currency, 'usd');
-    // A product left over from before a currency change keeps its own until it is repriced.
-    await sql(`UPDATE products SET currency = 'eur' WHERE public_id = '${lamp.id}'`);
-    assert.equal((await call('update_product', { id: lamp.id, stock: 8 })).currency, 'eur');
-    assert.match(await refuse('update_product', { id: lamp.id, currency: 'usd' }), /Pass price_cents too/);
-    await call('update_product', { id: lamp.id, currency: 'usd', price_cents: 5250 });
   });
 
   await check("Admin's other rules apply, and a refused product leaves nothing behind", async () => {
@@ -85,7 +74,7 @@ export default async function products({ call, refuse, page, sql, storeUrl, chec
   await check('variants are shown, since shoppers buy from their stock', async () => {
     await sql(`INSERT INTO product_variants (product_id, label, price_cents, stock, public_id) SELECT id, 'Large', 6000, 2, 'var_prd0000001' FROM products WHERE public_id = '${lamp.id}'`);
     const [variant] = (await call('get_product', { id: lamp.id })).variants;
-    assert.deepEqual(variant, { id: 'var_prd0000001', label: 'Large', price_cents: 6000, stock: 2, active: true });
+    assert.deepEqual(variant, { id: 'var_prd0000001', label: 'Large', price_cents: 6000, price: '$60.00', stock: 2, active: true });
     await sql("DELETE FROM product_variants WHERE public_id = 'var_prd0000001'");
   });
 
@@ -124,7 +113,7 @@ export default async function products({ call, refuse, page, sql, storeUrl, chec
     for (const pay of ['before', 'after']) {
       const { order: saved, items } = await order(pay);
       assert.equal(saved.amount_total_cents, 900, `paid ${pay} the delete`);
-      assert.deepEqual(items, [{ name: 'Print', quantity: 1, price_cents: 900 }]);
+      assert.deepEqual(items, [{ name: 'Print', quantity: 1, price_cents: 900, price: '$9.00' }]);
     }
   });
 

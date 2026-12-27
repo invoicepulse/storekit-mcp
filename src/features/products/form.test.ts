@@ -1,13 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { parseProductForm } from './form';
+import type { D1Database } from '@cloudflare/workers-types';
+import { parseProductForm as parse, type ProductFormOptions } from './form';
 import { toGrams } from '../shipping/weight';
-import { validateVariantWeights } from './variants';
+import { applyVariantForm, validateVariantWeights } from './variants';
 
 function form(data: Record<string, string>): FormData {
   const f = new FormData();
   for (const [k, v] of Object.entries(data)) f.set(k, v);
   return f;
 }
+
+/** A dollar store, unless the case is about currency. */
+const parseProductForm = (f: FormData, options: Partial<ProductFormOptions> = {}) =>
+  parse(f, { currency: 'usd', ...options });
 
 describe('parseProductForm', () => {
   it('parses valid input and converts dollars → cents', () => {
@@ -92,6 +97,51 @@ describe('parseProductForm', () => {
     // A digital product is never blocked by weight pricing.
     const digital = { name: 'X', price: '5', stock: '1', active: 'on' };
     expect('data' in parseProductForm(form(digital), { requireWeight: true })).toBe(true);
+  });
+});
+
+describe('store currency', () => {
+  const priced = (price: string, currency: string, shown = currency) =>
+    parseProductForm(form({ name: 'X', price, stock: '1', currency: shown }), { currency });
+
+  it.each([
+    ['1000', 'jpy', 1000],
+    ['5.12', 'kwd', 5120],
+    ['5.124', 'kwd', 5120], // Stripe takes three-decimal amounts only in tens
+    ['50000', 'idr', 5000000], // Intl says no decimals here, Stripe counts two
+  ])('stores %s %s as %i', (price, currency, stored) => {
+    expect(priced(price, currency)).toMatchObject({ data: { price_cents: stored, currency } });
+  });
+
+  it('refuses a price typed before the store currency changed', () => {
+    const stale = priced('19.99', 'jpy', 'usd');
+    expect('error' in stale && stale.error).toMatch(/changed to JPY.*check the price/i);
+  });
+
+  it('never takes the currency from the form', () => {
+    const r = parseProductForm(form({ name: 'X', price: '1000', stock: '1' }), { currency: 'jpy' });
+    expect(r).toMatchObject({ data: { price_cents: 1000, currency: 'jpy' } });
+  });
+
+  it('scales variant and extra prices too', async () => {
+    const writes: Array<{ sql: string; values: unknown[] }> = [];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (...values: unknown[]) => ({
+          run: async () => void writes.push({ sql, values }),
+          all: async () => ({ results: [] }),
+          first: async () => null,
+        }),
+      }),
+    } as unknown as D1Database;
+    const f = form({ v_label: 'Large', v_price: '5.124', e_label: 'Gift wrap', e_price: '0.25' });
+    expect(await applyVariantForm(db, 1, f, 'kwd')).toEqual({});
+
+    // Both inserts bind product, label, price.
+    const inserted = (table: string) =>
+      writes.find((w) => w.sql.includes(`INSERT INTO ${table}`))?.values.slice(0, 3);
+    expect(inserted('product_variants')).toEqual([1, 'Large', 5120]);
+    expect(inserted('product_extras')).toEqual([1, 'Gift wrap', 250]);
   });
 });
 

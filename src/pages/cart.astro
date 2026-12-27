@@ -2,6 +2,7 @@
 import { env } from 'cloudflare:workers';
 import Layout from '../layouts/Layout.astro';
 import { formatPrice } from '../config';
+import { requestCurrency } from '../features/currency/request';
 import { readCart, resolveCart } from '../features/cart/cart';
 import { shippingFor } from '../features/shipping/effective';
 import { shipmentWeightFor } from '../features/shipping/lines';
@@ -32,6 +33,7 @@ const METHOD: Record<string, { label: string; hint: string; setupHint: string }>
 
 const cart = readCart(Astro.cookies);
 const { lines, subtotalCents } = await resolveCart(env.DB, cart);
+const currency = await requestCurrency(Astro.locals);
 const error = Astro.url.searchParams.get('error');
 
 // Destination pre-selector for Stripe's hosted checkout: Stripe shows a static
@@ -101,7 +103,7 @@ const shopHref = catalogPath(Astro.locals.settings?.homePage);
                     </span>
                   )}
                   <span class="block text-xs tabular-nums text-muted">
-                    {formatPrice(l.unitPriceCents)} each
+                    {formatPrice(l.unitPriceCents, currency)} each
                   </span>
                   {l.availableStock <= 0 ? (
                     <span class="mt-1 block text-xs uppercase tracking-widest text-red-600">
@@ -135,7 +137,7 @@ const shopHref = catalogPath(Astro.locals.settings?.homePage);
                     Update
                   </button>
                 </form>
-                <span class="w-20 text-right tabular-nums">{formatPrice(l.lineTotalCents)}</span>
+                <span class="min-w-20 text-right tabular-nums">{formatPrice(l.lineTotalCents, currency)}</span>
                 <form method="POST" action="/api/cart" class="flex items-center">
                   <input type="hidden" name="_action" value="remove" />
                   <input type="hidden" name="key" value={l.key} />
@@ -158,7 +160,7 @@ const shopHref = catalogPath(Astro.locals.settings?.homePage);
           <div class="w-full sm:max-w-sm">
             <div class="flex items-center justify-between">
               <span class="text-xs uppercase tracking-widest text-muted">Subtotal</span>
-              <span class="text-lg tabular-nums">{formatPrice(subtotalCents)}</span>
+              <span class="text-lg tabular-nums">{formatPrice(subtotalCents, currency)}</span>
             </div>
 
             {methods.length === 0 ? (

@@ -5,6 +5,7 @@ import type {
   CheckoutResult,
   WebhookResult,
 } from './provider';
+import { checkoutCurrency } from './provider';
 import type { ShippingAddress } from '../orders/db';
 import type { LightningBackend } from './lightning/backend';
 import { getBtcRate, fiatCentsToSats } from './lightning/rate';
@@ -107,8 +108,7 @@ export function createLightningProvider(
 ): PaymentProvider {
   return {
     async createCheckout(params: CreateCheckoutParams): Promise<CheckoutResult> {
-      const cfg = getConfig();
-      const currency = params.lineItems[0]?.currency ?? cfg.currency;
+      const currency = checkoutCurrency(params.lineItems);
       const subtotalCents = params.lineItems.reduce((s, l) => s + l.amountCents * l.quantity, 0);
       const publicId = params.metadata?.public_id ?? crypto.randomUUID();
       const origin = new URL(params.successUrl).origin;

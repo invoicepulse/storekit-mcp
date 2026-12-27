@@ -8,6 +8,7 @@ import { orderByClause } from '../../../features/products/sort';
 import { paginate, queryHref } from '../../../pagination';
 import Pagination from '../../../components/Pagination.astro';
 import { menuReferencesFor } from '../../../features/navigation/admin';
+import { requestCurrency } from '../../../features/currency/request';
 import FilterBar from '../../../components/FilterBar.astro';
 import {
   parseProductFilters,
@@ -56,6 +57,7 @@ const sortHref = (col: string) =>
     dir: sort === col && dir === 'asc' ? 'desc' : 'asc',
   });
 const arrow = (col: string) => (sort === col ? (dir === 'asc' ? ' ↑' : ' ↓') : '');
+const currency = await requestCurrency(Astro.locals);
 ---
 
 <AdminLayout title="Products" active="products">
@@ -134,7 +136,7 @@ const arrow = (col: string) => (sort === col ? (dir === 'asc' ? ' ↑' : ' ↓')
                 <span class="font-medium">{p.name}</span>
               </a>
             </td>
-            <td data-label="Price" class="py-3 pr-4 tabular-nums">{formatPrice(p.price_cents)}</td>
+            <td data-label="Price" class="py-3 pr-4 tabular-nums">{formatPrice(p.price_cents, currency)}</td>
             <td data-label="Stock" class="py-3 pr-4 tabular-nums">{p.stock}</td>
             <td data-label="Sold" class="py-3 pr-4 tabular-nums">
               {p.sold > 0 ? p.sold : <span class="text-gray-300">0</span>}

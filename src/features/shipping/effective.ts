@@ -8,13 +8,31 @@
 
 import { getConfig } from '../../config';
 import type { StoreSettings } from '../settings/db';
+import { DEFAULT_CURRENCY, sampleAmount } from '../currency/currencies';
 import {
   effectiveShippingConfig,
+  mapShippingAmounts,
   validateBuildTimeShipping,
   type EffectiveShipping,
   type ParsedRuntimeShippingConfig,
 } from './settings';
 import type { ShippingConfig } from './calculator';
+
+const defaultsByCurrency = new Map<string, ShippingConfig>();
+
+/**
+ * The rates a store starts with, until the merchant saves their own. `config.ts` and
+ * `store.config.ts` write them in US cents; other currencies get a similar amount, so a
+ * new yen store starts at ¥500 rather than ¥5.
+ */
+export function defaultShippingConfig(currency: string): ShippingConfig {
+  let config = defaultsByCurrency.get(currency);
+  if (!config) {
+    config = mapShippingAmounts(getConfig().shipping, (cents) => sampleAmount(cents, currency));
+    defaultsByCurrency.set(currency, config);
+  }
+  return config;
+}
 
 /** `store.config.ts` cannot change while the isolate lives, so validate it once
  *  rather than re-walking every zone on every request. */
@@ -46,7 +64,7 @@ function logIssue(source: string, reason: string) {
  * that value, and reading the build-time flag would silently ignore the merchant.
  */
 export function shippingFor(settings: StoreSettings | null | undefined): EffectiveShipping {
-  const buildTime = getConfig().shipping;
+  const buildTime = defaultShippingConfig(settings?.currency ?? DEFAULT_CURRENCY);
   const parsed: ParsedRuntimeShippingConfig = settings?.shippingConfig ?? { status: 'absent' };
 
   // Memoized build-time verdict, so the resolver does not re-validate per request.

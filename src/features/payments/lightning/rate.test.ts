@@ -29,6 +29,15 @@ describe('fiatCentsToSats', () => {
     // BHD 5.000 stored as 5000 (×1000). At 50,000/BTC → 5·1e8/(50,000) = 10,000 sats.
     expect(fiatCentsToSats(5000, 50_000, 'bhd')).toBe(10_000);
   });
+
+  it.each([
+    // [currency, stored amount, price of 1 BTC in major units, sats]
+    ['jpy', 1000, 10_000_000, 10_000], // ¥1,000
+    ['kwd', 5120, 16_000, 32_000], // KWD 5.120
+    ['idr', 5_000_000, 1_000_000_000, 5_000], // Rp 50,000: Intl has no decimals, Stripe has two
+  ])('converts %s at a realistic BTC price', (currency, amount, btcPrice, sats) => {
+    expect(fiatCentsToSats(amount, btcPrice, currency)).toBe(sats);
+  });
 });
 
 describe('getBtcRate', () => {

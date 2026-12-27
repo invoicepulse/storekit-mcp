@@ -8,6 +8,8 @@ import {
   getReservationStatusSnapshot,
 } from '../../../features/orders/reservations.ts';
 import { purgeStockProductCache } from '../../../features/cache/purge.ts';
+import { getStoreCurrency } from '../../../features/currency/store.ts';
+import { getPendingByPublicId } from '../../../features/payments/lightning/pending.ts';
 
 export const prerender = false;
 
@@ -75,11 +77,15 @@ export const GET: APIRoute = async ({ params, request }) => {
       headers,
     });
   }
+  // Stripe keeps no pending row here, but a card checkout locks the store currency.
+  const pending = await getPendingByPublicId(env.DB, access.order_public_id);
+  const currency = pending?.currency ?? (await getStoreCurrency(env.DB));
   const status = reservation.status === 'expired' || reservation.status === 'failed' ? 'expired' : 'confirming';
   return new Response(
     JSON.stringify({
       status,
       order_id: access.order_public_id,
+      currency: currency.toUpperCase(),
       items: reservation.items.map((item) => ({
         ...(item.publicId ? { item_public_id: item.publicId } : {}),
         name: item.name,

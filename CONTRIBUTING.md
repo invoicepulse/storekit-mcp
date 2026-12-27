@@ -7,7 +7,7 @@ it before editing anything non-trivial.
 
 ## Setup
 
-Node ≥ 22.12 and Git. Then:
+Node ≥ 22.19 and Git. Then:
 
 ```sh
 nvm use 22
@@ -17,6 +17,8 @@ npm run dev
 ```
 
 That gives you a seeded local store at the printed URL, with Admin at `/admin`.
+The two sample products are priced in US dollars, which fixes the store's currency.
+Leave out `-- --seed` to choose another one in the setup wizard.
 
 ## The one command that matters
 

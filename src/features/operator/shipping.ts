@@ -1,9 +1,10 @@
 import { env } from 'cloudflare:workers';
-import { getConfig } from '../../config';
+import { formatMoney } from '../../money';
+import { amountProblem } from '../currency/amounts';
 import { getStoreSettings } from '../settings/db';
 import type { RatePricing } from '../shipping/calculator';
 import { CATCH_ALL } from '../shipping/countries';
-import { shippingFor } from '../shipping/effective';
+import { defaultShippingConfig, shippingFor } from '../shipping/effective';
 import { saveShipping } from '../shipping/save';
 import { countProductsMissingWeight } from '../shipping/sellability';
 import {
@@ -30,10 +31,11 @@ async function readShipping() {
   let document: RuntimeShippingConfig | null = null;
   if (stored.status === 'valid') document = stored.config;
   if (stored.status === 'absent') {
-    document = buildTimeDocument(getConfig().shipping, settings.shippingEnabled);
+    document = buildTimeDocument(defaultShippingConfig(settings.currency), settings.shippingEnabled);
   }
   return {
     document,
+    currency: settings.currency,
     source,
     problem: issue
       ? `The ${source === 'admin' ? 'saved' : 'built-in'} shipping setup cannot be used: ` +
@@ -48,11 +50,11 @@ async function readShipping() {
  * read at, so a save made in between is never overwritten.
  */
 async function change(
-  edit: (document: RuntimeShippingConfig) => void,
-): Promise<RuntimeShippingConfig> {
-  const { document, problem } = await readShipping();
+  edit: (document: RuntimeShippingConfig, currency: string) => void,
+): Promise<{ saved: RuntimeShippingConfig; currency: string }> {
+  const { document, currency, problem } = await readShipping();
   if (!document) throw new OperatorError(`Nothing was changed. ${problem}`);
-  edit(document);
+  edit(document, currency);
 
   // The rest of the world has to come last. The others keep their order.
   const zones = [
@@ -60,8 +62,13 @@ async function change(
     ...document.zones.filter((zone) => zone.countries.includes(CATCH_ALL)),
   ];
   const { enabled, packageWeightGrams, revision } = document;
-  const saved = await saveShipping(env.DB, { enabled, packageWeightGrams, zones }, { revision });
-  if (saved.ok) return saved.config;
+  const saved = await saveShipping(
+    env.DB,
+    { enabled, packageWeightGrams, zones },
+    { revision },
+    currency,
+  );
+  if (saved.ok) return { saved: saved.config, currency };
   if (saved.reason === 'conflict') {
     throw new OperatorError(
       'Someone else changed shipping at the same moment, so nothing was saved. Look again with ' +
@@ -114,29 +121,49 @@ const toPricing = (pricing: ShippingPricing): RatePricing =>
       }
     : { type: pricing.type, amountCents: pricing.amount_cents };
 
-/** The way back, in the shape the tools accept. */
-const fromPricing = (pricing: RatePricing): ShippingPricing =>
+/** The form rounds what a merchant types. Here the exact number is sent, so check it. */
+function checkAmount(amount: number | null | undefined, currency: string, field: string): void {
+  const problem = amount == null ? null : amountProblem(amount, currency, field);
+  if (problem) throw new OperatorError(problem);
+}
+
+function checkPricing(pricing: ShippingPricing, currency: string): void {
+  const amounts = pricing.type === 'weight' ? pricing.bands : [pricing];
+  for (const { amount_cents } of amounts) checkAmount(amount_cents, currency, 'amount_cents');
+}
+
+/** The way back, in the shape the tools accept, with each amount as people write it. */
+const fromPricing = (pricing: RatePricing, currency: string) =>
   pricing.type === 'weight'
     ? {
         type: 'weight',
         bands: pricing.bands.map((band) => ({
           up_to_grams: band.upToGrams,
           amount_cents: band.amountCents,
+          amount: formatMoney(band.amountCents, currency),
         })),
       }
-    : { type: pricing.type, amount_cents: pricing.amountCents };
+    : {
+        type: pricing.type,
+        amount_cents: pricing.amountCents,
+        amount: formatMoney(pricing.amountCents, currency),
+      };
 
-const describeZone = (zone: RuntimeShippingZone) => ({
+const describeZone = (zone: RuntimeShippingZone, currency: string) => ({
   name: zone.name,
   countries: zone.countries,
   free_over_cents: zone.freeOverCents,
-  rates: zone.rates.map((rate) => ({ label: rate.label, pricing: fromPricing(rate.pricing) })),
+  free_over: zone.freeOverCents === null ? null : formatMoney(zone.freeOverCents, currency),
+  rates: zone.rates.map((rate) => ({
+    label: rate.label,
+    pricing: fromPricing(rate.pricing, currency),
+  })),
 });
 
 /** One zone as saved, and whether shoppers are offered it at all. */
-const describeSaved = (saved: RuntimeShippingConfig, zoneName: string) => ({
+const describeSaved = (saved: RuntimeShippingConfig, zoneName: string, currency: string) => ({
   shipping_enabled: saved.enabled,
-  zone: describeZone(findZone(saved, zoneName)),
+  zone: describeZone(findZone(saved, zoneName), currency),
 });
 
 export const shippingOperations: Operations<
@@ -149,7 +176,7 @@ export const shippingOperations: Operations<
   | 'delete_shipping_rate'
 > = {
   async get_shipping() {
-    const [{ document, source, problem }, withoutWeight] = await Promise.all([
+    const [{ document, currency, source, problem }, withoutWeight] = await Promise.all([
       readShipping(),
       countProductsMissingWeight(env.DB),
     ]);
@@ -157,12 +184,12 @@ export const shippingOperations: Operations<
       data: {
         ...(problem && { problem }),
         source,
-        currency: getConfig().currency.toUpperCase(),
+        currency,
         // Left out when the saved document is broken: there are no values to trust.
         ...(document && {
           enabled: document.enabled,
           package_weight_grams: document.packageWeightGrams,
-          zones: document.zones.map(describeZone),
+          zones: document.zones.map((zone) => describeZone(zone, currency)),
         }),
         products_without_weight: withoutWeight,
       },
@@ -173,7 +200,7 @@ export const shippingOperations: Operations<
     if (enabled === undefined && package_weight_grams === undefined) {
       throw new OperatorError('Pass enabled, package_weight_grams or both.');
     }
-    const saved = await change((document) => {
+    const { saved } = await change((document) => {
       document.enabled = enabled ?? document.enabled;
       document.packageWeightGrams = package_weight_grams ?? document.packageWeightGrams;
     });
@@ -183,7 +210,9 @@ export const shippingOperations: Operations<
   },
 
   async create_shipping_zone({ name, countries, rates, free_over_cents }) {
-    const saved = await change((document) => {
+    const { saved, currency } = await change((document, currency) => {
+      for (const { pricing } of rates) checkPricing(pricing, currency);
+      checkAmount(free_over_cents, currency, 'free_over_cents');
       document.zones.push({
         name: name.trim(),
         countries: countryCodes(countries),
@@ -194,25 +223,26 @@ export const shippingOperations: Operations<
         freeOverCents: free_over_cents ?? null,
       });
     });
-    return { data: describeSaved(saved, name) };
+    return { data: describeSaved(saved, name, currency) };
   },
 
   async update_shipping_zone({ name, new_name, countries, free_over_cents }) {
     if (new_name === undefined && countries === undefined && free_over_cents === undefined) {
       throw new OperatorError('Pass new_name, countries or free_over_cents.');
     }
-    const saved = await change((document) => {
+    const { saved, currency } = await change((document, currency) => {
       const zone = findZone(document, name);
+      checkAmount(free_over_cents, currency, 'free_over_cents');
       if (new_name !== undefined) zone.name = new_name.trim();
       if (countries !== undefined) zone.countries = countryCodes(countries);
       if (free_over_cents !== undefined) zone.freeOverCents = free_over_cents;
     });
-    return { data: describeSaved(saved, new_name ?? name) };
+    return { data: describeSaved(saved, new_name ?? name, currency) };
   },
 
   async delete_shipping_zone({ name }) {
     let deleted: RuntimeShippingZone | undefined;
-    const saved = await change((document) => {
+    const { saved } = await change((document) => {
       const zone = findZone(document, name);
       if (document.enabled && document.zones.length === 1) {
         throw new OperatorError(
@@ -234,8 +264,9 @@ export const shippingOperations: Operations<
   },
 
   async save_shipping_rate({ zone: zoneName, label, new_label, pricing }) {
-    const saved = await change((document) => {
+    const { saved, currency } = await change((document, currency) => {
       const zone = findZone(document, zoneName);
+      checkPricing(pricing, currency);
       const exists = zone.rates.some((r) => same(r.label, label));
       // With a new label, a label that is not there is a typo and not a rate to add.
       if (exists || new_label !== undefined) {
@@ -246,12 +277,12 @@ export const shippingOperations: Operations<
         zone.rates.push({ label: label.trim(), pricing: toPricing(pricing) });
       }
     });
-    return { data: describeSaved(saved, zoneName) };
+    return { data: describeSaved(saved, zoneName, currency) };
   },
 
   async delete_shipping_rate({ zone: zoneName, label }) {
     let deleted: RuntimeShippingRate | undefined;
-    const saved = await change((document) => {
+    const { saved, currency } = await change((document) => {
       const zone = findZone(document, zoneName);
       const rate = findRate(zone, label);
       if (zone.rates.length === 1) {
@@ -263,6 +294,6 @@ export const shippingOperations: Operations<
       zone.rates = zone.rates.filter((r) => r !== rate);
       deleted = rate;
     });
-    return { data: { deleted: deleted?.label, ...describeSaved(saved, zoneName) } };
+    return { data: { deleted: deleted?.label, ...describeSaved(saved, zoneName, currency) } };
   },
 };

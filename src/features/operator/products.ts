@@ -1,6 +1,8 @@
 import { env } from 'cloudflare:workers';
-import { getConfig } from '../../config';
+import { formatMoney } from '../../money';
 import { categoriesForProduct, listCategories, setProductCategories } from '../categories/db';
+import { priceProblem } from '../currency/amounts';
+import { getStoreCurrency } from '../currency/store';
 import { menuReferencesFor } from '../navigation/admin';
 import {
   createProduct,
@@ -14,7 +16,7 @@ import { missingWeightError } from '../products/form';
 import { uniqueSlug } from '../products/slug';
 import { listVariants } from '../products/variants';
 import { indexProduct, unindexProduct } from '../search';
-import { getSetting, getStoreSettings } from '../settings/db';
+import { getSetting, getStoreSettings, type StoreSettings } from '../settings/db';
 import { serializeHomeTarget } from '../settings/home';
 import { zonesRequireWeight } from '../shipping/calculator';
 import { shippingFor } from '../shipping/effective';
@@ -33,7 +35,8 @@ import {
 
 async function describe(rowId: number, context: OperationContext) {
   const product = (await getProduct(env.DB, rowId))!;
-  const [categories, images, variants] = await Promise.all([
+  const [currency, categories, images, variants] = await Promise.all([
+    getStoreCurrency(env.DB),
     categoriesForProduct(env.DB, product.id),
     describeGallery(product, context),
     listVariants(env.DB, product.id, true),
@@ -44,7 +47,8 @@ async function describe(rowId: number, context: OperationContext) {
     name: product.name,
     description: product.description,
     price_cents: product.price_cents,
-    currency: product.currency,
+    price: formatMoney(product.price_cents, currency),
+    currency,
     stock: product.stock,
     active: product.active === 1,
     weight_grams: product.weight_grams,
@@ -59,6 +63,7 @@ async function describe(rowId: number, context: OperationContext) {
       id: publicIdOf(v),
       label: v.label,
       price_cents: v.price_cents,
+      price: formatMoney(v.price_cents, currency),
       stock: v.stock,
       active: v.active === 1,
     })),
@@ -66,28 +71,14 @@ async function describe(rowId: number, context: OperationContext) {
   };
 }
 
-/**
- * The currency to save. Prices are plain numbers, so accepting another currency
- * would keep the number and change what it is worth.
- */
-function currencyFor(named: string | undefined, current?: Product, price?: number): string {
-  const store = getConfig().currency;
-  if (named === undefined) return current?.currency ?? store;
-  const wanted = named.trim().toLowerCase();
-  if (wanted === current?.currency) return wanted;
-  if (wanted !== store) {
-    throw new OperatorError(
-      `This store sells in ${store.toUpperCase()}. Convert the price and leave currency out.`,
-    );
-  }
-  if (current && price === undefined) {
-    throw new OperatorError(`Pass price_cents too: the price changes from ${current.currency.toUpperCase()}.`);
-  }
-  return wanted;
+/** Refuse a price the store could not charge, or one worked out in another currency. */
+function checkPrice(settings: StoreSettings, price: { price_cents?: number; currency?: string }) {
+  const problem = priceProblem(settings.currency, price);
+  if (problem) throw new OperatorError(problem);
 }
 
 /** Admin's rules for a product, checked before anything is saved. */
-async function checked(fields: ProductFields): Promise<ProductFields> {
+function checked(fields: ProductFields, settings: StoreSettings): ProductFields {
   const product = {
     ...fields,
     name: fields.name.trim(),
@@ -96,7 +87,7 @@ async function checked(fields: ProductFields): Promise<ProductFields> {
   if (!product.name) throw new OperatorError('Name is required.');
 
   const error = missingWeightError(product);
-  if (error && zonesRequireWeight(shippingFor(await getStoreSettings(env.DB)).config)) {
+  if (error && zonesRequireWeight(shippingFor(settings).config)) {
     throw new OperatorError(`${error} Pass weight_grams.`);
   }
   return product;
@@ -137,16 +128,21 @@ export const productsOperations: Operations<
   },
 
   async create_product(input, context) {
-    const fields = await checked({
-      name: input.name,
-      description: input.description ?? null,
-      price_cents: input.price_cents,
-      currency: currencyFor(input.currency),
-      stock: input.stock ?? 0,
-      active: input.active === false ? 0 : 1,
-      weight_grams: input.weight_grams ?? null,
-      requires_shipping: input.requires_shipping === false ? 0 : 1,
-    });
+    const settings = await getStoreSettings(env.DB);
+    checkPrice(settings, input);
+    const fields = checked(
+      {
+        name: input.name,
+        description: input.description ?? null,
+        price_cents: input.price_cents,
+        currency: settings.currency,
+        stock: input.stock ?? 0,
+        active: input.active === false ? 0 : 1,
+        weight_grams: input.weight_grams ?? null,
+        requires_shipping: input.requires_shipping === false ? 0 : 1,
+      },
+      settings,
+    );
     const categories = await categoryRows(input.category_ids);
 
     const slug = await uniqueSlug(env.DB, input.slug?.trim() || fields.name);
@@ -158,20 +154,28 @@ export const productsOperations: Operations<
   },
 
   async update_product(input, context) {
-    const current = await findProduct(input.id);
-    const fields = await checked({
-      name: input.name ?? current.name,
-      description: input.description === undefined ? current.description : input.description,
-      price_cents: input.price_cents ?? current.price_cents,
-      currency: currencyFor(input.currency, current, input.price_cents),
-      stock: input.stock ?? current.stock,
-      active: input.active === undefined ? current.active : Number(input.active),
-      weight_grams: input.weight_grams === undefined ? current.weight_grams : input.weight_grams,
-      requires_shipping:
-        input.requires_shipping === undefined
-          ? current.requires_shipping
-          : Number(input.requires_shipping),
-    });
+    const [current, settings] = await Promise.all([
+      findProduct(input.id),
+      getStoreSettings(env.DB),
+    ]);
+    checkPrice(settings, input);
+    const fields = checked(
+      {
+        name: input.name ?? current.name,
+        description: input.description === undefined ? current.description : input.description,
+        price_cents: input.price_cents ?? current.price_cents,
+        // Every price is in the store currency; the row's own column is only a record.
+        currency: settings.currency,
+        stock: input.stock ?? current.stock,
+        active: input.active === undefined ? current.active : Number(input.active),
+        weight_grams: input.weight_grams === undefined ? current.weight_grams : input.weight_grams,
+        requires_shipping:
+          input.requires_shipping === undefined
+            ? current.requires_shipping
+            : Number(input.requires_shipping),
+      },
+      settings,
+    );
     const categories = await categoryRows(input.category_ids);
 
     // The address stays the same on a rename, as Admin's pre-filled form keeps it.

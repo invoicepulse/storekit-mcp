@@ -53,6 +53,7 @@ DELETE FROM product_extras;
 DELETE FROM product_images;
 DELETE FROM product_variants;
 DELETE FROM pending_payments;
+DELETE FROM checkout_reservations;
 DELETE FROM orders;
 DELETE FROM products;
 DELETE FROM categories;

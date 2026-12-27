@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { Miniflare } from 'miniflare';
+import { createD1Worker } from '../helpers/d1.mjs';
 import {
   SHIPPING_CONFIG_KEY,
   SHIPPING_SCHEMA_VERSION,
@@ -34,12 +34,7 @@ import { fulfillOrder } from '../../src/features/orders/db.ts';
 // Schema is hand-rolled to the production shape, matching test-menus.mjs.
 // test/integration/d1-integration.sh remains the sole full-migration gate.
 
-const mf = new Miniflare({
-  modules: true,
-  script: 'export default { fetch() { return new Response("ok") } }',
-  compatibilityDate: '2026-07-20',
-  d1Databases: ['DB'],
-});
+const mf = createD1Worker();
 
 let failures = 0;
 const check = async (name, fn) => {
@@ -129,7 +124,7 @@ console.log('shipping (D1)');
 
 await check('first save creates revision 1', async () => {
   const db = await freshDb();
-  const result = await saveRuntimeShippingConfig(db, 0, document());
+  const result = await saveRuntimeShippingConfig(db, 0, document(), 'usd');
   assert.equal(result.ok, true);
   assert.equal(result.config.revision, 1);
   assert.equal(result.config.schema, SHIPPING_SCHEMA_VERSION);
@@ -137,18 +132,18 @@ await check('first save creates revision 1', async () => {
 
 await check('an edit at the current revision succeeds and increments it', async () => {
   const db = await freshDb();
-  await saveRuntimeShippingConfig(db, 0, document());
-  const second = await saveRuntimeShippingConfig(db, 1, document({ zones: [zone('US', 700)] }));
+  await saveRuntimeShippingConfig(db, 0, document(), 'usd');
+  const second = await saveRuntimeShippingConfig(db, 1, document({ zones: [zone('US', 700)] }), 'usd');
   assert.equal(second.ok, true);
   assert.equal(second.config.revision, 2);
 });
 
 await check('two writes from the same revision: exactly one wins', async () => {
   const db = await freshDb();
-  await saveRuntimeShippingConfig(db, 0, document());
+  await saveRuntimeShippingConfig(db, 0, document(), 'usd');
   const [a, b] = await Promise.all([
-    saveRuntimeShippingConfig(db, 1, document({ zones: [zone('A', 111)] })),
-    saveRuntimeShippingConfig(db, 1, document({ zones: [zone('B', 222)] })),
+    saveRuntimeShippingConfig(db, 1, document({ zones: [zone('A', 111)] }), 'usd'),
+    saveRuntimeShippingConfig(db, 1, document({ zones: [zone('B', 222)] }), 'usd'),
   ]);
   assert.equal([a.ok, b.ok].filter(Boolean).length, 1, 'exactly one save should win');
   const stored = parseRuntimeShippingConfig(await readRaw(db));
@@ -158,10 +153,10 @@ await check('two writes from the same revision: exactly one wins', async () => {
 
 await check('a stale write returns conflict and changes nothing', async () => {
   const db = await freshDb();
-  await saveRuntimeShippingConfig(db, 0, document());
-  await saveRuntimeShippingConfig(db, 1, document({ zones: [zone('Current', 900)] }));
+  await saveRuntimeShippingConfig(db, 0, document(), 'usd');
+  await saveRuntimeShippingConfig(db, 1, document({ zones: [zone('Current', 900)] }), 'usd');
   const before = await readRaw(db);
-  const stale = await saveRuntimeShippingConfig(db, 1, document({ zones: [zone('Stale', 100)] }));
+  const stale = await saveRuntimeShippingConfig(db, 1, document({ zones: [zone('Stale', 100)] }), 'usd');
   assert.equal(stale.ok, false);
   assert.equal(stale.reason, 'conflict');
   assert.equal(await readRaw(db), before, 'the stored document must be untouched');
@@ -170,7 +165,7 @@ await check('a stale write returns conflict and changes nothing', async () => {
 await check('invalid existing JSON cannot be overwritten by the ordinary save path', async () => {
   const db = await freshDb();
   await db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').bind(SHIPPING_CONFIG_KEY, '{ broken').run();
-  const result = await saveRuntimeShippingConfig(db, 0, document());
+  const result = await saveRuntimeShippingConfig(db, 0, document(), 'usd');
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'conflict');
   assert.equal(await readRaw(db), '{ broken');
@@ -180,7 +175,7 @@ await check('replace succeeds when the guarded raw value is unchanged', async ()
   const db = await freshDb();
   await db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').bind(SHIPPING_CONFIG_KEY, '{ broken').run();
   const fingerprint = await fingerprintRawConfig('{ broken');
-  const result = await replaceInvalidShippingConfig(db, fingerprint, document());
+  const result = await replaceInvalidShippingConfig(db, fingerprint, document(), 'usd');
   assert.equal(result.ok, true);
   assert.equal(parseRuntimeShippingConfig(await readRaw(db)).status, 'valid');
 });
@@ -198,7 +193,7 @@ await check('replace returns conflict when another tab repaired it first', async
   });
   await db.prepare('UPDATE settings SET value = ? WHERE key = ?').bind(repaired, SHIPPING_CONFIG_KEY).run();
 
-  const result = await replaceInvalidShippingConfig(db, staleFingerprint, document());
+  const result = await replaceInvalidShippingConfig(db, staleFingerprint, document(), 'usd');
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'conflict');
   assert.equal(await readRaw(db), repaired, 'the repair must survive');
@@ -206,9 +201,9 @@ await check('replace returns conflict when another tab repaired it first', async
 
 await check('a failed save leaves the complete previous document intact', async () => {
   const db = await freshDb();
-  await saveRuntimeShippingConfig(db, 0, document({ zones: [zone('Keep me', 555)] }));
+  await saveRuntimeShippingConfig(db, 0, document({ zones: [zone('Keep me', 555)] }), 'usd');
   const before = await readRaw(db);
-  const invalid = await saveRuntimeShippingConfig(db, 1, document({ zones: [{ ...zone(), countries: [] }] }));
+  const invalid = await saveRuntimeShippingConfig(db, 1, document({ zones: [{ ...zone(), countries: [] }] }), 'usd');
   assert.equal(invalid.ok, false);
   assert.equal(invalid.reason, 'invalid');
   assert.equal(await readRaw(db), before);

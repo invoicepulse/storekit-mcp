@@ -56,14 +56,14 @@ vi.mock('../../src/features/payments', () => ({
 
 const { loadProductDetail } = await import('../../src/features/storefront/productDetail');
 
-const load = () =>
+const load = (currency = 'usd') =>
   loadProductDetail({} as D1Database, {
     slug: 'sample-tee',
     searchParams: new URLSearchParams(),
     settings: undefined,
     imageBaseUrl: '',
     delivery: undefined,
-    currency: 'usd',
+    currency,
     origin: 'https://shop.example.com',
     pathname: '/products/sample-tee',
   });
@@ -179,5 +179,30 @@ describe('loadProductDetail public-ID policy', () => {
     vi.mocked(db.getProductBySlug).mockResolvedValueOnce(null);
 
     await expect(load()).resolves.toEqual({ status: 'not_found' });
+  });
+});
+
+describe('loadProductDetail currency', () => {
+  // The rows stay 'usd', so these also prove their own currency is ignored.
+  it.each([
+    ['jpy', 1000, '¥1,000', '1000'],
+    ['kwd', 5120, 'KWD\u00a05.120', '5.120'],
+  ])('shows and announces every price in the store currency (%s)', async (currency, cents, text, price) => {
+    rows.product = { ...rows.product, price_cents: cents };
+    rows.variants = [variant({ price_cents: cents })];
+    rows.extras = [extra({ price_delta_cents: cents })];
+
+    const loaded = await load(currency);
+
+    if (loaded.status !== 'ok') throw new Error(loaded.status);
+    expect(loaded.model.formattedPrice).toBe(text);
+    expect(loaded.purchase.variants[0].formattedPrice).toBe(text);
+    expect(loaded.purchase.extras[0].formattedPriceDelta).toBe(text);
+    // What the live price script reads.
+    expect(loaded.model).toMatchObject({ priceCents: cents, currency });
+    expect(JSON.parse(loaded.seo.jsonLd).offers).toMatchObject({
+      price,
+      priceCurrency: currency.toUpperCase(),
+    });
   });
 });

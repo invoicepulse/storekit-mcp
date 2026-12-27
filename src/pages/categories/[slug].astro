@@ -5,6 +5,7 @@ import { getCategoryBySlug } from '../../features/categories/db';
 import { activeDesign } from '../../features/design/active';
 import { loadCategoryPage } from '../../features/storefront/catalog';
 import { getConfig } from '../../config';
+import { requestCurrency } from '../../features/currency/request';
 import { catalogPath } from '../../features/settings/home';
 
 /**
@@ -28,7 +29,7 @@ const model = await loadCategoryPage(
     searchParams: Astro.url.searchParams,
     responseHeaders: Astro.response.headers,
     imageBaseUrl: getConfig().images.baseUrl,
-    currency: getConfig().currency,
+    currency: await requestCurrency(Astro.locals),
     delivery: Astro.locals.settings?.imageDelivery,
     eyebrow: 'Shop',
     heading: category.name,

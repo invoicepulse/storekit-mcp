@@ -7,7 +7,7 @@ export default async function settings({ call, refuse, page, sql, check }) {
 
   await check('the store says what is set up and what is left for Admin', async () => {
     const info = await call('get_store_settings');
-    assert.deepEqual([info.setup_complete, info.currency, info.settings.home_page], [true, 'USD', 'catalog']);
+    assert.deepEqual([info.setup_complete, info.currency, info.settings.home_page], [true, 'usd', 'catalog']);
     assert.deepEqual([info.settings.cart_enabled, info.settings.tax_enabled], [true, false]);
     assert.match(info.unavailable.tax_enabled, /Stripe/);
     const methods = Object.fromEntries(info.set_in_admin.payments.methods.map((m) => [m.method, m]));

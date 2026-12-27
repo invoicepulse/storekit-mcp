@@ -17,11 +17,13 @@ import {
   normalizeRate,
   type RatePricing,
   type ShippingConfig,
+  type ShippingZone,
   type WeightBand,
 } from './calculator.ts';
 import { CATCH_ALL, countryName, isCountryCode } from './countries.ts';
 import { toGrams, type WeightUnit } from './weight.ts';
-import { toMinorUnits } from '../../money.ts';
+import { priceInputValue, toMinorUnits } from '../../money.ts';
+import { DEFAULT_CURRENCY } from '../currency/currencies.ts';
 
 export const SHIPPING_CONFIG_KEY = 'shipping_config';
 
@@ -40,7 +42,8 @@ export const SHIPPING_LIMITS = {
   zoneName: 60,
   rateLabel: 60,
   json: 64 * 1024,
-  amountMinorUnits: 999_999_999,
+  /** Stripe's 12-digit card limit. Nine digits would stop at 10 million rupiah. */
+  amountMinorUnits: 999_999_999_999,
 } as const;
 
 export interface RuntimeShippingRate {
@@ -549,6 +552,9 @@ export async function fingerprintRawConfig(raw: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const STILL_IN_CURRENCY =
+  "lower(COALESCE((SELECT value FROM settings WHERE key = 'currency'), ?4)) = ?3";
+
 export type ShippingSaveResult =
   | { ok: true; config: RuntimeShippingConfig }
   | { ok: false; reason: 'conflict' | 'too_large' | 'invalid'; errors?: ShippingValidationError[] };
@@ -560,11 +566,15 @@ export type ShippingSaveResult =
  * `excluded.value` is the row we proposed — so the guard reads the stored revision.
  * A failed guard makes the statement a no-op and `RETURNING` comes back empty,
  * which is the 409 signal. The first save has no row, so the plain insert wins.
+ *
+ * `currency` is the one the amounts were read in. A first save has no revision to
+ * compare, so without it rates typed in dollars could land just after a switch to yen.
  */
 export async function saveRuntimeShippingConfig(
   db: D1Database,
   expectedRevision: number,
   config: Omit<RuntimeShippingConfig, 'schema' | 'revision'>,
+  currency: string,
 ): Promise<ShippingSaveResult> {
   const next: RuntimeShippingConfig = {
     schema: SHIPPING_SCHEMA_VERSION,
@@ -582,15 +592,15 @@ export async function saveRuntimeShippingConfig(
   const row = await db
     .prepare(
       `INSERT INTO settings (key, value)
-       VALUES (?, ?)
+       SELECT ?1, ?2 WHERE ${STILL_IN_CURRENCY}
        ON CONFLICT(key) DO UPDATE SET
          value = excluded.value,
          updated_at = datetime('now')
        WHERE json_valid(settings.value)
-         AND CAST(json_extract(settings.value, '$.revision') AS INTEGER) = ?
+         AND CAST(json_extract(settings.value, '$.revision') AS INTEGER) = ?5
        RETURNING value`,
     )
-    .bind(SHIPPING_CONFIG_KEY, value, expectedRevision)
+    .bind(SHIPPING_CONFIG_KEY, value, currency, DEFAULT_CURRENCY, expectedRevision)
     .first<{ value: string }>();
 
   return row ? { ok: true, config: next } : { ok: false, reason: 'conflict' };
@@ -608,6 +618,7 @@ export async function replaceInvalidShippingConfig(
   db: D1Database,
   expectedFingerprint: string,
   config: Omit<RuntimeShippingConfig, 'schema' | 'revision'>,
+  currency: string,
 ): Promise<ShippingSaveResult> {
   const current = await db
     .prepare('SELECT value FROM settings WHERE key = ?')
@@ -629,11 +640,11 @@ export async function replaceInvalidShippingConfig(
 
   const row = await db
     .prepare(
-      `UPDATE settings SET value = ?, updated_at = datetime('now')
-        WHERE key = ? AND value = ?
+      `UPDATE settings SET value = ?2, updated_at = datetime('now')
+        WHERE key = ?1 AND value = ?5 AND ${STILL_IN_CURRENCY}
         RETURNING value`,
     )
-    .bind(value, SHIPPING_CONFIG_KEY, current.value)
+    .bind(SHIPPING_CONFIG_KEY, value, currency, DEFAULT_CURRENCY, current.value)
     .first<{ value: string }>();
 
   return row ? { ok: true, config: next } : { ok: false, reason: 'conflict' };
@@ -679,20 +690,32 @@ export interface ShippingFormModel {
 let tokenSeq = 0;
 const nextToken = (prefix: string) => `${prefix}_${(tokenSeq += 1).toString(36)}`;
 
-function amountToValue(minor: number, currency: string): string {
-  const major = minor / 10 ** (currency ? decimalsFor(currency) : 2);
-  return String(major);
-}
-
-function decimalsFor(currency: string): number {
-  try {
-    return (
-      new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() })
-        .resolvedOptions().maximumFractionDigits ?? 2
-    );
-  } catch {
-    return 2;
-  }
+/** Same configuration with every amount passed through `convert`. */
+export function mapShippingAmounts<T extends { zones: ShippingZone[] }>(
+  config: T,
+  convert: (cents: number) => number,
+): T {
+  return {
+    ...config,
+    zones: config.zones.map((zone) => ({
+      ...zone,
+      freeOverCents: zone.freeOverCents == null ? null : convert(zone.freeOverCents),
+      rates: zone.rates.map((rate) => {
+        if (!('pricing' in rate)) return { ...rate, amountCents: convert(rate.amountCents) };
+        const pricing: RatePricing =
+          rate.pricing.type === 'weight'
+            ? {
+                ...rate.pricing,
+                bands: rate.pricing.bands.map((band) => ({
+                  ...band,
+                  amountCents: convert(band.amountCents),
+                })),
+              }
+            : { ...rate.pricing, amountCents: convert(rate.pricing.amountCents) };
+        return { ...rate, pricing };
+      }),
+    })),
+  };
 }
 
 /** Document → editable form model (for rendering an existing configuration). */
@@ -710,20 +733,20 @@ export function documentToForm(
       token: nextToken('z'),
       name: zone.name,
       countries: [...zone.countries],
-      freeOverValue: zone.freeOverCents == null ? '' : amountToValue(zone.freeOverCents, currency),
+      freeOverValue: zone.freeOverCents == null ? '' : priceInputValue(zone.freeOverCents, currency),
       rates: zone.rates.map((rate) => ({
         token: nextToken('r'),
         label: rate.label,
         mode: rate.pricing.type,
         amountValue:
-          rate.pricing.type !== 'weight' ? amountToValue(rate.pricing.amountCents, currency) : '',
+          rate.pricing.type !== 'weight' ? priceInputValue(rate.pricing.amountCents, currency) : '',
         bands:
           rate.pricing.type === 'weight'
             ? rate.pricing.bands.map((band) => ({
                 token: nextToken('b'),
                 upToValue: band.upToGrams == null ? '' : formatGrams(band.upToGrams, unit),
                 noMax: band.upToGrams == null,
-                amountValue: amountToValue(band.amountCents, currency),
+                amountValue: priceInputValue(band.amountCents, currency),
               }))
             : [],
       })),
@@ -752,7 +775,7 @@ export function migrationCandidate(
       token: nextToken('z'),
       name: zone.name ?? legacyZoneName(zone.countries, index),
       countries: [...zone.countries],
-      freeOverValue: zone.freeOverCents == null ? '' : amountToValue(zone.freeOverCents, currency),
+      freeOverValue: zone.freeOverCents == null ? '' : priceInputValue(zone.freeOverCents, currency),
       rates: zone.rates.map((rate) => ({
         token: nextToken('r'),
         label: rate.label,
@@ -760,16 +783,16 @@ export function migrationCandidate(
         amountValue:
           'pricing' in rate
             ? rate.pricing.type !== 'weight'
-              ? amountToValue(rate.pricing.amountCents, currency)
+              ? priceInputValue(rate.pricing.amountCents, currency)
               : ''
-            : amountToValue(rate.amountCents, currency),
+            : priceInputValue(rate.amountCents, currency),
         bands:
           'pricing' in rate && rate.pricing.type === 'weight'
             ? rate.pricing.bands.map((band) => ({
                 token: nextToken('b'),
                 upToValue: band.upToGrams == null ? '' : String(band.upToGrams),
                 noMax: band.upToGrams == null,
-                amountValue: amountToValue(band.amountCents, currency),
+                amountValue: priceInputValue(band.amountCents, currency),
               }))
             : [],
       })),

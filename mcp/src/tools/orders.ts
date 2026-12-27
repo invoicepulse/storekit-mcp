@@ -1,6 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { getStoreCurrency } from '../../../src/features/currency/store';
+import { formatMoney } from '../../../src/money';
 import { READ, UPDATE } from '../annotations';
+import { AMOUNT_UNIT } from '../money';
 import {
   listOrders,
   countOrders,
@@ -40,16 +43,21 @@ function orderDto(o: Order) {
     reference: orderReference(id),
     email: o.email,
     amount_total_cents: o.amount_total_cents,
+    amount_total: formatMoney(o.amount_total_cents, o.currency),
     shipping_cents: o.shipping_cents,
+    shipping: formatMoney(o.shipping_cents, o.currency),
     shipping_label: o.shipping_label,
     discount_cents: o.discount_cents,
+    discount: formatMoney(o.discount_cents, o.currency),
     tax_cents: o.tax_cents,
+    tax: formatMoney(o.tax_cents, o.currency),
     currency: o.currency,
     status: o.status,
     payment_method: o.payment_method,
     provider_refunded_cents: o.provider_refunded_cents,
     external_refunded_cents: o.external_refunded_cents,
     refunded_cents: o.refunded_cents,
+    refunded: formatMoney(o.refunded_cents, o.currency),
     refund_review_reason: o.refund_review_reason,
     fulfillment_status: o.fulfillment_status,
     tracking_carrier: o.tracking_carrier,
@@ -60,14 +68,20 @@ function orderDto(o: Order) {
   };
 }
 
-function orderItemDto(i: OrderItem) {
-  return { name: i.name, quantity: i.quantity, price_cents: i.price_cents };
+function orderItemDto(i: OrderItem, currency: string) {
+  return {
+    name: i.name,
+    quantity: i.quantity,
+    price_cents: i.price_cents,
+    price: formatMoney(i.price_cents, currency),
+  };
 }
 
-function refundDto(r: Refund) {
+function refundDto(r: Refund, currency: string) {
   return {
     id: r.public_id, // preserved legacy UUID or rfnd_… — never the row ID
     amount_cents: r.amount_cents,
+    amount: formatMoney(r.amount_cents, currency),
     status: r.status,
     kind: r.kind,
     reason: r.reason,
@@ -87,7 +101,8 @@ export function registerOrderTools(server: McpServer, env: Env): void {
     {
       description:
         'List orders, newest first, one page at a time. Each order id is its ord_… public ID ' +
-        '(or a preserved legacy public ID); reference is the customer-facing order reference.',
+        '(or a preserved legacy public ID); reference is the customer-facing order reference. ' +
+        AMOUNT_UNIT,
       inputSchema: {
         limit: z.number().int().min(1).max(200).default(50),
         offset: z.number().int().nonnegative().default(0),
@@ -112,7 +127,7 @@ export function registerOrderTools(server: McpServer, env: Env): void {
         'is the total the payment provider confirmed and order.external_refunded_cents is ' +
         'what was recorded by hand; order.refunded_cents is their sum, capped at the order ' +
         'total. Each refund amount_cents is a delta, not a running total, and is negative ' +
-        'for a correction.',
+        `for a correction. ${AMOUNT_UNIT}`,
       inputSchema: { id: z.string().min(1).describe('ord_… public ID (or legacy public ID)') },
       annotations: READ,
     },
@@ -124,8 +139,8 @@ export function registerOrderTools(server: McpServer, env: Env): void {
       if (!order) return result(`No order with id ${id}.`);
       return result({
         order: orderDto(order),
-        items: (await listOrderItems(db, order.id)).map(orderItemDto),
-        refunds: (await listRefunds(db, order.id)).map(refundDto),
+        items: (await listOrderItems(db, order.id)).map((i) => orderItemDto(i, order.currency)),
+        refunds: (await listRefunds(db, order.id)).map((r) => refundDto(r, order.currency)),
       });
     },
   );
@@ -133,21 +148,41 @@ export function registerOrderTools(server: McpServer, env: Env): void {
   server.registerTool(
     'order_stats',
     {
-      description: 'Store totals: order count, net revenue (cents), refunded (cents).',
+      description:
+        'Store totals: number of orders, net revenue and refunds. The money covers only ' +
+        'orders paid in the store currency.',
       inputSchema: {},
       annotations: READ,
     },
-    async () => result(await orderStats(db)),
+    async () => {
+      const currency = await getStoreCurrency(db);
+      const stats = await orderStats(db, currency);
+      return result({
+        ...stats,
+        currency,
+        revenue: formatMoney(stats.revenue_cents, currency),
+        refunded: formatMoney(stats.refunded_cents, currency),
+      });
+    },
   );
 
   server.registerTool(
     'daily_totals',
     {
-      description: 'Orders + net revenue per day for the last N days (UTC).',
+      description:
+        'Orders + net revenue per day for the last N days (UTC). The money covers only ' +
+        'orders paid in the store currency.',
       inputSchema: { days: z.number().int().min(1).max(90).default(14) },
       annotations: READ,
     },
-    async ({ days }) => result(await dailyOrderTotals(db, days)),
+    async ({ days }) => {
+      const currency = await getStoreCurrency(db);
+      const totals = await dailyOrderTotals(db, days, currency);
+      return result({
+        currency,
+        days: totals.map((day) => ({ ...day, total: formatMoney(day.total_cents, currency) })),
+      });
+    },
   );
 
   server.registerTool(

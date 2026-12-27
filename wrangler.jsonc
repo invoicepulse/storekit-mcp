@@ -6,6 +6,8 @@
 	// integrations (Images, Workers AI + Vectorize for semantic search, Cloudflare
 	// Email) are commented below; uncomment + redeploy to enable. Every one degrades
 	// gracefully when its binding is absent, so the store runs without them.
+	// R2 needs its own subscription, even for the free amount: add it once through the
+	// checkout in the Cloudflare dashboard before the first deploy.
 	//
 	// `main` points at a custom entrypoint that re-exports Astro's fetch handler
 	// and adds `scheduled` for the cron below; the adapter still builds the app.

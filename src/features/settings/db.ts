@@ -1,5 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { normalizeTimeZone } from './timeZone';
+import { savedCurrency } from '../currency/currencies';
 import {
   parseRuntimeShippingConfig,
   type ParsedRuntimeShippingConfig,
@@ -17,6 +18,7 @@ export type SettingKey =
   | 'setup_complete' // '1' once the wizard has been finished
   | 'store_name' // overrides config.storeName
   | 'time_zone' // IANA zone for store/admin date display; absent = config/env default
+  | 'currency' // lowercase ISO 4217 code; absent = usd. Write it only through setStoreCurrency()
   | 'stripe_webhook_secret' // captured by webhook auto-registration (env wins if set)
   | 'payment_methods_disabled' // CSV of payment methods the admin switched off
   | 'cart_enabled' // '0' = cart/checkout off (browse-only catalog); absent = on
@@ -61,6 +63,8 @@ export interface StoreSettings {
   storeName: string | null;
   /** Runtime IANA time zone, or null to use TIME_ZONE / UTC. */
   timeZone: string | null;
+  /** The currency every price in the store is in. Orders keep their own. */
+  currency: string;
   stripeWebhookSecret: string | null;
   /** Methods the admin disabled at runtime. A method is offered iff it's both
    *  configured (keys present) AND not in this list. Empty = nothing disabled. */
@@ -192,6 +196,7 @@ export function parseStoreSettings(
     setupComplete: map.get('setup_complete') === '1',
     storeName: map.get('store_name') ?? null,
     timeZone: normalizeTimeZone(map.get('time_zone')),
+    currency: savedCurrency(map.get('currency')),
     stripeWebhookSecret: map.get('stripe_webhook_secret') ?? null,
     disabledPaymentMethods: (map.get('payment_methods_disabled') ?? '')
       .split(',')

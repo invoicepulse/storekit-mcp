@@ -5,19 +5,24 @@ import {
   countAllProducts,
   type AdminProduct,
 } from '../../../src/features/products/db';
+import { getStoreCurrency } from '../../../src/features/currency/store';
 import { MAX_WEIGHT_GRAMS } from '../../../src/features/shipping/weight';
+import { formatMoney } from '../../../src/money';
 import { CREATE, DELETE, READ, UPDATE } from '../annotations';
+import { CURRENCY_CHECK, PRICE_UNIT } from '../money';
 import { requirePublicId, result } from '../results';
 import { runInStorefront } from '../storefront';
 
-function adminProductDto(p: AdminProduct) {
+/** `currency` is the store's: the row's own column is only a record. */
+function adminProductDto(p: AdminProduct, currency: string) {
   return {
     id: requirePublicId(p.public_id, p.id, 'product'),
     slug: p.slug,
     name: p.name,
     description: p.description,
     price_cents: p.price_cents,
-    currency: p.currency,
+    price: formatMoney(p.price_cents, currency),
+    currency,
     stock: p.stock,
     active: p.active === 1,
     variant_label: p.variant_label,
@@ -37,15 +42,13 @@ const fields = {
     .number()
     .int()
     .nonnegative()
-    .describe('Whole minor units of the store currency: 1250 is 12.50 in USD, and 1,250 yen in JPY. A product with variants sells at their prices instead'),
+    .describe(`${PRICE_UNIT} A product with variants sells at their prices instead`),
   description: z
     .string()
     .nullable()
     .describe('Plain text or Markdown. Images are ![alt](/images/…) with a path from list_media'),
   stock: z.number().int().nonnegative().describe('How many are left. A product with variants sells their stock instead'),
-  currency: z
-    .string()
-    .describe('Leave out. Only the store currency is accepted, so naming another one is refused'),
+  currency: z.string().describe(CURRENCY_CHECK),
   active: z.boolean().describe('false hides the product from shoppers and keeps it in the store'),
   slug: z.string().min(1).describe('Web address part'),
   weight_grams: z
@@ -75,13 +78,15 @@ export function registerProductTools(server: McpServer, env: Env): void {
       },
       annotations: READ,
     },
-    async ({ limit, offset }) =>
-      result({
-        products: (await listAllProducts(env.DB, limit, offset)).map(adminProductDto),
+    async ({ limit, offset }) => {
+      const currency = await getStoreCurrency(env.DB);
+      return result({
+        products: (await listAllProducts(env.DB, limit, offset)).map((p) => adminProductDto(p, currency)),
         total: await countAllProducts(env.DB),
         limit,
         offset,
-      }),
+      });
+    },
   );
 
   server.registerTool(
@@ -100,7 +105,8 @@ export function registerProductTools(server: McpServer, env: Env): void {
     'create_product',
     {
       description:
-        'Create a product. It goes on sale straight away unless active is false. Add photos ' +
+        'Create a product, priced in the store currency. It goes on sale straight away unless ' +
+        'active is false. Check that the price returned is the one you meant. Add photos ' +
         'afterwards with add_product_image. Variants such as sizes, and files for digital ' +
         'products, are added in Admin.',
       inputSchema: {
@@ -124,7 +130,8 @@ export function registerProductTools(server: McpServer, env: Env): void {
     'update_product',
     {
       description:
-        'Change a product. Only the fields you pass change. To hide it from shoppers without ' +
+        'Change a product. Only the fields you pass change; check that the price returned is the ' +
+        'one you meant. To hide it from shoppers without ' +
         'losing it, set active to false; true puts it back.',
       inputSchema: {
         id,

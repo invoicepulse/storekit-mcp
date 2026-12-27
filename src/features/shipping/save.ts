@@ -22,6 +22,8 @@ export async function saveShipping(
   db: D1Database,
   document: Omit<RuntimeShippingConfig, 'schema' | 'revision'>,
   over: { revision: number } | { fingerprint: string },
+  /** The currency the amounts are in. Refused if the store has just changed to another. */
+  currency: string,
 ): Promise<ShippingSaveResult> {
   const errors = validateShippingDocument({
     schema: SHIPPING_SCHEMA_VERSION,
@@ -48,6 +50,6 @@ export async function saveShipping(
   if (errors.length > 0) return { ok: false, reason: 'invalid', errors };
 
   return 'fingerprint' in over
-    ? replaceInvalidShippingConfig(db, over.fingerprint, document)
-    : saveRuntimeShippingConfig(db, over.revision, document);
+    ? replaceInvalidShippingConfig(db, over.fingerprint, document, currency)
+    : saveRuntimeShippingConfig(db, over.revision, document, currency);
 }

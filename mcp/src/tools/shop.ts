@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { CREATE, READ } from '../annotations';
+import { AMOUNT_UNIT } from '../money';
 import { result } from '../results';
 
 /**
@@ -73,7 +74,7 @@ export function registerShopTools(server: McpServer, env: Env): void {
       description:
         'Start a purchase. Returns checkout_url, order_status_url, and — on the ' +
         'lightning rail — a payable BOLT11 invoice an agent can settle with no human. ' +
-        'Poll order_status_url until it reports paid.',
+        `Poll order_status_url until it reports paid. ${AMOUNT_UNIT}`,
       inputSchema: {
         items: z
           .array(

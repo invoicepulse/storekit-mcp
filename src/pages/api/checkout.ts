@@ -260,8 +260,8 @@ export const POST: APIRoute = async ({ request, cookies, url, redirect }) => {
 
   const provider = await getPaymentProvider(selected);
   // Single store currency: charge every line in it (Stripe can't mix currencies
-  // in one session). New products already default to this; legacy rows are coerced.
-  const storeCurrency = cfg.currency;
+  // in one session).
+  const storeCurrency = settings.currency;
 
   // Shipping (when enabled): rates come from the shared zone calculator. Stripe
   // Checkout shows a STATIC list (it collects the address itself, after this), so
@@ -610,7 +610,7 @@ async function handleJsonCheckout(request: Request, url: URL): Promise<Response>
     });
   }
 
-  const storeCurrency = cfg.currency;
+  const storeCurrency = jsonSettings.currency;
   const subtotalCents = lines.reduce((s, l) => s + l.unitPriceCents * l.qty, 0);
   const shipCalc = createConfigRatesCalculator(effectiveShipping);
   const stripeFallbackCountry =

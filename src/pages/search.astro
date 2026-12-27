@@ -6,6 +6,7 @@ import { productsInSharedCategories } from '../features/categories/db';
 import { activeDesign } from '../features/design/active';
 import { buildProductCard } from '../features/storefront/productCard';
 import { getConfig } from '../config';
+import { requestCurrency } from '../features/currency/request';
 import { MAX_PUBLIC_PAGE, paginate, queryHref, requestedPage } from '../pagination';
 import Pagination from '../components/Pagination.astro';
 import { normalizeSearchQuery } from '../features/search/query';
@@ -53,7 +54,7 @@ addCacheTags(
 // template receives resolved models. Only the first result is the LCP image.
 const cardOptions = {
   baseUrl: getConfig().images.baseUrl,
-  currency: getConfig().currency,
+  currency: await requestCurrency(Astro.locals),
   delivery: Astro.locals.settings?.imageDelivery,
   sizes: '(min-width: 1024px) 352px, calc(50vw - 36px)',
 };

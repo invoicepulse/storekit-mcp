@@ -4,8 +4,8 @@ import { startStore } from './mcp/harness.mjs';
 // Runs the store through its MCP server, the way an assistant would, and checks
 // the result as a shopper sees it. Needs a build first: `npx astro build`.
 //
-//   node test/integration/mcp.mjs                every scenario
-//   node test/integration/mcp.mjs categories     just that one
+//   node --experimental-strip-types test/integration/mcp.mjs               every scenario
+//   node --experimental-strip-types test/integration/mcp.mjs categories    just that one
 
 const only = process.argv.slice(2);
 const names = readdirSync(new URL('./mcp/', import.meta.url))

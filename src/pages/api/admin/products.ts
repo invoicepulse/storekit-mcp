@@ -13,6 +13,7 @@ import { indexProduct } from '../../../features/search';
 import { parseProductForm } from '../../../features/products/form';
 import { zonesRequireWeight } from '../../../features/shipping/calculator';
 import { shippingFor } from '../../../features/shipping/effective';
+import { getStoreSettings } from '../../../features/settings/db';
 import { uniqueSlug } from '../../../features/products/slug';
 import { validateImage } from '../../../features/products/image';
 import { optimizeUpload } from '../../../features/products/imageOptimize';
@@ -29,15 +30,16 @@ export const prerender = false;
 const fail = (msg: string) => `/admin/products/new?error=${encodeURIComponent(msg)}`;
 
 // POST /api/admin/products — create a product (with optional image), then redirect.
-export const POST: APIRoute = async ({ request, redirect, locals }) => {
+export const POST: APIRoute = async ({ request, redirect }) => {
   const form = await request.formData();
-  // The store's display unit, plus whether a blank weight would make this product
-  // unsellable (every enabled zone prices by weight). Both come from settings the
-  // request already loaded.
-  const weightUnit = locals.settings?.weightUnit ?? 'g';
+  // Middleware loads settings for pages only, so read them here: the currency and
+  // weight unit the form was typed in, plus whether a blank weight would make this
+  // product unsellable (every enabled zone prices by weight).
+  const settings = await getStoreSettings(env.DB);
   const parsed = parseProductForm(form, {
-    unit: weightUnit,
-    requireWeight: zonesRequireWeight(shippingFor(locals.settings).config),
+    currency: settings.currency,
+    unit: settings.weightUnit,
+    requireWeight: zonesRequireWeight(shippingFor(settings).config),
   });
   if ('error' in parsed) return redirect(fail(parsed.error), 303);
 

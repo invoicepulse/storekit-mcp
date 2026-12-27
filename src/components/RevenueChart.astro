@@ -4,9 +4,11 @@ import type { DailyTotal } from '../features/orders/db';
 
 interface Props {
   data: DailyTotal[];
+  /** The currency the totals were summed in. */
+  currency: string;
 }
 
-const { data } = Astro.props;
+const { data, currency } = Astro.props;
 
 // SVG drawn in viewBox units (1 per day wide), stretched to fill via
 // preserveAspectRatio="none". Plain rects stretch cleanly — no JS, no rounded
@@ -25,7 +27,7 @@ const md = (day: string) => day.slice(5); // MM-DD
       Revenue &middot; last {data.length} days
     </h2>
     <span class="text-xs text-faint">
-      {formatPrice(total)} &middot; {orders} {orders === 1 ? 'order' : 'orders'}
+      {formatPrice(total, currency)} &middot; {orders} {orders === 1 ? 'order' : 'orders'}
     </span>
   </div>
 
@@ -41,7 +43,7 @@ const md = (day: string) => day.slice(5); // MM-DD
         const h = (d.total_cents / max) * H;
         return (
           <rect x={i + 0.12} y={H - h} width={0.76} height={h} class="fill-brand">
-            <title>{`${d.day}: ${formatPrice(d.total_cents)} · ${d.orders} ${d.orders === 1 ? 'order' : 'orders'}`}</title>
+            <title>{`${d.day}: ${formatPrice(d.total_cents, currency)} · ${d.orders} ${d.orders === 1 ? 'order' : 'orders'}`}</title>
           </rect>
         );
       })

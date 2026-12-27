@@ -63,11 +63,14 @@ const money = (cents: number, currency: string) => ({
  * `options.variants`/`options.extras` (detail route) to embed them; when variants
  * are present they are the inventory unit, so top-level `in_stock` derives from
  * them rather than the product row.
+ *
+ * `currency` is the store's. The row's own `currency` column is only a record.
  */
 export function toCatalogProduct(
   p: Product,
   categoryNames: string[],
   origin: string,
+  currency: string,
   options?: { variants?: ProductVariant[]; extras?: ProductExtra[]; imageBaseUrl?: string },
 ): CatalogProduct {
   const variants = options?.variants;
@@ -79,7 +82,7 @@ export function toCatalogProduct(
     slug: p.slug,
     name: p.name,
     description: p.description,
-    price: money(p.price_cents, p.currency),
+    price: money(p.price_cents, currency),
     // With variants, availability comes from them (the variant is the SKU).
     in_stock: hasVariants ? variants!.some((v) => v.stock > 0) : p.stock > 0,
     variant_label: p.variant_label,
@@ -92,7 +95,7 @@ export function toCatalogProduct(
     out.variants = variants.map((v) => ({
       id: requirePublicId(v.public_id, v.id, 'variant'),
       label: v.label,
-      price: money(v.price_cents, p.currency),
+      price: money(v.price_cents, currency),
       in_stock: v.stock > 0,
       sku: v.sku,
     }));
@@ -101,7 +104,7 @@ export function toCatalogProduct(
     out.extras = extras.map((e) => ({
       id: requirePublicId(e.public_id, e.id, 'extra'),
       label: e.label,
-      price_delta: money(e.price_delta_cents, p.currency),
+      price_delta: money(e.price_delta_cents, currency),
     }));
   }
   return out;

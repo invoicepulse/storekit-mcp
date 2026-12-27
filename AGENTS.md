@@ -17,7 +17,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 1 | Bring minshop in and get it running | First | Done |
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Done |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
-| 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
+| 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
@@ -46,7 +46,7 @@ For the next chats:
 - **How switching works** is in `docs/adr/0001-every-build-carries-all-designs.md`. How to change or add a design is in `CUSTOMIZING.md`.
 - **For Task 5's MCP tools:** `src/features/design/designs.ts` holds the list, the default and the check for a valid id. It is plain data, so the MCP Worker can import it. Save the `design` setting, then clear the `shell` and `catalog` cache tags, as `save_design` in `src/pages/admin/settings.astro` does.
 - **Add `?design=<id>` to any address in `npm run dev`** to see a design without saving it. Stop the dev server before you run tests or a build in the same folder: they clear its package cache, and it starts returning errors.
-- **Not tested yet:** that a switch clears the cached pages on real Cloudflare. Local Wrangler cannot do it, so Task 4's deployment is the first chance to check.
+- **A switch clears cached pages on real Cloudflare.** Task 4 tested it with page caching on: the new design showed on the next page load. Local Wrangler cannot do this.
 - **The demo products have no photos**, so every design looks plain until a merchant adds some.
 - **GitHub's checks never start in this repo**: every run so far, Dependabot's included, failed at startup. Until that is solved, run `npm run verify` yourself before you merge.
 
@@ -64,10 +64,9 @@ Done when a store can be filled and set up over MCP and the changes show in the 
 
 For the next chats:
 
-- **Operator tools run inside the storefront Worker**, not in `mcp/`. The reasons are in `docs/adr/0002-operator-tools-run-inside-the-storefront.md`, and `docs/codebase.md` has the recipe for adding one ("An operator tool").
-- **Currency (Tasks 4 and 5):** MCP reads the store currency with `getConfig().currency` in `src/features/operator/products.ts`, `settings.ts` and `shipping.ts`. Naming any other currency is refused.
-- **Design and currency tools (Task 5):** add them to `update_store_settings`. Its rules live in `src/features/settings/update.ts`, shared with Admin.
-- **Deploying (Task 4):** deploy the storefront before the MCP Worker, which now links to it by name. Nothing here has run on real Cloudflare yet. Look first at whether a change clears cached pages, whether `upload_media` with a `url` works, and how much CPU a 2.5 MB base64 image takes.
+- **Operator tools run inside the storefront Worker**, not in `mcp/`. The reasons are in `docs/adr/0003-operator-tools-run-inside-the-storefront.md`, and `docs/codebase.md` has the recipe for adding one ("An operator tool").
+- **Design and currency tools (Task 5):** add them to `update_store_settings`. Its rules live in `src/features/settings/update.ts`, shared with Admin, and it already clears the right pages.
+- **Deploying (Task 5):** deploy the storefront before the MCP Worker, which now links to it by name. The MCP server Task 4 deployed is the old one, so these tools have not run on real Cloudflare yet. Look first at whether a change over MCP clears cached pages, whether `upload_media` with a `url` works, and how much CPU a 2.5 MB base64 image takes.
 
 ### Task 4: Currencies, and a test on free Cloudflare
 
@@ -76,6 +75,13 @@ For the next chats:
 - Deploy the store and MCP server with demo data to the maintainer's free Cloudflare account. The maintainer signs in; stop and ask if anything needs a payment card. Measure CPU time against the free plan's 10 ms limit (notes in `docs/research/cf-deploy.md`).
 
 Done when USD, JPY and KWD stores show correct prices and send correct amounts to checkout, covered by tests, and the pull request says what worked and what failed on free Cloudflare.
+
+For the next chats:
+
+- **There is no default currency to fall back on.** `getConfig().currency` is gone and `formatPrice` needs a currency. Use `requestCurrency(locals)` for live prices and the order's own currency for anything paid. `docs/adr/0002-*.md` has the reasons.
+- **Tools that save prices or shipping** pass the store currency along: `createProduct` and `saveRuntimeShippingConfig` refuse when it has just changed. `src/features/currency/amounts.ts` checks amounts sent over MCP, and `mcp/src/money.ts` explains the unit to an assistant.
+- **Task 5's currency tool** should call `setStoreCurrency()` and pass on its message. It returns why a change was refused.
+- **Free Cloudflare works**, measured in `docs/research/free-plan-deploy.md`. Still open for Task 5: an account that has never switched R2 on, where photo uploads would fail with a bare error page.
 
 ### Task 5: Finish and get v0.1 ready to publish
 

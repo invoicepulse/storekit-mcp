@@ -12,11 +12,12 @@ import {
   flattenTree,
   categoriesForProduct,
 } from '../../../../features/categories/db';
-import { toMajorUnits, minorUnitsPerMajor, getConfig } from '../../../../config';
+import { priceInputStep, priceInputValue, getConfig } from '../../../../config';
 import { productImageSources } from '../../../../features/products/image';
 import { zonesRequireWeight } from '../../../../features/shipping/calculator';
 import { formatWeightValue } from '../../../../features/shipping/weight';
 import { shippingFor } from '../../../../features/shipping/effective';
+import { requestCurrency } from '../../../../features/currency/request';
 
 // The route param is the prod_ public ID; numeric row ids are not accepted.
 const publicId = parsePublicId(Astro.params.id, 'product');
@@ -52,9 +53,9 @@ const imageViews = images.map((image) => ({
 // Look up a gallery image by id (to render a variant's currently-chosen photo).
 const imageById = new Map(imageViews.map((image) => [image.id, image]));
 const mainPhoto = product.image_key ? thumbnailSources(product.image_key).src : null;
-// Price inputs are major units; step to the currency's smallest unit (0.01 USD, 1 JPY).
-const priceStep = 1 / minorUnitsPerMajor(product.currency);
-const major = (cents: number) => toMajorUnits(cents, product.currency);
+const currency = await requestCurrency(Astro.locals);
+const priceStep = priceInputStep(currency);
+const major = (cents: number) => priceInputValue(cents, currency);
 const weightUnit = Astro.locals.settings?.weightUnit ?? 'g';
 const weightRequired = zonesRequireWeight(shippingFor(Astro.locals.settings).config);
 ---
@@ -75,6 +76,7 @@ const weightRequired = zonesRequireWeight(shippingFor(Astro.locals.settings).con
   <ProductForm
     action={`/api/admin/products/${product.public_id}`}
     submitLabel="Save changes"
+    currency={currency}
     product={product}
     categoryOptions={categoryOptions}
     selectedCategoryIds={selectedCategoryIds}
@@ -361,7 +363,7 @@ const weightRequired = zonesRequireWeight(shippingFor(Astro.locals.settings).con
               />
             </label>
             <label class="flex flex-col gap-1 text-[10px] uppercase tracking-widest text-gray-400">
-              Price ({product.currency.toUpperCase()})
+              Price ({currency.toUpperCase()})
               <input
                 form="product-form"
                 type="number"
@@ -369,7 +371,7 @@ const weightRequired = zonesRequireWeight(shippingFor(Astro.locals.settings).con
                 min="0"
                 step={priceStep}
                 value={v ? major(v.price_cents) : major(product.price_cents)}
-                placeholder="0.00"
+                placeholder={major(0)}
                 class="w-28 rounded-md border border-line bg-transparent px-3 py-1.5 text-sm tracking-normal text-gray-900 focus:border-brand focus:outline-none"
               />
             </label>
@@ -457,7 +459,7 @@ const weightRequired = zonesRequireWeight(shippingFor(Astro.locals.settings).con
               />
             </label>
             <label class="flex flex-col gap-1 text-[10px] uppercase tracking-widest text-gray-400">
-              Price delta ({product.currency.toUpperCase()})
+              Price delta ({currency.toUpperCase()})
               <input
                 form="product-form"
                 type="number"
@@ -465,7 +467,7 @@ const weightRequired = zonesRequireWeight(shippingFor(Astro.locals.settings).con
                 min="0"
                 step={priceStep}
                 value={ex ? major(ex.price_delta_cents) : ''}
-                placeholder="0.00"
+                placeholder={major(0)}
                 class="w-28 rounded-md border border-line bg-transparent px-3 py-1.5 text-sm tracking-normal text-gray-900 focus:border-brand focus:outline-none"
               />
             </label>
