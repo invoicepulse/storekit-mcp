@@ -31,7 +31,14 @@ const count = cartCount(cart);
         <ul class="divide-y divide-line">
           {lines.map((l) => (
             <li class="flex gap-4 py-4">
-              <a href={`/products/${l.product.slug}`} class="shrink-0">
+              {/* The name beside it is the same link, so this one would only make
+                  keyboard and screen-reader users pass it twice. */}
+              <a
+                href={`/products/${l.product.slug}`}
+                tabindex="-1"
+                aria-hidden="true"
+                class="shrink-0"
+              >
                 <ProductImage
                   imageKey={l.product.image_key}
                   alt=""

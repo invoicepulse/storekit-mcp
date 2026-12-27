@@ -112,7 +112,8 @@ export interface StorefrontPaginationModel {
 }
 
 /**
- * The catalog, rendered at both `/` and `/products`.
+ * A list of products to shop from: the catalog at `/` and `/products`, and every
+ * category page.
  *
  * Every URL here is already built and bounded. A template neither parses query
  * parameters nor constructs them: page and sort links carry the exact query
@@ -122,6 +123,10 @@ export interface StorefrontPaginationModel {
 export interface CatalogPageModel {
   eyebrow: string;
   heading: string;
+  /** On a category page, the way back: the shop, each parent category, then this
+   *  page. Empty on the catalog itself, which shows `eyebrow` instead. */
+  trail: StorefrontLink[];
+  /** Categories to browse from here: the top level, or a category's children. */
   categories: StorefrontLink[];
   products: ProductCardModel[];
   sort: StorefrontSortModel;

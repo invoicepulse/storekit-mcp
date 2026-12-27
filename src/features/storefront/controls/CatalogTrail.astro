@@ -1,0 +1,31 @@
+---
+import type { StorefrontLink } from '../models';
+
+/**
+ * The way back from a category page: the shop, each parent category, then the
+ * page itself. Owns the landmark, its name, and `aria-current` on the last link.
+ */
+interface Props {
+  links: StorefrontLink[];
+  class?: string;
+}
+
+const { links, class: className = 'text-xs uppercase tracking-widest text-faint' } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class={`flex flex-wrap items-center gap-x-2 ${className}`}>
+  {
+    links.map((link, i) => (
+      <Fragment>
+        {i > 0 && <span aria-hidden="true">/</span>}
+        <a
+          href={link.href}
+          aria-current={i === links.length - 1 ? 'page' : undefined}
+          class="hover:text-brand"
+        >
+          {link.text}
+        </a>
+      </Fragment>
+    ))
+  }
+</nav>

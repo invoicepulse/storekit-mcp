@@ -1,0 +1,37 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
+ *
+ * One photo on the wall, with its name and price underneath: nothing is ever
+ * printed over a photo. Keep the image inside <StoreImage>, which owns responsive
+ * loading, and keep `runway-card`, which the wall uses to size and place the tile.
+ */
+interface Props {
+  card: ProductCardModel;
+  /** How wide the wall shows this photo. */
+  sizes?: string;
+  /** `h3` under a section heading, so the document outline stays correct. */
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { card, sizes = '(min-width: 900px) 25vw, 50vw', headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="runway-card group min-w-0">
+  <a href={card.href} class="relative block">
+    <StoreImage image={card.image} sizes={sizes} fade class="aspect-[3/4] w-full bg-surface object-cover" />
+    <div class="px-2 pb-1 pt-2 text-[0.8125rem] leading-snug sm:flex sm:justify-between sm:gap-4 sm:px-3">
+      <Heading class="min-w-0 text-pretty decoration-accent decoration-2 underline-offset-4 wrap-anywhere group-hover:underline">
+        {card.name}
+      </Heading>
+      <p class="shrink-0 tabular-nums text-muted">
+        {!card.inStock && 'Sold out · '}
+        {card.formattedPrice}
+      </p>
+    </div>
+  </a>
+</li>

@@ -24,7 +24,6 @@ function fixture(ids, config) {
 }
 
 afterEach(() => {
-  delete process.env.THEME;
   while (roots.length) rmSync(roots.pop(), { recursive: true, force: true });
 });
 
@@ -56,10 +55,10 @@ describe('theme ids', () => {
     expect(normalizeThemeId('')).toBeNull();
   });
 
-  it('reserves the ids upstream ships or plans to ship', () => {
-    // Frozen before the scaffolder can generate stores: if a merchant could
-    // claim `studio`, the upstream Studio example would have nowhere to land.
-    expect(RESERVED_THEME_IDS).toEqual(expect.arrayContaining(['default', 'studio', 'market']));
+  it('reserves the ids this project ships', () => {
+    // If a store's own design could be called `studio`, an update would have
+    // nowhere to put ours.
+    expect(RESERVED_THEME_IDS).toEqual(expect.arrayContaining(['default', 'studio', 'market', 'corner']));
   });
 
   it('refuses to resolve a traversing id to a path', () => {
@@ -78,8 +77,8 @@ describe('discovery', () => {
 
   it('fails on a directory that is not a valid id, naming it', () => {
     // A misnamed directory is an attempted theme. Skipping it would silently
-    // drop it from the boundary checker, the generated artifacts, and the CI
-    // matrix — every guard green on a theme none of them saw.
+    // drop it from the boundary checker, the generated stylesheets, and the token
+    // tests — every guard green on a theme none of them saw.
     const root = fixture(['default']);
     mkdirSync(join(root, 'src/themes', 'My-Theme'), { recursive: true });
 
@@ -103,15 +102,6 @@ describe('resolveTheme', () => {
     const root = fixture(['default'], '{"theme":"default"}');
 
     expect(resolveTheme(root).id).toBe('default');
-  });
-
-  it('lets an explicit environment override win', () => {
-    process.env.THEME = 'acme';
-    const root = fixture(['default', 'acme'], '{"theme":"default"}');
-
-    const resolved = resolveTheme(root);
-    expect(resolved.id).toBe('acme');
-    expect(resolved.source).toMatch(/environment/);
   });
 
   it('fails closed when the configuration file is missing', () => {

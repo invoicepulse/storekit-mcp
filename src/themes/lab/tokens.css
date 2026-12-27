@@ -1,0 +1,613 @@
+/*
+ * ── Lab: products on the bench ───────────────────────────────────────────
+ *
+ * A cool grey page, soft light tiles of varying size, large sans type and
+ * graphite pills. One lime light marks what is selected or ready. It always sits
+ * on graphite: lime on the light greys is about 1.1:1 and disappears.
+ *
+ * Instrument Sans, SIL Open Font License 1.1 (fonts/OFL.txt), from the npm package
+ * @fontsource-variable/instrument-sans 6.0.0. The browser fetches the second file
+ * only for pages that use those letters. The font has no Vietnamese, and every
+ * other script falls through to the system fonts below.
+ */
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  src: url('./fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans Variable';
+  src: url('./fonts/instrument-sans-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+
+@theme {
+  --color-brand: #1b2024;
+  --color-brand-hover: #363e45;
+
+  --color-ink: #14181b;
+  --color-accent: #1b2024;
+
+  --color-paper: #e3e7ea;
+  --color-line: #c9d0d5;
+  --color-surface: #f7f9fa;
+
+  /* 6.6:1 and 5.3:1 on the grey page, higher on the light tiles. */
+  --color-muted: #475057;
+  --color-faint: #555e66;
+  --color-on-brand: #ffffff;
+
+  /* One face for everything, so `font-serif` (the heading font) is a sans here. */
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Noto Sans', Helvetica, Arial, sans-serif;
+  --font-serif: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Noto Sans', Helvetica, Arial, sans-serif;
+
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
+}
+
+:root {
+  --page-max: 84rem;
+  --page-pad-x: clamp(0.875rem, 2vw, 1.5rem);
+  --page-pad-y: clamp(1.75rem, 3.4vw, 2.75rem);
+
+  --prose-measure: 46rem;
+  --prose-leading: 1.65;
+  --prose-h1-size: clamp(2.5rem, 5vw, 4rem);
+  --prose-h1-tracking: -0.035em;
+  --prose-h2-size: 1.75rem;
+  --prose-h2-tracking: -0.025em;
+  --prose-h3-size: 1.25rem;
+
+  --lab-signal: #c8ff1a;
+  /* The edge of a field: 3.4:1 on the page, 4:1 on a tile. */
+  --lab-edge: #747d84;
+  --lab-tile: linear-gradient(#fafbfc 35%, #eef1f3);
+  --lab-gap: clamp(0.625rem, 1.1vw, 1rem);
+  --lab-radius: clamp(1.25rem, 2vw, 1.75rem);
+  --lab-inset: 0.5rem;
+
+  /* Room for the floating header above whatever a link jumps to. */
+  scroll-padding-top: 6rem;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    text-wrap: balance;
+    word-spacing: 0.07em;
+  }
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+}
+
+/* Graphite areas: the announcement bar and the footer. */
+.lab-dark {
+  --focus-ring: var(--lab-signal);
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.lab-bar {
+  box-shadow: 0 10px 30px -14px rgb(20 28 34 / 0.35);
+}
+.lab-links a {
+  line-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+}
+.lab-links a:hover,
+.lab-menu > summary:hover,
+.lab-menu[open] > summary {
+  background: var(--color-paper);
+}
+.lab-menu > summary {
+  width: 2.75rem;
+  height: 2.75rem;
+  justify-content: center;
+  border-radius: 999px;
+}
+.lab-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.lab-menu > div {
+  right: auto;
+  inset-inline-end: 0;
+  gap: 0;
+  min-width: 14rem;
+  max-width: calc(100vw - 2rem);
+  margin-top: 0.875rem;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 1.25rem;
+}
+.lab-menu > div a {
+  overflow-wrap: anywhere;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  line-height: 1.3;
+}
+/* The control reserves four characters for the count, which leaves an empty cart
+   pill lopsided. */
+.lab-cart [data-cart-count-label] {
+  min-width: 0;
+}
+
+/* ── Pills and the light ────────────────────────────────────────────────── */
+.lab-pill,
+.lab-sort a,
+nav[aria-label='Pagination'] a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  border-radius: 999px;
+  transition: background-color 0.2s, color 0.2s;
+}
+.lab-pill {
+  background: var(--color-surface);
+}
+.lab-pill:hover {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.lab-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.lab-sort > span {
+  padding-inline-end: 0.5rem;
+  color: var(--color-muted);
+}
+.lab-sort a {
+  gap: 0.5rem;
+  padding-inline: 1rem;
+}
+.lab-sort a:hover,
+nav[aria-label='Pagination'] a:hover {
+  background: var(--color-surface);
+}
+.lab-sort a[aria-current],
+nav[aria-label='Pagination'] a[aria-current] {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.lab-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.875rem 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.lab-lamp::before,
+.lab-sort a[aria-current]::before,
+.lab-buy form button.bg-brand::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--lab-signal);
+}
+/* Sold out: the light is off. */
+.lab-lamp.lab-out::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #aeb7be;
+}
+
+/* By landmark, so search results get the same page numbers. */
+nav[aria-label='Pagination'] {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+nav[aria-label='Pagination'] a {
+  min-width: 2.75rem;
+  color: var(--color-ink);
+}
+nav[aria-label='Breadcrumb'] a {
+  padding-block: 0.375rem;
+}
+nav[aria-label='Breadcrumb'] a[aria-current] {
+  color: var(--color-ink);
+}
+
+/* ── Tile ───────────────────────────────────────────────────────────────── */
+/* A tile lays itself out from its own width, so it works in any grid: text above
+   the photo when narrow, beside it when wide. The photo keeps its own rounded
+   frame inside the tile. Multiplied onto the tile, a white background vanishes and
+   the product stands on the tile; any other background ends in a clean edge. */
+.lab-tile {
+  container: lab-tile / inline-size;
+  min-width: 0;
+}
+.lab-face {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  padding: var(--lab-inset);
+  border-radius: var(--lab-radius);
+  background: var(--lab-tile);
+}
+.lab-text {
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+.lab-name {
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.lab-price {
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.lab-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100cqi - 2 * var(--lab-inset));
+  border-radius: calc(var(--lab-radius) - var(--lab-inset));
+}
+.lab-object {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lab-face:hover .lab-object {
+  scale: 1.03;
+}
+
+@container lab-tile (min-width: 17rem) {
+  .lab-text {
+    padding: 0.875rem 1rem 1.125rem;
+  }
+  .lab-name {
+    font-size: 1.3125rem;
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+  }
+  .lab-price {
+    margin-top: 0.375rem;
+    font-size: 1.0625rem;
+  }
+}
+@container lab-tile (min-width: 34rem) {
+  .lab-face {
+    grid-template: var(--lab-plan, minmax(0, 1fr) / 46% minmax(0, 1fr));
+  }
+  .lab-text {
+    padding: 1.25rem 1.5rem 1.5rem 1.25rem;
+  }
+  .lab-stage {
+    min-height: 20rem;
+  }
+  .lab-name {
+    font-size: var(--lab-name-size, 1.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.034em;
+  }
+  .lab-price {
+    margin-top: 0.625rem;
+    font-size: var(--lab-price-size, 1.25rem);
+  }
+}
+@container lab-tile (min-width: 62rem) {
+  .lab-text {
+    padding: 1.75rem;
+  }
+  .lab-name {
+    max-width: 14ch;
+    font-size: clamp(2.25rem, 3.7vw, 3.25rem);
+    line-height: 1;
+  }
+}
+
+/* ── Bento ──────────────────────────────────────────────────────────────── */
+/* Every row closes for any number of products, and tiles are read in the order
+   they are written: never add `grid-auto-flow: dense`. ProductGrid.astro repeats
+   these positions to pick photo sizes, so change both together. */
+.lab-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lab-gap);
+}
+
+/* Phones and tablets, in fives: one across, then two pairs. */
+@media (max-width: 63.99rem) {
+  .lab-bento > :nth-child(5n + 1),
+  .lab-bento > :nth-child(5n + 2):last-child,
+  .lab-bento > :nth-child(5n + 4):last-child {
+    grid-column: span 2;
+  }
+}
+
+/* Wide screens, in eights: a large tile with two small ones, three small, two
+   halves. The large tile is first in one group and second in the next, which puts
+   it on the left, then on the right. */
+@media (min-width: 64rem) {
+  .lab-bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(26rem, auto);
+  }
+  .lab-bento .lab-stage {
+    min-height: 15rem;
+  }
+  .lab-bento > * {
+    grid-column: span 2;
+  }
+  .lab-bento > :nth-child(16n + 1),
+  .lab-bento > :nth-child(16n + 10) {
+    grid-column: span 4;
+  }
+  /* Two rows tall once both of its small neighbours are there. */
+  .lab-bento > :nth-child(16n + 1):nth-last-child(n + 3),
+  .lab-bento > :nth-child(16n + 10):nth-last-child(n + 2) {
+    grid-row: span 2;
+    --lab-plan: auto minmax(0, 1fr) / minmax(0, 1fr);
+    --lab-name-size: clamp(2.25rem, 3.7vw, 3.25rem);
+    --lab-price-size: 1.5rem;
+  }
+  .lab-bento > :nth-child(8n + 7),
+  .lab-bento > :nth-child(8n + 8),
+  .lab-bento > :nth-child(8n + 4):nth-last-child(2),
+  .lab-bento > :nth-child(8n + 5):last-child {
+    grid-column: span 3;
+  }
+  .lab-bento > :nth-child(8n + 1):last-child,
+  .lab-bento > :nth-child(8n + 4):last-child,
+  .lab-bento > :nth-child(8n + 7):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Product page ───────────────────────────────────────────────────────── */
+.lab-gallery {
+  min-width: 0;
+}
+.lab-gallery [data-hero-track],
+.lab-gallery.relative {
+  border-radius: var(--lab-radius);
+  background: var(--lab-tile);
+}
+.lab-gallery img {
+  background: none;
+  mix-blend-mode: multiply;
+}
+.lab-gallery [data-hero-track] + div {
+  gap: 0.625rem;
+  margin-top: calc(var(--lab-gap) - 0.25rem);
+}
+.lab-gallery [data-hero-track] + div a {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--lab-tile);
+}
+.lab-gallery [data-hero-track] + div a:hover {
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+.lab-gallery [data-hero-track] + div img {
+  width: 5rem;
+  height: 5rem;
+}
+/* The "Sold out" label on the photo. */
+.lab-gallery span.absolute {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 0.875rem;
+  box-shadow: none;
+}
+
+.lab-buy > form,
+.lab-buy > div:has(> form, > span) {
+  max-width: none;
+  margin-top: 1.5rem;
+}
+.lab-buy > div > form {
+  flex: 1;
+}
+.lab-buy legend {
+  margin-bottom: 0.625rem;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.lab-buy label {
+  min-height: 3.5rem;
+  padding: 0.75rem 1.125rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-paper);
+  font-size: 1rem;
+}
+.lab-buy label:hover {
+  box-shadow: inset 0 0 0 1.5px var(--color-faint);
+}
+.lab-buy label:has(:checked) {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--color-brand);
+}
+.lab-buy label:has(:disabled) {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+/* The whole row is the control, so the ring goes round the row. */
+.lab-buy label:has(:focus-visible) {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.lab-buy label input {
+  appearance: none;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--color-faint);
+  border-radius: 999px;
+  background: #fff;
+}
+.lab-buy label input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.lab-buy label input[type='checkbox'] {
+  border-radius: 0.4375rem;
+}
+.lab-buy label input:checked {
+  border-color: var(--color-brand);
+  background: radial-gradient(circle, var(--lab-signal) 0 34%, var(--color-brand) 38%);
+}
+.lab-buy label input:disabled {
+  border-color: var(--color-line);
+  background: none;
+}
+/* Forced colours drop the drawn mark, so hand the control back to the browser. */
+@media (forced-colors: active) {
+  .lab-buy label input {
+    appearance: auto;
+  }
+}
+.lab-buy form button,
+.lab-buy span.cursor-not-allowed {
+  display: inline-flex;
+  flex: 1 1 9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.lab-buy form button:not(.bg-brand) {
+  border: 2px solid var(--color-brand);
+  color: var(--color-ink);
+}
+.lab-buy form button:not(.bg-brand):hover {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+/* The description as a data sheet: the opening paragraph leads, bullet points
+   become a specification list. */
+.lab-sheet .markdown-content {
+  --prose-h1-size: 1.75rem;
+  --prose-h2-size: 1.5rem;
+  --prose-h3-size: 1.25rem;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.lab-sheet .markdown-content > p,
+.lab-sheet .markdown-content > ol {
+  max-width: 65ch;
+}
+.lab-sheet .markdown-content > p:first-child {
+  max-width: 34ch;
+  color: var(--color-ink);
+  font-size: clamp(1.375rem, 2.3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  text-wrap: pretty;
+}
+.lab-sheet .markdown-content > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  column-gap: 2rem;
+  padding: 0;
+  list-style: none;
+}
+.lab-sheet .markdown-content > ul > li {
+  margin: 0;
+  padding-block: 0.9375rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+/* ── Shared pages ───────────────────────────────────────────────────────── */
+/* Cart, checkout, search, account and 404 are drawn in small spaced capitals for
+   a display serif. This design uses sentence case and one large title size. */
+.uppercase {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.text-xs.uppercase {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+main h1.font-serif {
+  overflow-wrap: anywhere;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+main :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select, textarea) {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--lab-edge);
+  border-radius: var(--radius-md);
+  background-color: #fff;
+}
+main input[type='number'] {
+  width: 4.5rem;
+  padding-inline: 0.5rem;
+}
+main form[role='search'] input {
+  min-height: 3.25rem;
+  padding-inline: 1.375rem;
+  border-radius: 999px;
+}
+/* Buttons with a drawn shape become pills. Rows and panels keep their corners.
+   `:where` adds no weight, so the buying panel's own buttons still win. */
+:where(main button:is(.rounded-md, .rounded-lg):is(.bg-brand, .border), main a.rounded-md.bg-brand) {
+  min-height: 2.75rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+}
+:where(main button.border:is(.rounded-md, .rounded-lg)) {
+  border-color: var(--lab-edge);
+  color: var(--color-ink);
+}
+/* A merchant's page sits on a light sheet, like a product's details. */
+.lab-page .markdown-content {
+  margin-block: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-object,
+  .lab-pill,
+  .lab-sort a,
+  nav[aria-label='Pagination'] a {
+    transition: none;
+  }
+  .lab-face:hover .lab-object {
+    scale: none;
+  }
+}

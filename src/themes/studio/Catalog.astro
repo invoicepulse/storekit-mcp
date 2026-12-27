@@ -1,16 +1,12 @@
 ---
 import type { CatalogPageModel } from '../../features/storefront/models';
-import ProductCard from './ProductCard.astro';
+import ProductGrid from './ProductGrid.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 
 /**
- * Studio — a hung wall, not a grid.
- *
- * Tiles alternate 5/7 and 7/5 across twelve columns and take vertical offsets,
- * so the eye moves diagonally instead of scanning rows. Pure CSS: the rhythm
- * comes from nth-child spans and margins, nothing measures or positions at
- * runtime.
+ * Studio — an exhibition: one enormous title, then the wall (ProductGrid.astro).
  *
  * <CatalogSort> and <CatalogPagination> are restyled through `class` only —
  * their hrefs carry the catalogue's query semantics, and rebuilding them here
@@ -24,7 +20,16 @@ const { model } = Astro.props;
 ---
 
 <header class="pb-10 pt-16">
-  <p class="mb-6 text-[10px] font-medium uppercase tracking-[0.32em] text-brand">{model.eyebrow}</p>
+  {
+    model.trail.length > 0 ? (
+      <CatalogTrail
+        links={model.trail}
+        class="mb-6 text-[10px] font-medium uppercase tracking-[0.32em] text-[color:var(--studio-muted)]"
+      />
+    ) : (
+      <p class="mb-6 text-[10px] font-medium uppercase tracking-[0.32em] text-brand">{model.eyebrow}</p>
+    )
+  }
   <h1 class="font-serif text-[clamp(3.2rem,8vw,7rem)] font-normal leading-[0.9] tracking-[-0.035em]">
     {model.heading}
   </h1>
@@ -58,60 +63,9 @@ const { model } = Astro.props;
   )
 }
 
-{
-  model.products.length > 0 && (
-    <ul class="studio-wall grid grid-cols-1 gap-x-10 gap-y-16 py-16 md:grid-cols-12">
-      {model.products.map((card, i) => (
-        <ProductCard card={card} index={i} />
-      ))}
-    </ul>
-  )
-}
+{model.products.length > 0 && <ProductGrid cards={model.products} />}
 
 <CatalogPagination
   model={model.pagination}
   class="flex items-center justify-center gap-3 border-t border-line py-12 text-[10px] font-medium uppercase tracking-[0.2em] text-[color:var(--studio-muted)]"
 />
-
-<style>
-  /* The asymmetry. Tiles alternate wide and narrow and drop against each other,
-     which is what stops a twelve-column grid reading as rows of three. */
-  @media (min-width: 768px) {
-    .studio-wall > :global(li) {
-      grid-column: span 5;
-    }
-    .studio-wall > :global(li:nth-child(4n + 2)) {
-      grid-column: span 7;
-      margin-top: 6rem;
-    }
-    .studio-wall > :global(li:nth-child(4n + 3)) {
-      grid-column: span 7;
-    }
-    .studio-wall > :global(li:nth-child(4n + 4)) {
-      grid-column: span 5;
-      margin-top: 5rem;
-    }
-    /* Portrait for the narrow tiles, landscape for the wide ones — the shape
-       changes with the span rather than every image being a square. */
-    .studio-wall > :global(li) :global(img) {
-      aspect-ratio: 4 / 5;
-    }
-    .studio-wall > :global(li:nth-child(4n + 2)) :global(img),
-    .studio-wall > :global(li:nth-child(4n + 3)) :global(img) {
-      aspect-ratio: 16 / 11;
-    }
-  }
-  @media (max-width: 767px) {
-    /* Composed, not stacked: alternate tiles inset from the right so the column
-       still has a rhythm at phone width. */
-    .studio-wall > :global(li) :global(img) {
-      aspect-ratio: 3 / 4;
-    }
-    .studio-wall > :global(li:nth-child(even)) {
-      padding-left: 18%;
-    }
-    .studio-wall > :global(li:nth-child(even)) :global(img) {
-      aspect-ratio: 1 / 1;
-    }
-  }
-</style>

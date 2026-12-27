@@ -1,12 +1,12 @@
 /*
- * Structural CSS shared by BOTH stylesheet entries — the storefront
- * (global.css) and Admin (admin.css). Rules here must work under any set's
+ * Structural CSS shared by every stylesheet entry: one per storefront design
+ * (generated, see scripts/theme-css.mjs) and Admin (admin.css). Rules here must work under any set's
  * tokens AND under Admin's stable tokens, which in practice means: read
  * custom properties only through var() with literal fallbacks, and never
  * assume a light or dark page.
  *
- * Set-specific styling belongs in a set's theme.css; Admin-specific tokens in
- * admin.css. This file is layout and mechanics.
+ * Styling for one design belongs in that design's tokens.css, for every design in
+ * storefront.css, and Admin's tokens in admin.css. This file is layout and mechanics.
  */
 
 /* Tailwind v4 dropped the default pointer cursor on <button>. Restore it for
@@ -329,12 +329,14 @@
 }
 .markdown-content code {
   background: #f5f5f4;
+  color: #292524; /* on its own light ground, whatever the page's text colour is */
   border-radius: 0.25rem;
   padding: 0.125rem 0.375rem;
   font-size: 0.875em;
 }
 .markdown-content pre {
   background: #f5f5f4;
+  color: #292524;
   border-radius: 0.375rem;
   padding: 1rem;
   overflow-x: auto;

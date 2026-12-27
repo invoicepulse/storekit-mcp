@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import Header from '#theme/Header.astro';
-import Footer from '#theme/Footer.astro';
+import { inEveryDesign } from './designs';
 import AltHeader from './fixtures/shell/AltHeader.astro';
 import StoreNav from '../../src/features/storefront/controls/StoreNav.astro';
 import { buildShellModel, type ShellInput } from '../../src/features/storefront/shell';
@@ -71,7 +70,7 @@ describe('buildShellModel', () => {
   });
 });
 
-describe('the store-owned header', () => {
+describe.each(inEveryDesign('Header'))('the header of %s', (_design, Header) => {
   it('renders the store name when no logo is set', async () => {
     const html = await render(Header, buildShellModel(input()));
 
@@ -217,7 +216,7 @@ describe('the store-owned header', () => {
   });
 });
 
-describe('the store-owned footer', () => {
+describe.each(inEveryDesign('Footer'))('the footer of %s', (_design, Footer) => {
   it('shows the store name and merchant links', async () => {
     const html = await render(
       Footer,

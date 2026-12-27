@@ -43,6 +43,8 @@ import { currencyOptions, UAE_ONLY_NOTE } from '../../features/currency/currenci
 import { currencyLock, currencyLockMessage, setStoreCurrency } from '../../features/currency/store';
 import { WEIGHT_UNITS, isWeightUnit } from '../../features/shipping/weight';
 import { shippingFor } from '../../features/shipping/effective';
+import DesignPicker from '../../features/design/DesignPicker.astro';
+import { isDesignId } from '../../features/design/designs';
 import SecretField from '../../components/SecretField.astro';
 import MethodToggle from '../../components/MethodToggle.astro';
 import { onDemandImageDeliveryAvailable } from '../../features/products/image';
@@ -193,6 +195,12 @@ if (Astro.request.method === 'POST') {
       // would silently fall back.
       validationError = 'Choose a published page or an active product.';
     }
+  } else if (action === 'save_design') {
+    const design = form.get('design');
+    // Always stored, even when it is today's default, so an update that changes the
+    // default cannot restyle a store whose merchant already chose.
+    if (isDesignId(design)) await setSetting(env.DB, 'design', design);
+    else validationError = 'Choose one of the listed designs.';
   } else if (action === 'save_announcement') {
     // The message doubles as the on/off switch: empty deletes the row (setSetting
     // treats '' as a delete), so there's no enabled flag to drift out of sync.
@@ -523,6 +531,7 @@ const turnstileReady =
 // Jump sub-nav targets.
 const sections = [
   { id: 'general', label: 'General' },
+  { id: 'design', label: 'Design' },
   { id: 'images', label: 'Images' },
   { id: 'payments', label: 'Payments' },
   { id: 'email', label: 'Email' },
@@ -904,6 +913,13 @@ const sections = [
         ))
       }
     </ul>
+  </section>
+
+  {/* ── Design (runtime storefront look) ──────────────────────────────────── */}
+  <section id="design" class="mt-10 scroll-mt-16">
+    <h2 class="mb-2 text-lg font-bold">Design</h2>
+    <p class="mb-4 text-sm text-gray-500">How your store looks to shoppers. Switch as often as you like.</p>
+    <DesignPicker saved={settings.design} />
   </section>
 
   {/* ── Images (runtime delivery selector) ───────────────────────────────── */}

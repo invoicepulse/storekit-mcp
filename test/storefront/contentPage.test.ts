@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import ContentPage from '#theme/ContentPage.astro';
+import { inEveryDesign } from './designs';
 import AltContentPage from './fixtures/content-page/AltContentPage.astro';
 import type { ContentPageModel } from '../../src/features/storefront/models';
 
@@ -17,7 +17,7 @@ const render = async (component: unknown, value: ContentPageModel) => {
   return container.renderToString(component as never, { props: { model: value } });
 };
 
-describe('the store-owned content page', () => {
+describe.each(inEveryDesign('ContentPage'))('the content page of %s', (_design, ContentPage) => {
   it('embeds the rendered body verbatim', async () => {
     // The template must not parse, escape, or transform it — the markup was
     // rendered and sanitized upstream, and doing either here would either
