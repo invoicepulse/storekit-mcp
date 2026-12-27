@@ -1,0 +1,69 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import ProductGrid from './ProductGrid.astro';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+
+/**
+ * Adapted from HyperUI templates/storefront/1.html @ bd3c26a (MIT, Mark Mead).
+ *
+ * STORE-OWNED. Edit freely — this file belongs to your store. The catalog at `/`
+ * and `/products`, and every category page. Every product, link and URL on `model`
+ * is already built, so keep <CatalogSort> and <CatalogPagination>: their links
+ * carry the query rules that canonical URLs and caching depend on. See
+ * CUSTOMIZING.md.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+{
+  model.trail.length > 0 ? (
+    <CatalogTrail links={model.trail} class="text-sm text-muted" />
+  ) : (
+    <p class="text-sm text-muted">{model.eyebrow}</p>
+  )
+}
+<h1 class="mt-1 font-serif">{model.heading}</h1>
+
+<div class="mt-4 lg:mt-8 lg:grid lg:grid-cols-4 lg:items-start lg:gap-10">
+  {/* One row of chips each on small screens, a sidebar from lg. */}
+  <div class="space-y-1 lg:space-y-6">
+    {
+      model.categories.length > 0 && (
+        <nav aria-label="Categories" class="lg:border-t lg:border-line lg:pt-6">
+          <p class="mb-2 hidden text-sm font-semibold text-ink lg:block">Categories</p>
+          <ul class="corner-list">
+            {model.categories.map((category) => (
+              <li>
+                <a href={category.href}>{category.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+    <div class="lg:border-t lg:border-line lg:pt-6">
+      <CatalogSort model={model.sort} class="corner-list" />
+    </div>
+  </div>
+
+  <div class="mt-5 lg:col-span-3 lg:mt-0">
+    {
+      /* role="status" announces an empty catalog to screen readers. */
+      model.products.length === 0 && (
+        <p role="status" class="rounded-lg bg-surface px-6 py-16 text-center text-muted">
+          No products yet.
+        </p>
+      )
+    }
+
+    {model.products.length > 0 && <ProductGrid cards={model.products} />}
+
+    <CatalogPagination model={model.pagination} class="mt-12 flex items-center justify-center" />
+  </div>
+</div>

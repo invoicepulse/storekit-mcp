@@ -1,0 +1,40 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Adapted from HyperUI templates/storefront/1.html @ bd3c26a (MIT, Mark Mead).
+ *
+ * STORE-OWNED. Edit freely — this file belongs to your store. Links come from
+ * the merchant's navigation menu, already filtered to pages that exist, and
+ * this renders on every page. See CUSTOMIZING.md.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="mt-8 border-t border-line bg-surface text-sm text-muted">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    {
+      model.footerLinks.length > 0 && (
+        <div class="grid gap-x-8 gap-y-4 border-b border-line py-10 lg:grid-cols-4">
+          <p class="py-1.5 font-semibold text-ink">{model.storeName}</p>
+          <nav aria-label="Footer" class="lg:col-span-3">
+            <ul class="grid grid-cols-2 gap-x-8 sm:grid-cols-3">
+              {model.footerLinks.map((link) => (
+                <li>
+                  <a href={link.href} class="inline-block py-1.5 hover:text-brand hover:underline">
+                    {link.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )
+    }
+    <p class="py-6">&copy; {model.storeName}</p>
+  </div>
+</footer>

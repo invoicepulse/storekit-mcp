@@ -1,0 +1,158 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+
+/**
+ * Adapted from HyperUI templates/storefront/2.html @ bd3c26a (MIT, Mark Mead).
+ *
+ * STORE-OWNED. Edit freely — this file belongs to your store. Composition only:
+ * every price, URL and image on `model` is already resolved. Keep
+ * <ProductGallery> and <ProductPurchaseForm>, which own the variant anchors, the
+ * field names, the sold-out states and `data-fullpage`. See CUSTOMIZING.md.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+const [mainCategory] = model.categories;
+---
+
+<nav aria-label="Breadcrumb">
+  <ol class="flex items-center gap-2 text-sm text-muted">
+    <li class="shrink-0">
+      <a href={model.backHref} class="inline-block py-1 hover:text-brand hover:underline">Shop</a>
+    </li>
+    {
+      mainCategory && (
+        <>
+          <li aria-hidden="true">/</li>
+          <li class="shrink-0">
+            <a href={mainCategory.href} class="inline-block py-1 hover:text-brand hover:underline">
+              {mainCategory.text}
+            </a>
+          </li>
+        </>
+      )
+    }
+    <li aria-hidden="true">/</li>
+    <li aria-current="page" class="min-w-0 truncate text-ink">{model.name}</li>
+  </ol>
+</nav>
+
+{
+  model.error && (
+    <p class="mt-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      {model.error}
+    </p>
+  )
+}
+
+<div class="mt-4 grid gap-6 md:grid-cols-2 md:gap-10 lg:gap-16">
+  <ProductGallery
+    images={model.images}
+    hero={model.heroImage}
+    soldOut={model.soldOut}
+    class="corner-gallery self-start"
+  />
+
+  <div>
+    <h1 class="font-serif">{model.name}</h1>
+    <p
+      class="mt-3 text-2xl font-semibold tabular-nums text-ink"
+      data-price-display
+      data-base={model.priceCents}
+      data-currency={model.currency}
+    >
+      {model.priceVaries && <span class="text-base font-normal text-muted">from </span>}
+      {model.formattedPrice}
+    </p>
+
+    {
+      (model.digitalDelivery || model.lowStock) && (
+        <div class="mt-3 flex flex-wrap gap-2 text-sm font-medium">
+          {model.digitalDelivery && (
+            <p class="rounded-md bg-(--corner-tint) px-2.5 py-1 text-brand">Digital download</p>
+          )}
+          {/* data-low-stock is a hook: reword or restyle, but keep the marker. */}
+          {model.lowStock && (
+            <p data-low-stock class="rounded-md bg-amber-100 px-2.5 py-1 text-amber-900">
+              Low stock
+            </p>
+          )}
+        </div>
+      )
+    }
+
+    <div class="corner-buy">
+      <ProductPurchaseForm model={purchase} />
+    </div>
+
+    {
+      model.descriptionHtml && (
+        <section class="mt-8 border-t border-line pt-6">
+          <h2>Description</h2>
+          <div class="markdown-content mt-2 text-muted" set:html={model.descriptionHtml} />
+        </section>
+      )
+    }
+
+    {
+      model.categories.length > 1 && (
+        <ul aria-label="Categories" class="mt-6 flex flex-wrap gap-2 text-sm">
+          {model.categories.map((category) => (
+            <li>
+              <a
+                href={category.href}
+                class="inline-block rounded-md border border-line px-3 py-1.5 text-muted hover:border-brand hover:text-brand"
+              >
+                {category.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {/* Hidden until the page script confirms the browser can share or copy. */}
+    <button
+      type="button"
+      data-share
+      data-share-title={model.name}
+      class="mt-4 hidden min-h-11 w-fit items-center gap-2 rounded-md text-sm font-medium text-muted hover:text-brand"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-5"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+      </svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</div>
+
+{
+  model.related.length > 0 && (
+    <section class="mt-16">
+      <h2 class="text-lg">You might also like</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
+        {model.related.map((card, i) => (
+          <ProductCard card={card} index={i} headingLevel="h3" />
+        ))}
+      </ul>
+    </section>
+  )
+}

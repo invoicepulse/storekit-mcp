@@ -1,0 +1,22 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * STORE-OWNED. Edit freely — this file belongs to your store.
+ *
+ * The frame around a merchant's Markdown page, already rendered and safe. Keep
+ * `class="markdown-content"`, which the prose styles hang on, and
+ * `style={model.layoutStyle}`, which carries the layout picked in Admin. The
+ * prose scale is the --prose-* tokens in tokens.css. See CUSTOMIZING.md.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

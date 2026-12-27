@@ -30,6 +30,11 @@ export const DESIGNS: readonly Design[] = [
     name: 'Market',
     description: 'Compact and practical, with many products on screen. For large catalogues and supplies.',
   },
+  {
+    id: 'corner',
+    name: 'Corner',
+    description: 'Clean white with green buttons and a category sidebar. For general stores with several kinds of products.',
+  },
 ];
 
 /** Shown until the merchant picks a design, and whenever the saved one is unknown.
