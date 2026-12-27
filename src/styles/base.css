@@ -1,6 +1,6 @@
 /*
- * Structural CSS shared by BOTH stylesheet entries — the storefront
- * (global.css) and Admin (admin.css). Rules here must work under any set's
+ * Structural CSS shared by every stylesheet entry: one per storefront design
+ * (generated, see scripts/theme-css.mjs) and Admin (admin.css). Rules here must work under any set's
  * tokens AND under Admin's stable tokens, which in practice means: read
  * custom properties only through var() with literal fallbacks, and never
  * assume a light or dark page.

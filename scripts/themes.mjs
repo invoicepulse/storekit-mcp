@@ -1,13 +1,13 @@
 /**
- * The one place that decides which theme is active.
+ * Which designs are on disk, and which one is the default.
  *
- * Imported by astro.config.mjs, vitest.config.ts, the generated-CSS step, the
- * boundary checker, and deploy validation. Nothing re-derives the id: two
- * readers with slightly different rules eventually disagree, and the symptom is
- * a build that compiles one design and styles another.
+ * Imported by astro.config.mjs, the generated-CSS step, the boundary checker, and
+ * deploy validation. A design is a folder in src/themes/ (in file names and code,
+ * minshop's word "theme" stays).
  *
- * Selection is BUILD TIME. The active theme is baked into a deployment; it is
- * never read from a request.
+ * The design shoppers see is NOT decided here. A build carries all of them, and
+ * the merchant's choice is read per request (src/features/design/active.ts). The
+ * default applies until they choose, and whenever the saved choice is unknown.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -15,12 +15,9 @@ import { join, resolve } from 'node:path';
 export const THEMES_DIR = 'src/themes';
 export const CONFIG_FILE = 'theme.config.json';
 
-/** Ids upstream owns. A store may not claim one, or a later upstream release
- *  would have nowhere to put the theme the name was held for. `studio` and
- *  `market` are frozen here before the scaffolder can generate stores, even
- *  though those designs do not exist yet — reserving a string costs nothing;
- *  reclaiming one after stores exist costs a migration. */
-export const RESERVED_THEME_IDS = ['default', 'studio', 'market'];
+/** Ids of the designs this project ships. A store's own design needs another name,
+ *  or an update would have nowhere to put the shipped one. */
+export const RESERVED_THEME_IDS = ['default', 'studio', 'market', 'corner'];
 
 /** Lowercase, digits, single inner hyphens. Deliberately narrow: this becomes a
  *  directory name, an import specifier, and a configuration value. */
@@ -98,41 +95,18 @@ function themeError(message, root) {
     available.length > 0
       ? `Available themes: ${available.join(', ')}`
       : `No themes found under ${THEMES_DIR}/.`,
-    `Set one in ${CONFIG_FILE} ({ "theme": "…" }) or via the THEME environment variable.`,
+    `Set one in ${CONFIG_FILE} ({ "theme": "…" }).`,
   ].join('\n');
 }
 
 /**
- * The active theme id.
+ * The default design, from theme.config.json.
  *
- * Fails closed. An explicit THEME wins; otherwise the config file must
- * exist and name a valid, present theme. There is no invented fallback to
- * `default`: once the scaffolder writes a store's own id into the config, a
- * store that lost the file would otherwise build and deploy the UPSTREAM design
- * in place of its own, passing every check on the way. A fresh clone builds
- * `default` because its committed config says so.
+ * Fails closed: the file must exist and name a valid, present design. There is no
+ * invented fallback to `default`, because a store that made its own design the
+ * default and then lost the file would quietly deploy ours in its place.
  */
 export function resolveTheme(root = process.cwd()) {
-  const override = process.env.THEME?.trim();
-  if (override) {
-    return validateTheme(override, 'the THEME environment variable', root);
-  }
-  return resolveConfiguredTheme(root);
-}
-
-/**
- * The theme named by the CONFIG FILE alone, ignoring any THEME override.
- *
- * This exists for the generated artifacts that are shared between processes
- * (the editor's tsconfig paths). Those must never follow a per-process
- * environment variable: a `THEME=x` build running beside a dev server
- * would otherwise rewrite state the dev server watches, the dev server would
- * restart and write it back, and whichever process read the file second would
- * silently combine one theme's templates with another's styling. Shared files
- * follow the durable selection; the override affects only in-process state
- * (the Vite alias, an explicit --tsconfig flag).
- */
-export function resolveConfiguredTheme(root = process.cwd()) {
   const file = resolve(root, CONFIG_FILE);
   if (!existsSync(file)) {
     throw new Error(themeError(`Missing ${CONFIG_FILE}.`, root));

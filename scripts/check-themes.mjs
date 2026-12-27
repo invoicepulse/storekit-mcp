@@ -35,12 +35,9 @@ const CONTROLS_DIR = 'src/features/storefront/controls';
 const MODELS_MODULE = 'src/features/storefront/models.ts';
 
 /**
- * Every theme is its own root, whether it is the selected one or not.
+ * Every design is its own root.
  *
- * This deliberately does NOT call resolveTheme(): if the checker
- * followed the active selection, an invalid theme could sit in the tree unexamined
- * until some later CI run happened to select it. It reuses the id and path
- * validation, never the answer.
+ * A merchant can switch to any of them at any moment, so none may go unexamined.
  *
  * Per-theme roots also matter for the allowlist. With the parent as one root, a
  * store's `acme/Header.astro` could import `../default/ProductCard.astro` and
@@ -202,6 +199,20 @@ function checkDeniedDependency(specifier, resolved, chain) {
   }
 }
 
+/**
+ * A design may only be styled from its tokens.css. Astro bundles a template's
+ * <style> block or CSS import into the PAGE, and every design is in the build, so
+ * shoppers would download it whichever design the merchant chose.
+ */
+function checkTemplateStyles(file, source, imports) {
+  const stylesheet = imports.find(({ specifier }) => /\.(css|scss|sass|less|styl)\b/.test(specifier));
+  if (!/<style\b/i.test(source) && !stylesheet) return;
+  problems.push(
+    `${file}\n    ${stylesheet ? `imports "${stylesheet.specifier}"` : 'has a <style> block'}, which would load for every design.\n` +
+      `    Put the rules in the design's tokens.css, under a class name that starts with its id.`,
+  );
+}
+
 function checkRequestContext(file, source) {
   for (const member of FORBIDDEN_CONTEXT) {
     if (new RegExp(`\\bAstro\\.${member}\\b`).test(source)) {
@@ -261,7 +272,10 @@ async function checkEntry(entry, rootDir, policy) {
 
     checkRequestContext(file, source);
 
-    for (const imported of importsOf(source)) {
+    const imports = importsOf(source);
+    if (policy === 'template' && file === entry) checkTemplateStyles(file, source, imports);
+
+    for (const imported of imports) {
       const resolved = await resolveLocal(imported.specifier, file);
       checkDeniedDependency(imported.specifier, resolved, chain);
 

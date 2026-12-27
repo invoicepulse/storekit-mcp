@@ -1,0 +1,19 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Market — one continuous table of products.
+ *
+ * Five across on 1px hairlines rather than gutters, run out to the container edge.
+ */
+interface Props {
+  cards: ProductCardModel[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="-mx-4 grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
+  {cards.map((card, i) => <ProductCard card={card} index={i} />)}
+</ul>

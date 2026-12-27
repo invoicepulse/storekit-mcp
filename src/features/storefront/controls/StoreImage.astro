@@ -15,9 +15,13 @@ interface Props {
   class?: string;
   /** Fade the bitmap over its frame once loaded. Ignored for priority images. */
   fade?: boolean;
+  /** How wide this design shows the image, when that differs from the default
+   *  three-column grid. Without it, a large tile gets a small, blurry file on
+   *  stores with on-demand image sizes. */
+  sizes?: string;
 }
 
-const { image, class: className = '', fade = false } = Astro.props;
+const { image, class: className = '', fade = false, sizes } = Astro.props;
 ---
 
 {/* width/height are a square (1:1) aspect hint to reserve space (no CLS) — the
@@ -39,6 +43,6 @@ const { image, class: className = '', fade = false } = Astro.props;
   loading={image.priority ? 'eager' : 'lazy'}
   fetchpriority={image.priority ? 'high' : 'auto'}
   decoding="async"
-  sizes={image.sizes}
+  sizes={image.srcset && sizes ? sizes : image.sizes}
   data-image-fade={fade && !image.priority ? '' : undefined}
 />

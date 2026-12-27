@@ -78,11 +78,3 @@
   --market-muted: #5c6773;
   --market-surface: #f4f6f8;
 }
-
-/* Focus has to survive a busy page: an offset ring, never a subtle glow. */
-@layer base {
-  :where(a, button, input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
-  }
-}

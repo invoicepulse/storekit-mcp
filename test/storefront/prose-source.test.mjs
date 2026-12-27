@@ -10,11 +10,10 @@ import { readFileSync } from 'node:fs';
 // or lost their fallback.
 
 import { discoverThemeIds, THEMES_DIR } from '../../scripts/themes.mjs';
+import { themeCss } from '../../scripts/theme-css.mjs';
 
-const global = readFileSync('src/styles/global.css', 'utf8');
-// Structural rules moved to base.css so the Admin entry can share them without
-// inheriting the theme import. Tests that assert on rules read the structural
-// file; tests about IMPORT ORDER still read the entry point.
+// Structural rules live in base.css, shared by every design and by Admin. Tests
+// about IMPORT ORDER read the generated entry instead.
 const structural = readFileSync('src/styles/base.css', 'utf8');
 const override = readFileSync('src/styles/overrides.css', 'utf8');
 
@@ -65,12 +64,12 @@ describe('the content-page prose scale', () => {
     expect(declarations).toEqual([]);
   });
 
-  it('applies the merchant override after the active theme', () => {
+  it.each(themes)('applies the merchant override after the tokens of %s', (id) => {
     // Order is the whole contract: the theme supplies the design, the store's own
     // values win over it.
-    expect(global.indexOf('#theme-css')).toBeLessThan(
-      global.indexOf('./overrides.css'),
-    );
+    const entry = themeCss(id);
+    expect(entry.indexOf(`/${id}/tokens.css`)).toBeGreaterThan(-1);
+    expect(entry.indexOf(`/${id}/tokens.css`)).toBeLessThan(entry.indexOf('/overrides.css'));
   });
 
   it('lets a page layout preset still win over the theme measure', () => {
@@ -90,7 +89,7 @@ describe('the content-page prose scale', () => {
     expect(css).toContain(':root {');
   });
 
-  it('leaves the rest of global.css alone', () => {
+  it('leaves the rest of base.css alone', () => {
     // Only the content-page scale is tokenized. Admin chrome and structural
     // rules stay core-owned and hardcoded — tokenizing them would enlarge the
     // contract for no customization benefit.

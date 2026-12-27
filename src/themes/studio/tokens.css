@@ -117,8 +117,58 @@
   .markdown-content h3 {
     color: var(--studio-bone);
   }
-  :where(a, button, input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 3px;
+}
+
+/* The wall. Tiles alternate wide and narrow and drop against each other, which is
+   what stops a twelve-column grid reading as rows of three. */
+@media (min-width: 768px) {
+  .studio-wall > li {
+    grid-column: span 5;
   }
+  .studio-wall > li:nth-child(4n + 2) {
+    grid-column: span 7;
+    margin-top: 6rem;
+  }
+  .studio-wall > li:nth-child(4n + 3) {
+    grid-column: span 7;
+  }
+  .studio-wall > li:nth-child(4n + 4) {
+    grid-column: span 5;
+    margin-top: 5rem;
+  }
+  /* Portrait for the narrow tiles, landscape for the wide ones: the shape changes
+     with the span rather than every image being a square. */
+  .studio-wall > li img {
+    aspect-ratio: 4 / 5;
+  }
+  .studio-wall > li:nth-child(4n + 2) img,
+  .studio-wall > li:nth-child(4n + 3) img {
+    aspect-ratio: 16 / 11;
+  }
+}
+@media (max-width: 767px) {
+  /* Composed, not stacked: alternate tiles inset from the right so the column
+     still has a rhythm at phone width. */
+  .studio-wall > li img {
+    aspect-ratio: 3 / 4;
+  }
+  .studio-wall > li:nth-child(even) {
+    padding-left: 18%;
+  }
+  .studio-wall > li:nth-child(even) img {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* Related products keep the wall's staggered rhythm at a smaller scale. */
+@media (min-width: 1024px) {
+  .studio-story > li:nth-child(2) {
+    margin-top: 3.5rem;
+  }
+  .studio-story > li:nth-child(4) {
+    margin-top: 2rem;
+  }
+}
+.studio-story img {
+  aspect-ratio: 1 / 1;
 }

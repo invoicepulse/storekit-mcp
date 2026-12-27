@@ -1,6 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
-import Catalog from '#theme/Catalog.astro';
+import { activeDesign } from '../design/active';
 import { loadCatalogPage } from '../storefront/catalog';
 import { getConfig } from '../../config';
 
@@ -10,7 +10,7 @@ import { getConfig } from '../../config';
  * this between the two routes would be two things to keep in step.
  *
  * Now glue: the loader owns query parsing, D1, cache tags, and URL
- * construction; the store-owned Catalog template owns how the result looks.
+ * construction; the active design's Catalog template owns how the result looks.
  * Sort and pagination hrefs are built from the CURRENT path rather than a
  * hardcoded '/', so the links stay on whichever route is rendering it.
  */
@@ -32,6 +32,7 @@ const model = await loadCatalogPage(env.DB, {
   eyebrow,
   heading,
 });
+const Catalog = await activeDesign(Astro).template('Catalog');
 ---
 
 <Catalog model={model} />

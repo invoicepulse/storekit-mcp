@@ -4,8 +4,8 @@ import { paymentsInDemoMode } from '../features/payments';
 import { shippingFor } from '../features/shipping/effective';
 import { env } from 'cloudflare:workers';
 import { countUnresolvedInventoryExceptions } from '../features/orders/db';
-// Admin's OWN stylesheet — never global.css, which carries the active
-// storefront set's tokens and base-layer rules. A dark set would otherwise
+// Admin's OWN stylesheet, never a storefront one: those carry a design's
+// tokens and base-layer rules. A dark set would otherwise
 // restyle every authenticated Admin page (see src/styles/admin.css).
 import '../styles/admin.css';
 

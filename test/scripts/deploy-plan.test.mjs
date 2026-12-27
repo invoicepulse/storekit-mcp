@@ -198,9 +198,9 @@ describe('private deliverable provisioning', () => {
     expect(template).toMatch(/never enable r2\.dev or attach a custom domain/i);
   });
 
-  // wrangler rejects an unsubstituted placeholder as a bucket name, and the
-  // theme jobs render the template themselves — so a placeholder added here but
-  // not to the workflow only fails in CI, after a push. Pin the two together.
+  // wrangler rejects an unsubstituted placeholder as a bucket name, and CI renders
+  // the template itself, so a placeholder added here but not to the workflow only
+  // fails after a push. Pin the two together.
   it('substitutes every template placeholder in CI', () => {
     const placeholders = [
       ...new Set(readFileSync('wrangler.template.jsonc', 'utf8').match(/__[A-Z_]+__/g) ?? []),
@@ -208,9 +208,8 @@ describe('private deliverable provisioning', () => {
     const workflow = readFileSync('.github/workflows/verify.yml', 'utf8');
     expect(placeholders.length).toBeGreaterThan(0);
     for (const placeholder of placeholders) {
-      // Both render sites must cover it: the verify job and the theme matrix.
       const substitutions = workflow.split(`s/${placeholder}/`).length - 1;
-      expect(substitutions, `${placeholder} is not substituted at both render sites`).toBe(2);
+      expect(substitutions, `${placeholder} is not substituted`).toBe(1);
     }
   });
 

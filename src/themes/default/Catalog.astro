@@ -1,13 +1,14 @@
 ---
 import type { CatalogPageModel } from '../../features/storefront/models';
-import ProductCard from './ProductCard.astro';
+import ProductGrid from './ProductGrid.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 
 /**
  * STORE-OWNED. Edit freely — this file belongs to your store.
  *
- * The catalog, rendered at both `/` and `/products`. It performs no queries and
+ * The catalog at `/` and `/products`, and every category page. It performs no queries and
  * parses no query parameters: every product, link, and URL on `model` is
  * already built and bounded.
  *
@@ -25,7 +26,13 @@ const { model } = Astro.props;
 ---
 
 <div class="mb-10">
-  <p class="text-xs uppercase tracking-[0.25em] text-muted">{model.eyebrow}</p>
+  {
+    model.trail.length > 0 ? (
+      <CatalogTrail links={model.trail} />
+    ) : (
+      <p class="text-xs uppercase tracking-[0.25em] text-muted">{model.eyebrow}</p>
+    )
+  }
   <h1 class="mt-2 font-serif text-4xl tracking-tight sm:text-5xl">{model.heading}</h1>
 </div>
 
@@ -57,8 +64,6 @@ const { model } = Astro.props;
   )
 }
 
-<ul class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-3">
-  {model.products.map((card, i) => <ProductCard card={card} index={i} />)}
-</ul>
+{model.products.length > 0 && <ProductGrid cards={model.products} />}
 
 <CatalogPagination model={model.pagination} />

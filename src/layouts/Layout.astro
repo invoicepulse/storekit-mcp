@@ -6,9 +6,7 @@ import { normalizeSearchQuery } from '../features/search/query';
 import { EMPTY_MENUS, visibleItems } from '../features/navigation/db';
 import { getEmailProvider } from '../features/email';
 import { buildShellModel } from '../features/storefront/shell';
-import StoreHeader from '#theme/Header.astro';
-import StoreFooter from '#theme/Footer.astro';
-import '../styles/global.css';
+import { activeDesign } from '../features/design/active';
 
 interface Props {
   title?: string;
@@ -82,6 +80,13 @@ const shell = buildShellModel({
   cartEnabled,
   accountsEnabled: accountsOn,
 });
+
+// Header, footer and stylesheet all come from the merchant's chosen design.
+const design = activeDesign(Astro);
+const [StoreHeader, StoreFooter] = await Promise.all([
+  design.template('Header'),
+  design.template('Footer'),
+]);
 ---
 
 <!doctype html>
@@ -97,6 +102,9 @@ const shell = buildShellModel({
         the branded 404 page. The files are also present as static assets, which
         answers the agents that probe regardless without invoking the Worker. */}
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    {/* Linked here, not imported: an imported stylesheet would load for every
+        design. See src/features/design/active.ts. */}
+    <link rel="stylesheet" href={design.stylesheet} />
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
