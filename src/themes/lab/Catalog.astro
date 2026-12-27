@@ -1,0 +1,62 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import ProductGrid from './ProductGrid.astro';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+
+/**
+ * Lab: one large title, a row of pills, then the tiles.
+ *
+ * The catalog and every category page. Keep <CatalogSort>, <CatalogPagination> and
+ * <CatalogTrail>: their links and labels are what crawlers and screen readers rely
+ * on. Keep role="status" on the empty message, so an empty shop is announced.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<div class="mb-6 px-1 sm:mb-7 sm:px-2">
+  {
+    model.trail.length > 0 && (
+      <CatalogTrail links={model.trail} class="mb-2 text-[0.9375rem] font-medium text-muted" />
+    )
+  }
+  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+    <h1 class="min-w-0 font-serif">{model.heading}</h1>
+    {model.trail.length === 0 && <p class="text-lg text-muted">{model.eyebrow}</p>}
+  </div>
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-[0.9375rem] font-medium">
+    {
+      model.categories.length > 0 && (
+        /* The padding keeps the focus ring inside the scrolling row. */
+        <nav
+          aria-label="Categories"
+          class="no-scrollbar -mx-4 -my-1.5 flex min-w-0 gap-1.5 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
+          {model.categories.map((category) => (
+            <a href={category.href} class="lab-pill shrink-0">
+              {category.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+    <CatalogSort model={model.sort} class="lab-sort" />
+  </div>
+</div>
+
+{
+  model.products.length === 0 && (
+    <p role="status" class="rounded-lg bg-surface px-7 py-16 text-xl text-muted">
+      {model.trail.length > 0 ? 'No products in this category yet.' : 'No products yet.'}
+    </p>
+  )
+}
+
+{model.products.length > 0 && <ProductGrid cards={model.products} />}
+
+<CatalogPagination model={model.pagination} class="mt-10 flex items-center justify-center" />

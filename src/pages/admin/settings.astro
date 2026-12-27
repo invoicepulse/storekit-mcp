@@ -36,6 +36,8 @@ import {
 import { allTimeZones } from '../../features/settings/timeZone';
 import { WEIGHT_UNITS } from '../../features/shipping/weight';
 import { shippingFor } from '../../features/shipping/effective';
+import DesignPicker from '../../features/design/DesignPicker.astro';
+import { isDesignId } from '../../features/design/designs';
 import SecretField from '../../components/SecretField.astro';
 import MethodToggle from '../../components/MethodToggle.astro';
 import { onDemandImageDeliveryAvailable } from '../../features/products/image';
@@ -110,6 +112,12 @@ if (Astro.request.method === 'POST') {
   } else if (action === 'save_home') {
     // The selector submits public IDs: page:page_… or product:prod_….
     await apply(await updates.homePage(env.DB, String(form.get('home_page') ?? '').trim()));
+  } else if (action === 'save_design') {
+    const design = form.get('design');
+    // Always stored, even when it is today's default, so an update that changes the
+    // default cannot restyle a store whose merchant already chose.
+    if (isDesignId(design)) await setSetting(env.DB, 'design', design);
+    else validationError = 'Choose one of the listed designs.';
   } else if (action === 'save_announcement') {
     await apply(
       updates.announcement(
@@ -411,6 +419,7 @@ const turnstileReady =
 // Jump sub-nav targets.
 const sections = [
   { id: 'general', label: 'General' },
+  { id: 'design', label: 'Design' },
   { id: 'images', label: 'Images' },
   { id: 'payments', label: 'Payments' },
   { id: 'email', label: 'Email' },
@@ -750,6 +759,13 @@ const sections = [
         ))
       }
     </ul>
+  </section>
+
+  {/* ── Design (runtime storefront look) ──────────────────────────────────── */}
+  <section id="design" class="mt-10 scroll-mt-16">
+    <h2 class="mb-2 text-lg font-bold">Design</h2>
+    <p class="mb-4 text-sm text-gray-500">How your store looks to shoppers. Switch as often as you like.</p>
+    <DesignPicker saved={settings.design} />
   </section>
 
   {/* ── Images (runtime delivery selector) ───────────────────────────────── */}

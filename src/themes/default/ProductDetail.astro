@@ -5,7 +5,7 @@ import ProductGallery from '../../features/storefront/controls/ProductGallery.as
 import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
  *
  * Composition only. Every price, URL, availability flag, and image on `model`
  * is already resolved; the route owns the 404, the metadata, and the JSON-LD.
@@ -82,7 +82,7 @@ const { model, purchase } = Astro.props;
     }
     {
       model.descriptionHtml && (
-        <div class="markdown-content mt-6 max-w-prose text-muted" set:html={model.descriptionHtml} />
+        <div class="markdown-content mt-6 w-full max-w-prose text-muted" set:html={model.descriptionHtml} />
       )
     }
 

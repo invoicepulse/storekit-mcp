@@ -1,15 +1,24 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { Miniflare } from 'miniflare';
+import {
+  unstable_getMiniflareWorkerOptions as workerOptions,
+  unstable_splitSqlQuery as splitSql,
+} from 'wrangler';
 
-// Boots the built storefront and the MCP Worker in one Wrangler process, linked by
-// the same service binding production uses, on a fresh database that is deleted
-// afterwards. A tiny router in front gives both one address. The port is a free one,
-// so runs can overlap.
+// Runs the built storefront and the MCP Worker together, linked by the same service
+// binding production uses, on an empty database that lives only in memory. A tiny
+// router in front gives both one address.
+//
+// Miniflare directly, and not `wrangler dev`: that puts a proxy in front which stops
+// altogether ("Network connection lost") when a Worker answers before it has read the
+// whole request, as the MCP server does for a wrong token.
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const TOKEN = 'integration-test-token';
@@ -30,113 +39,107 @@ const ROUTER = `export default {
   },
 };`;
 
-export async function startStore() {
-  const dir = mkdtempSync(join(tmpdir(), 'minshop-mcp-'));
-  const port = await freePort();
-  const storeUrl = `http://127.0.0.1:${port}`;
-
-  // The storefront's own names, whatever this checkout's wrangler.jsonc calls them.
-  const storefront = JSON.parse(readFileSync(join(root, 'dist/server/wrangler.json'), 'utf8'));
+/** The MCP Worker as `wrangler deploy` would upload it, from the template merchants use. */
+async function bundleMcp(dir, storefront) {
   const database = storefront.d1_databases.find((d) => d.binding === 'DB');
-  // Local D1 goes by database_id, or by the binding's name when there is none.
-  const databaseId = database.database_id ?? 'DB';
-  const mcpConfig = join(dir, 'mcp.jsonc');
+  const config = join(dir, 'mcp.jsonc');
   writeFileSync(
-    mcpConfig,
+    config,
     readFileSync(join(root, 'mcp/wrangler.template.jsonc'), 'utf8')
       .replace('"main": "src/index.ts"', `"main": ${JSON.stringify(join(root, 'mcp/src/index.ts'))}`)
       .replaceAll('__NAME__', storefront.name)
       .replaceAll('__DB_NAME__', database.database_name)
-      .replaceAll('__DB_ID__', databaseId)
+      // Local D1 goes by database_id, or by the binding's name when there is none.
+      .replaceAll('__DB_ID__', database.database_id ?? 'DB')
       // Every request here comes from one address, so leave room for a whole run.
-      .replace('"limit": 30', '"limit": 150')
-      .replace(/"vars": \{[^}]*\}/, `"vars": ${JSON.stringify({ STOREFRONT_URL: storeUrl, MCP_TOKEN: TOKEN })}`),
+      .replace('"limit": 30', '"limit": 150'),
   );
-  const routerConfig = join(dir, 'router.jsonc');
-  writeFileSync(join(dir, 'router.mjs'), ROUTER);
-  writeFileSync(
-    routerConfig,
-    JSON.stringify({
-      name: 'mcp-test-router',
-      main: 'router.mjs',
-      compatibility_date: storefront.compatibility_date,
-      services: [
-        { binding: 'STORE', service: storefront.name },
-        { binding: 'MCP', service: `${storefront.name}-mcp` },
-      ],
-    }),
-  );
-
-  const logFile = join(dir, 'wrangler.log');
-  const out = openSync(logFile, 'a');
-  const child = spawn(
+  await promisify(execFile)(
     process.execPath,
-    [
-      join(root, 'node_modules/wrangler/bin/wrangler.js'), 'dev',
-      '-c', routerConfig, '-c', join(root, 'dist/server/wrangler.json'), '-c', mcpConfig,
-      '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0',
-      '--persist-to', join(dir, 'state'), '--show-interactive-dev-session=false',
-    ],
-    {
-      cwd: root,
-      env: { ...process.env, CI: '1', WRANGLER_REGISTRY_PATH: join(dir, 'registry'), WRANGLER_SEND_METRICS: 'false' },
-      stdio: ['ignore', out, out],
-      detached: true,
-    },
+    [join(root, 'node_modules/wrangler/bin/wrangler.js'), 'deploy', '--dry-run', '-c', config, '--outdir', join(dir, 'mcp')],
+    { cwd: root, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } },
   );
-  const log = () => readFileSync(logFile, 'utf8');
+  return { config, script: join(dir, 'mcp/index.js') };
+}
 
-  const stop = () => {
-    try {
-      process.kill(-child.pid, 'SIGKILL');
-    } catch {
-      // Already gone.
-    }
+export async function startStore() {
+  const dir = mkdtempSync(join(tmpdir(), 'minshop-mcp-'));
+  const storefrontConfig = join(root, 'dist/server/wrangler.json');
+  const storefront = JSON.parse(readFileSync(storefrontConfig, 'utf8'));
+  const mcp = await bundleMcp(dir, storefront);
+
+  const store = workerOptions(storefrontConfig);
+  const mcpOptions = workerOptions(mcp.config).workerOptions;
+  let output = '';
+  const collect = (stream) => stream.setEncoding('utf8').on('data', (text) => (output += text));
+
+  // The MCP Worker has to be told the store's address before either starts.
+  const port = await freePort();
+  const storeUrl = `http://127.0.0.1:${port}`;
+  const mf = new Miniflare({
+    host: '127.0.0.1',
+    port,
+    handleRuntimeStdio: (stdout, stderr) => [stdout, stderr].forEach(collect),
+    workers: [
+      {
+        name: 'router',
+        modules: true,
+        script: ROUTER,
+        compatibilityDate: storefront.compatibility_date,
+        serviceBindings: { STORE: storefront.name, MCP: `${storefront.name}-mcp` },
+      },
+      {
+        ...store.workerOptions,
+        name: storefront.name,
+        modules: true,
+        modulesRoot: join(root, 'dist/server'),
+        scriptPath: store.main,
+        assets: {
+          directory: join(root, 'dist/client'),
+          binding: 'ASSETS',
+          routerConfig: { has_user_worker: true },
+        },
+      },
+      {
+        ...mcpOptions,
+        name: `${storefront.name}-mcp`,
+        bindings: { ...mcpOptions.bindings, STOREFRONT_URL: storeUrl, MCP_TOKEN: TOKEN },
+        modules: true,
+        modulesRoot: join(dir, 'mcp'),
+        scriptPath: mcp.script,
+      },
+    ],
+  });
+
+  const stop = async () => {
+    await mf.dispose().catch(() => {});
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   };
-  for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.once(signal, () => {
-      stop();
-      process.exit(1);
-    });
-  }
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => stop().then(() => process.exit(1)));
 
+  let db;
   /** Run SQL against the store's database, for fixtures and for checking what was saved. */
-  const sql = async (statement) => {
-    const response = await fetch(`${storeUrl}/cdn-cgi/explorer/api/d1/database/${databaseId}/raw`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ sql: statement }),
-    });
-    const text = await response.text();
-    assert.ok(response.ok, `SQL failed (${response.status}): ${text.slice(0, 500)}`);
-    const { columns = [], rows = [] } = JSON.parse(text).result.at(-1)?.results ?? {};
-    return rows.map((row) => Object.fromEntries(columns.map((column, i) => [column, row[i]])));
+  const sql = async (text) => {
+    let rows = [];
+    for (const statement of splitSql(text)) rows = (await db.prepare(statement).all()).results;
+    return rows;
   };
-
   try {
-    // Wrangler answers nothing until every Worker in the group is up.
-    const deadline = Date.now() + 60_000;
-    while (!(await fetch(`${storeUrl}/robots.txt`).then((response) => response.status, () => 0))) {
-      assert.ok(Date.now() < deadline && child.exitCode === null, 'The Workers did not start');
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
+    await mf.ready;
+    db = await mf.getD1Database('DB', storefront.name);
     // d1-integration.sh is what tests the migrations themselves. Here they only need to be in.
     const migrations = join(root, 'migrations');
-    for (const file of readdirSync(migrations).sort()) {
-      // The local D1 API refuses a comment with no statement after it, so drop those.
-      const text = readFileSync(join(migrations, file), 'utf8').replace(/^\s*--.*$/gm, '');
-      await sql(text.slice(0, text.lastIndexOf(';') + 1));
-    }
+    for (const file of readdirSync(migrations).sort()) await sql(readFileSync(join(migrations, file), 'utf8'));
     await sql("INSERT INTO settings (key, value) VALUES ('setup_complete', '1')");
   } catch (err) {
-    console.error(`--- wrangler log\n${log().slice(-5000)}`);
-    stop();
+    console.error(`--- server log\n${output.slice(-5000)}`);
+    await stop();
     throw err;
   }
+  const log = () => output;
 
-  /** One raw JSON-RPC request. `token` and `session` are left off unless given. */
-  const rpc = async (method, params = {}, { token, session, notify = false, verb = 'POST' } = {}) => {
+  /** One raw JSON-RPC request. Everything in the last argument is left off unless given. */
+  const rpc = async (method, params = {}, { token, session, address, notify = false, verb = 'POST' } = {}) => {
     const response = await fetch(`${storeUrl}/mcp`, {
       method: verb,
       headers: {
@@ -144,6 +147,8 @@ export async function startStore() {
         accept: verb === 'GET' ? 'text/event-stream' : 'application/json, text/event-stream',
         ...(token ? { authorization: `Bearer ${token}` } : {}),
         ...(session ? { 'mcp-session-id': session } : {}),
+        // Cloudflare sets this to the caller's real address, and nobody can fake it there.
+        ...(address ? { 'cf-connecting-ip': address } : {}),
       },
       body: verb === 'POST' ? JSON.stringify({ jsonrpc: '2.0', ...(notify ? {} : { id: 1 }), method, params }) : undefined,
       signal: AbortSignal.timeout(30_000),

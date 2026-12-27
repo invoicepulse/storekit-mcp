@@ -52,7 +52,7 @@ version `0.0.1`, so use it for working loops, not as the basis of a test gate.
 
 Use the narrowest customization surface that fits the change:
 
-1. **Admin → Settings** for runtime settings: store identity, time zone,
+1. **Admin → Settings** for runtime settings: store identity, time zone, design,
    storefront toggles, payment rails, email, bot protection, and search. These
    values live in D1 and apply without a deploy.
 2. **`src/store.config.ts`** for versioned, build-time settings: currency,
@@ -60,7 +60,9 @@ Use the narrowest customization surface that fits the change:
    template-only features. Override only changed keys; never customize
    `src/config.ts` defaults directly.
 3. **`src/themes/<theme>/tokens.css`** for brand colors, fonts, surfaces, and
-   corner radii — each theme owns its `@theme` block. `src/styles/overrides.css` is a
+   corner radii. Every build carries all the designs and each owns its `@theme`
+   block; the merchant switches between them in Admin
+   ([ADR 0001](adr/0001-every-build-carries-all-designs.md)). `src/styles/overrides.css` is a
    normally-empty override layer applied after the theme's tokens. Keep
    structural styles in `src/styles/base.css` and avoid restyling individual
    components when a shared token will do.
@@ -88,6 +90,7 @@ components. Deleting a folder still builds.
 src/
   config.ts              SCHEMA + DEFAULTS (upstream-owned). getConfig() = source of truth.
   store.config.ts        build-time shop overrides, deep-merged on top
+  themes/<theme>/        one design: templates, tokens.css (all its CSS), preview.svg. See CUSTOMIZING.md
   styles/overrides.css   post-theme override layer (normally empty; theme tokens live in themes/<theme>/tokens.css)
   middleware.ts          admin auth gate (fail-closed)
   env.d.ts               Cloudflare.Env binding/secret types
@@ -103,6 +106,8 @@ src/
     auth/      access (CF Access JWT) · session (admin login cookie) · turnstile · Turnstile.astro
     catalog/   serialize · http  (public API shapes for /api/products)
     operator/  contract · service (internal entrypoint for the MCP Worker) · one file per tool area
+    design/    designs (the list, the default, resolveDesignId) · active (templates + stylesheet for a request) · DesignPicker.astro
+    storefront/ models · controls · loaders: everything a design's templates receive
     cart/ categories/ customers/ media/ pages/
   pages/
     index, products/[slug], categories/[slug], pages/[slug], search, cart, checkout
@@ -197,8 +202,11 @@ To swap/add a provider, write one adapter file + wire the factory:
   and the admin preview all derive from it, and `measure`/`titleAlign` are
   emitted as CSS custom properties, so no stylesheet edit is needed. A preset
   that needs more than those two axes can also target
-  `[data-page-layout="<key>"]` in `global.css`. Unknown/removed presets fall
+  `[data-page-layout="<key>"]` in `base.css`. Unknown/removed presets fall
   back to `standard` at render time, so old rows never break.
+- **A design:** a folder in `src/themes/` plus an entry in
+  `features/design/designs.ts`; steps in `CUSTOMIZING.md`. Pages never import a
+  design's template directly: `activeDesign(Astro).template('Catalog')`.
 - **A config setting:** build-time → add to the `SiteConfig` interface AND
   `defaultConfig()` in `config.ts`; read via `getConfig()`; document the override
   in `store.config.example.ts` (per-env overrides can read an env var, see

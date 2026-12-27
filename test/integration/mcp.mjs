@@ -29,12 +29,13 @@ try {
     };
     const scenario = (await import(`./mcp/${name}.mjs`)).default;
     const started = performance.now();
-    await scenario({ ...store, check });
+    // Setting up and clearing away count too, so a crash there is reported like any other.
+    await check('the scenario ran to its end', () => scenario({ ...store, check }));
     console.log(`  ${((performance.now() - started) / 1000).toFixed(1)} s`);
   }
-  if (failures > 0) console.error(`\n--- wrangler log\n${store.log().slice(-5000)}`);
+  if (failures > 0) console.error(`\n--- server log\n${store.log().slice(-5000)}`);
 } finally {
-  store.stop();
+  await store.stop();
 }
 if (failures > 0) {
   console.error(`\n${failures} MCP check(s) failed.`);

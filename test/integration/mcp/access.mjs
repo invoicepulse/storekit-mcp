@@ -75,14 +75,16 @@ export default async function access({ token, rpc, open, call, check }) {
     }
   });
 
-  await check('guessing the token is slowed down', async () => {
+  await check('guessing the token is slowed down, for the guesser alone', async () => {
+    const address = '203.0.113.7';
     let throttled = false;
     for (let round = 0; round < 8 && !throttled; round++) {
-      const guesses = Array.from({ length: 25 }, (_, n) => rpc('initialize', {}, { token: `guess-${round}-${n}` }));
+      const guesses = Array.from({ length: 25 }, (_, n) => rpc('initialize', {}, { token: `guess-${round}-${n}`, address }));
       throttled = (await Promise.all(guesses)).some(({ status }) => status === 429);
     }
     assert.ok(throttled, '200 wrong tokens were all answered');
-    // The merchant, with the right token, is not held up by it.
-    assert.equal((await rpc('tools/list', {}, { token, session: operator })).status, 200);
+    // Neither another visitor nor the merchant is held up by it.
+    assert.equal((await rpc('tools/list', {}, { session: visitor })).status, 200);
+    assert.equal((await rpc('tools/list', {}, { token, session: operator, address })).status, 200);
   });
 }

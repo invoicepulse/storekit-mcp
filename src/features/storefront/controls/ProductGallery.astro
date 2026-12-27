@@ -9,7 +9,8 @@ import StoreImage from './StoreImage.astro';
  * Owns the anchor ids the thumbnails and the variant selector scroll to, and
  * the LCP treatment on the first frame — eager and high priority, with every
  * later frame lazy. Both are easy to lose when restyling and invisible when
- * they go missing.
+ * they go missing. It also makes the photo strip focusable: arrow keys are the
+ * only way to scroll it without a pointer.
  *
  * The priority frame is never faded, for the same reason StoreImage refuses the
  * combination: an opacity:0 element is not a valid LCP candidate, so fading it
@@ -20,6 +21,9 @@ interface Props {
   hero: StorefrontImage;
   soldOut: boolean;
   soldOutLabel?: string;
+  /** How wide this design shows the main photo, when that is not about 528px. Stores
+   *  with on-demand image sizes use it to choose the file. */
+  sizes?: string;
   class?: string;
 }
 
@@ -28,6 +32,7 @@ const {
   hero,
   soldOut,
   soldOutLabel = 'Sold out',
+  sizes,
   class: className = '',
 } = Astro.props;
 const hasGallery = images.length > 1;
@@ -38,6 +43,9 @@ const hasGallery = images.length > 1;
     <div class={className}>
       <div
         data-hero-track
+        tabindex="0"
+        role="group"
+        aria-label="Product photos"
         class="no-scrollbar relative flex snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-lg bg-surface"
       >
         {images.map((image) => (
@@ -45,7 +53,7 @@ const hasGallery = images.length > 1;
             id={`pi-${image.anchor}`}
             src={image.hero.src}
             srcset={image.hero.srcset}
-            sizes={image.hero.sizes}
+            sizes={image.hero.srcset && sizes ? sizes : image.hero.sizes}
             alt={image.hero.alt}
             width="800"
             height="800"
@@ -62,10 +70,12 @@ const hasGallery = images.length > 1;
           </span>
         )}
       </div>
-      <div class="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-        {images.map((image) => (
+      {/* The padding leaves room for the focus ring, which this row would clip. */}
+      <div class="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto p-1">
+        {images.map((image, i) => (
           <a
             href={`#pi-${image.anchor}`}
+            aria-label={`Photo ${i + 1} of ${images.length}`}
             class="shrink-0 overflow-hidden rounded border border-line bg-surface transition hover:border-brand"
           >
             <img
@@ -89,6 +99,7 @@ const hasGallery = images.length > 1;
       <StoreImage
         image={hero}
         fade
+        sizes={sizes}
         class={`aspect-square w-full bg-surface object-cover${soldOut ? ' opacity-60' : ''}`}
       />
       {soldOut && (

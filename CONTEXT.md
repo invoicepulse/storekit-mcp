@@ -4,6 +4,14 @@ An online store that a merchant deploys to their own Cloudflare account and runs
 
 ## Language
 
+**Design**:
+A complete look for the storefront: layout, type and colours. The merchant picks one of several and can switch at any time without touching products, pages or settings. Code and folders inherited from minshop call it a "theme".
+_Avoid_: Theme, template, skin (in anything a merchant or shopper reads)
+
+**Default design**:
+The design shoppers see until the merchant picks one, and whenever the picked one no longer exists.
+_Avoid_: Fallback theme, base theme
+
 **Operator**:
 Whoever uses the MCP server with the store's token: the merchant, or an assistant acting for them. An operator can do most of what Admin can.
 _Avoid_: Admin user, owner

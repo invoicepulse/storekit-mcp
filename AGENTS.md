@@ -15,7 +15,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | Task | What | When | Status |
 | --- | --- | --- | --- |
 | 1 | Bring minshop in and get it running | First | Done |
-| 2 | Store designs | After 1, in parallel with 3 and 4 | Waiting |
+| 2 | Store designs | After 1, in parallel with 3 and 4 | Done |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
@@ -40,6 +40,15 @@ For the next chats:
 - Each design is its own folder in `src/themes/` and follows the contract in `CUSTOMIZING.md`, so subagents can build them in parallel.
 
 Done when all six designs switch in the built store without a rebuild, look right on phone and desktop with visible keyboard focus, and the checks pass. Put screenshots on the pull request.
+
+For the next chats:
+
+- **How switching works** is in `docs/adr/0001-every-build-carries-all-designs.md`. How to change or add a design is in `CUSTOMIZING.md`.
+- **For Task 5's MCP tools:** `src/features/design/designs.ts` holds the list, the default and the check for a valid id. It is plain data, so the MCP Worker can import it. Save the `design` setting, then clear the `shell` and `catalog` cache tags, as `save_design` in `src/pages/admin/settings.astro` does.
+- **Add `?design=<id>` to any address in `npm run dev`** to see a design without saving it. Stop the dev server before you run tests or a build in the same folder: they clear its package cache, and it starts returning errors.
+- **Not tested yet:** that a switch clears the cached pages on real Cloudflare. Local Wrangler cannot do it, so Task 4's deployment is the first chance to check.
+- **The demo products have no photos**, so every design looks plain until a merchant adds some.
+- **GitHub's checks never start in this repo**: every run so far, Dependabot's included, failed at startup. Until that is solved, run `npm run verify` yourself before you merge.
 
 ### Task 3: Run the store from an AI assistant
 
@@ -106,6 +115,8 @@ Several chats work on this repo at once, some in Claude Code and some in Codex, 
 
 - **Before starting, run `git fetch` and look for an existing `task/<number>-...` branch or pull request for your task.** If there is one, another chat has it: stop and tell the maintainer. Otherwise push your branch straight away to claim the task.
 - **Build in your own worktree**, on a branch named `task/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request.
+- **Keep disk use small; this machine is nearly full.** Check `df -h /` before installing. Get packages by copying another worktree's `node_modules` with `cp -al`, which shares the files, then run `npm install` only if the versions differ. Use one working copy per task, and put screenshots, logs and test stores in one folder, `/tmp/task-<number>/`.
+- **Clean up before your final report**: stop the servers you started, then delete your `/tmp/task-<number>/` folder and any extra worktrees whose work is committed. Remove your main worktree once its pull request is merged. Touch only what your own chat created.
 - **Write down what you settle, in the same piece of work.** A term goes in `CONTEXT.md`, a hard-to-reverse choice in `docs/adr/`, a change of scope in `docs/brief.md`.
 - **When you find work outside your task**, mention it in your report and carry on. The orchestrator decides where it goes.
 - **Merge your own pull request** once tests and code review pass. Changes to admin access or the database wait for the maintainer.

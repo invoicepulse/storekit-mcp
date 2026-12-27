@@ -25,7 +25,7 @@ const { card, headingLevel = 'h2' } = Astro.props;
 const Heading = headingLevel;
 ---
 
-<li class="flex flex-col bg-paper">
+<li class="flex flex-col bg-paper ring-1 ring-line">
   <!-- ONE link per card. Splitting the image and the title into two anchors
        gives every tile a duplicate destination: keyboard users tab through it
        twice, screen readers announce it twice, and the image-only anchor has no

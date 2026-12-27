@@ -8,9 +8,13 @@ worker_log="$state_dir/worker.log"
 worker_pid=""
 test_port="${D1_TEST_PORT:-8791}"
 
+# Job control gives the server its own process group, so stopping the group stops the
+# processes npx starts too. Stopping only npx left them running and holding the port.
+set -m
+
 cleanup() {
   if [[ -n "$worker_pid" ]] && kill -0 "$worker_pid" 2>/dev/null; then
-    kill "$worker_pid" 2>/dev/null || true
+    kill -- "-$worker_pid" 2>/dev/null || true
     wait "$worker_pid" 2>/dev/null || true
   fi
   rm -rf "$state_dir"
@@ -644,6 +648,12 @@ scheduled_status="$(curl --silent --output /dev/null --write-out '%{http_code}' 
   "http://127.0.0.1:$test_port/cdn-cgi/handler/scheduled")"
 if [[ "$scheduled_status" != "200" ]]; then
   echo "D1 integration failed: built worker exposes no scheduled handler (got $scheduled_status)" >&2
+  exit 1
+fi
+
+# Last, because it finishes first-run setup, which locks the open /admin above.
+if ! node test/integration/designs.mjs "$test_port" "$state_dir"; then
+  tail -n 40 "$worker_log" >&2
   exit 1
 fi
 

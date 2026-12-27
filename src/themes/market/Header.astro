@@ -22,7 +22,8 @@ interface Props {
 }
 
 const { model } = Astro.props;
-const link = 'text-xs font-semibold text-[color:var(--market-muted)] hover:text-gray-900';
+const link =
+  'text-xs font-semibold text-[color:var(--market-muted)] hover:text-gray-900 max-sm:-my-3 max-sm:py-3';
 ---
 
 {
@@ -41,7 +42,7 @@ const link = 'text-xs font-semibold text-[color:var(--market-muted)] hover:text-
 
 <header class="sticky top-0 z-20 border-b-2 border-gray-900 bg-paper">
   <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2">
-    <a href="/" aria-label={model.storeName} class="shrink-0">
+    <a href="/" aria-label={model.storeName} class="min-w-0 wrap-anywhere sm:shrink-0">
       {
         model.logo ? (
           <img src={model.logo.src} alt={model.logo.alt} class="h-7 max-w-40 object-contain" />
@@ -60,12 +61,12 @@ const link = 'text-xs font-semibold text-[color:var(--market-muted)] hover:text-
 
     <nav
       aria-label="Store"
-      class="flex min-w-0 items-center gap-3 text-xs font-semibold text-[color:var(--market-muted)] sm:gap-4"
+      class="ml-auto flex min-w-0 items-center gap-3 text-xs font-semibold text-[color:var(--market-muted)] sm:ml-0 sm:gap-4"
     >
       <StoreNav
         links={model.headerLinks}
         class="hidden min-w-0 items-center gap-4 lg:flex"
-        disclosureClass="relative order-last lg:hidden"
+        disclosureClass="relative order-last lg:hidden max-sm:[&>summary]:-m-3 max-sm:[&>summary]:p-3"
       />
       {model.account.enabled && <StoreAccountControl href={model.account.href} class={link} />}
       {

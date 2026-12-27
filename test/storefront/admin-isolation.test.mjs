@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 // Deliberately .mjs: reads source files, like boundary.test.mjs.
 //
 // Admin is upstream chrome and must stay readable under ANY theme.
-// It once shared global.css, so Studio's near-black paper and film-grain body
+// It once shared the storefront stylesheet, so Studio's near-black paper and film-grain body
 // texture landed behind every authenticated Admin page while core Admin text
 // stayed hardcoded dark — about 1.1:1. These assertions pin the isolation:
 // the Admin stylesheet entry must never pull in the active theme, and the
@@ -18,11 +18,11 @@ const admin = readFileSync('src/styles/admin.css', 'utf8');
 const layout = readFileSync('src/layouts/AdminLayout.astro', 'utf8');
 
 describe('the Admin stylesheet entry', () => {
-  it('never imports the active theme or the merchant override', () => {
+  it('never imports a design or the merchant override', () => {
     // The theme import is what turned Admin dark; the merchant override is
     // excluded on the same principle — rebranding changes the storefront,
     // Admin looks the same in every store.
-    expect(admin).not.toContain('#theme-css');
+    expect(admin).not.toMatch(/@import [^;]*themes\/(?!_admin\.css)/);
     expect(admin).not.toContain('./overrides.css');
   });
 
@@ -62,7 +62,7 @@ describe('the Admin stylesheet entry', () => {
 describe('AdminLayout', () => {
   it('imports the Admin entry, not the storefront one', () => {
     expect(layout).toContain("import '../styles/admin.css';");
-    expect(layout).not.toContain("import '../styles/global.css'");
+    expect(layout).not.toMatch(/styles\/themes\//);
   });
 
   it('sets the page colours from Admin tokens on <body>', () => {
@@ -76,10 +76,9 @@ describe('AdminLayout', () => {
 });
 
 describe('standalone test commands', () => {
-  it('vitest.config.ts generates the artifacts the root tsconfig extends', () => {
-    // tsconfig.json extends generated tsconfig.theme.json. On a fresh
-    // archive, `npm run test:storefront-contract` dies collecting tests unless
-    // the config itself generates the artifacts first.
+  it('vitest.config.ts writes the per-design stylesheets before loading tests', () => {
+    // They are generated, not committed, and astro.config.mjs (which writes them for
+    // a build) is skipped here. A fresh checkout would fail on the missing files.
     const config = readFileSync('vitest.config.ts', 'utf8');
     expect(config.indexOf('writeThemeArtifacts()')).toBeGreaterThan(-1);
     expect(config.indexOf('writeThemeArtifacts()')).toBeLessThan(

@@ -1,0 +1,48 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Lab: tiles of varying size that always fill the page to its edges.
+ *
+ * The catalog, category pages and search results all use it. The layout is
+ * `.lab-bento` in tokens.css. `photoSizes` repeats its positions to tell the
+ * browser how wide each photo is drawn, so large tiles stay sharp and small ones
+ * stay light. Change one and you must change the other.
+ */
+interface Props {
+  cards: ProductCardModel[];
+}
+
+const { cards } = Astro.props;
+
+function photoSizes(i: number, count: number): string {
+  const left = count - i; // tiles from this one to the end
+  const five = i % 5;
+  const eight = i % 8;
+  const sixteen = i % 16;
+
+  const across = five === 0 || (left === 1 && (five === 1 || five === 3));
+  const small = across ? '(min-width: 36rem) 52vw, 94vw' : '47vw';
+
+  let wide = '(min-width: 84rem) 26rem, 32vw';
+  if (left === 1 && (eight === 0 || eight === 3 || eight === 6)) {
+    wide = '(min-width: 84rem) 43rem, 52vw';
+  } else if ((sixteen === 0 && left > 2) || (sixteen === 9 && left > 1)) {
+    wide = '(min-width: 84rem) 53rem, 64vw';
+  } else if (sixteen === 0 || sixteen === 9) {
+    wide = '(min-width: 84rem) 29rem, 35vw';
+  } else if (eight > 5 || (eight === 3 && left === 2) || (eight === 4 && left === 1)) {
+    wide = '26rem'; // cropped to the height of the row
+  }
+  return wide
+    .split(', ')
+    .map((size) => (size.startsWith('(') ? size : `(min-width: 64rem) ${size}`))
+    .concat(small)
+    .join(', ');
+}
+---
+
+<ul class="lab-bento">
+  {cards.map((card, i) => <ProductCard card={card} index={i} sizes={photoSizes(i, cards.length)} />)}
+</ul>
