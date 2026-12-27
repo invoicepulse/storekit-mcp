@@ -5,7 +5,9 @@ import StoreImage from '../../features/storefront/controls/StoreImage.astro';
 /**
  * Adapted from HyperUI templates/storefront/1.html @ bd3c26a (MIT, Mark Mead).
  *
- * STORE-OWNED. Edit freely — this file belongs to your store. It renders every
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
+ *
+ * It renders every
  * product card: catalog, category, search and related products. Prices, URLs
  * and availability on `card` are already resolved. See CUSTOMIZING.md.
  */
@@ -24,7 +26,7 @@ const Heading = headingLevel;
 
 <li>
   <article class="corner-card group relative">
-    <div class="relative overflow-hidden rounded-lg bg-surface ring-1 ring-inset ring-line">
+    <div class="relative overflow-hidden rounded-lg bg-surface">
       <StoreImage
         image={card.image}
         fade

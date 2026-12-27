@@ -77,8 +77,8 @@ describe('discovery', () => {
 
   it('fails on a directory that is not a valid id, naming it', () => {
     // A misnamed directory is an attempted theme. Skipping it would silently
-    // drop it from the boundary checker, the generated artifacts, and the CI
-    // matrix — every guard green on a theme none of them saw.
+    // drop it from the boundary checker, the generated stylesheets, and the token
+    // tests — every guard green on a theme none of them saw.
     const root = fixture(['default']);
     mkdirSync(join(root, 'src/themes', 'My-Theme'), { recursive: true });
 

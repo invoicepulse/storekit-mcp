@@ -9,7 +9,9 @@ import StoreAccountControl from '../../features/storefront/controls/StoreAccount
  * Adapted from HyperUI templates/storefront/1.html @ bd3c26a (MIT, Mark Mead).
  * Icons are Heroicons (MIT, Tailwind Labs, Inc.).
  *
- * STORE-OWNED. Edit freely — this file belongs to your store. It renders on
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
+ *
+ * It renders on
  * EVERY page, including cart, checkout, account and Admin login, so keep the
  * controls and change their placement and styling. See CUSTOMIZING.md.
  */
@@ -172,13 +174,13 @@ const roomForLinks =
               stroke-width="1.5"
               stroke-linecap="round"
               stroke-linejoin="round"
-              class="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-brand"
+              class="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-brand max-[22.49rem]:hidden"
             >
               <path d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
             </svg>
             <StoreCartControl
               href={model.cart.href}
-              class="corner-cart inline-flex h-11 items-center gap-1 whitespace-nowrap rounded-md border border-(--corner-edge) pe-3.5 ps-10 font-semibold text-ink transition-colors hover:border-brand hover:bg-surface sm:h-10"
+              class="corner-cart inline-flex h-11 items-center gap-1 whitespace-nowrap rounded-md border border-(--corner-edge) pe-3.5 ps-10 font-semibold max-[22.49rem]:ps-3.5 text-ink transition-colors hover:border-brand hover:bg-surface sm:h-10"
             />
           </div>
         )

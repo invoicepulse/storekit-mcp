@@ -1,18 +1,21 @@
 # Customizing your storefront
 
-These files belong to your store. Upstream will not rewrite them, and you can
-change them without reading the payment, database, or caching code.
+Your own design and `src/styles/overrides.css` belong to your store. Updates will
+not rewrite them, and you can change them without reading the payment, database,
+or caching code.
 
 Every build carries all the designs in `src/themes/`. The merchant picks one in
 **Admin → Settings → Design**, and shoppers see it on their next page, with no
-rebuild. Changing how a design looks, or adding one, is source work: edit, build,
+rebuild. (Tested on a local build. Clearing Cloudflare's own cached pages has not
+been tested on a live store yet; if it fails, they refresh within 10 minutes.)
+Changing how a design looks, or adding one, is source work: edit, build,
 deploy. (In file names and code a design is called a "theme".)
 
 ## What you own
 
 | File | What it controls |
 | --- | --- |
-| `src/themes/<your-theme>/` | Your theme — templates and tokens. Created for you at setup. |
+| `src/themes/<your-theme>/` | Your own design: a copy you make. See [Adding your own design](#adding-your-own-design). |
 | `src/styles/overrides.css` | Optional overrides applied after your theme's tokens. |
 | `src/themes/<your-theme>/Header.astro` | Logo, announcement bar, navigation, search, cart and account placement. |
 | `src/themes/<your-theme>/Footer.astro` | Footer navigation and store attribution. |
@@ -67,8 +70,8 @@ A minimal card:
 
 ```astro
 ---
-import type { ProductCardModel } from '../features/storefront/models';
-import StoreImage from '../features/storefront/controls/StoreImage.astro';
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
 
 interface Props {
   card: ProductCardModel;
@@ -180,8 +183,8 @@ submits to open the drawer; that attribute is what tells it to stand back so
 Buy now performs a real navigation to `/express`. Rebuild the form without it
 and nothing errors — Buy now just quietly stops working.
 
-`<ProductGallery>` takes a `class`, and `soldOutLabel` if you want different
-wording. `<ProductPurchaseForm>` takes neither: wrap it in an element of your own
+`<ProductGallery>` takes a `class`, `soldOutLabel` if you want different wording,
+and `sizes` if you show the main photo much wider or narrower than 528px. `<ProductPurchaseForm>` takes neither: wrap it in an element of your own
 and style it from `tokens.css`.
 
 ## The content page contract
@@ -322,7 +325,10 @@ Admin is deliberately NOT part of any of this: it compiles its own stylesheet
 look the same in every store, under any theme, including dark ones.
 
 Upstream controls keep the functional styling they need — state, accessibility,
-and layout classes stay inside them. Each accepts a root `class` you can merge.
+and layout classes stay inside them. All except `ProductPurchaseForm` accept a
+`class` for their root. On `StoreNav`, `CatalogSort`, `CatalogPagination`,
+`StoreCartControl` and `StoreAccountControl` it replaces the default classes, so
+pass the full set you want.
 `StoreNav` takes two, `class` and `disclosureClass`, because it renders an
 inline row and a mobile disclosure at different breakpoints and one prop could
 only reach one of them. Restyling every internal part of a control is not
@@ -380,8 +386,9 @@ your work in a design of your own, so an update can never collide with it. The i
    cp -R src/themes/default src/themes/your-store
    ```
 
-2. Add it to the list in `src/features/design/designs.ts`, with a name and one
-   sentence describing it. That is what the merchant reads in Admin.
+2. Add it to the list in `src/features/design/designs.ts`: the folder name as the
+   `id` (lowercase letters, digits and single hyphens), a name, and one sentence
+   describing it. The name and sentence are what the merchant reads in Admin.
 3. Replace `preview.svg` with a small picture of your design.
 4. If shoppers should see it before anyone picks a design in Admin, name it in
    `theme.config.json`: `{ "theme": "your-store" }`. That file also names the
@@ -396,7 +403,7 @@ npm run verify
 ```
 
 **What you owe when you copy one.** `default`, `studio` and `market` are minshop's
-own designs and embed nothing from elsewhere. `corner` is adapted from HyperUI and
+own designs; all they borrow is the Feather share icon. `corner` is adapted from HyperUI and
 uses Heroicons, and `runway` and `lab` each include one font under the SIL Open Font
 License. If you copy those, keep the credit comments, the `fonts/OFL.txt` file, and
 their entries in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

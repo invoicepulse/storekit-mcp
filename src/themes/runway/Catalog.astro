@@ -5,10 +5,10 @@ import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
 import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 import ProductGrid from './ProductGrid.astro';
-import { posterLines } from './poster';
+import { leadingOf, posterLines } from './poster';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
  *
  * The catalog at `/` and `/products`, and every category page. The front page opens
  * with the newest product, its name set as a poster beside its photo; the rest hang
@@ -26,7 +26,12 @@ const { model } = Astro.props;
 // Newest first is the default order, and the first option in the list.
 const [newest] = model.sort.options;
 const untouched =
-  model.pagination.page === 1 && model.trail.length === 0 && newest?.current && newest.direction === 'desc';
+  model.pagination.page === 1 &&
+  model.trail.length === 0 &&
+  // A single product would open the page and leave an empty wall below.
+  model.products.length > 1 &&
+  newest?.current &&
+  newest.direction === 'desc';
 const lead = untouched ? model.products[0] : undefined;
 const wall = lead ? model.products.slice(1) : model.products;
 ---
@@ -48,7 +53,10 @@ const wall = lead ? model.products.slice(1) : model.products;
             </span>
           </a>
         </h2>
-        <p class="mt-4 text-[0.9375rem] tabular-nums">{lead.inStock ? lead.formattedPrice : 'Sold out'}</p>
+        <p class="mt-4 text-[0.9375rem] tabular-nums">
+          {!lead.inStock && 'Sold out · '}
+          {lead.formattedPrice}
+        </p>
       </div>
       <div class="runway-opening-photo">
         <StoreImage
@@ -69,7 +77,12 @@ const wall = lead ? model.products.slice(1) : model.products;
 >
   <div class="w-full">
     {model.trail.length > 0 && <CatalogTrail links={model.trail} class="runway-trail mb-3 text-muted" />}
-    <h1 class="font-serif text-6xl leading-[0.85] wrap-anywhere sm:text-8xl">{model.heading}</h1>
+    <h1
+      class="font-serif text-6xl leading-(--leading) wrap-anywhere sm:text-8xl"
+      style={`--leading:${leadingOf(model.heading) + 0.05}`}
+    >
+      {model.heading}
+    </h1>
   </div>
   {
     model.categories.length > 0 && (
@@ -89,7 +102,7 @@ const wall = lead ? model.products.slice(1) : model.products;
   /* role="status" announces an empty catalog to screen readers. */
   model.products.length === 0 && (
     <p role="status" class="border-t border-ink pt-5 text-[0.9375rem]">
-      No products yet.
+      {model.trail.length > 0 ? 'No products in this category yet.' : 'No products yet.'}
     </p>
   )
 }
@@ -98,5 +111,5 @@ const wall = lead ? model.products.slice(1) : model.products;
 
 <CatalogPagination
   model={model.pagination}
-  class="runway-pages mt-14 flex flex-wrap items-center justify-center gap-1"
+  class="mt-14 flex flex-wrap items-center justify-center gap-1"
 />

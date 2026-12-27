@@ -377,6 +377,7 @@ npm run db:migrate:remote     # production
 Most settings are **runtime** — changed in **`/admin/settings`**, stored in a D1 `settings` table, applied instantly, no redeploy. Secret keys are stored in the same table **AES-256-GCM-encrypted** under the `SECRETS_KEK` Worker secret (write-only from the UI, never echoed back), which is what makes an instance fully configurable — and clonable — from the dashboard:
 
 - **General** — store name.
+- **Design** — which of the six designs shoppers see.
 - **Features** — cart/checkout, "Buy now", discounts, tax, customer accounts, shipping, and upload optimization.
 - **Images** — original delivery or responsive Cloudflare on-demand transformations.
 - **Payments** — one card per rail (Stripe / Lightning / OpenNode / Demo): its on/off toggle, config (node URLs, default rail), and keys.
@@ -510,7 +511,7 @@ to someone who hit the URL beforehand.
 > change a design or add your own: its templates and tokens, the controls to keep,
 > and the checks to run.
 
-Choose how the store looks in **Admin → Settings → Design**. Shoppers see the new design on their next page, with no rebuild, and products, pages and settings stay as they are. Six designs are included:
+Choose how the store looks in **Admin → Settings → Design**. Shoppers see the new design on their next page, with no rebuild, and products, pages and settings stay as they are. This is tested on a local build; clearing Cloudflare's own cached pages has not been tested on a live store yet, and if it fails they refresh within 10 minutes. Six designs are included:
 
 | Design | Look | Suits |
 | --- | --- | --- |
@@ -520,6 +521,8 @@ Choose how the store looks in **Admin → Settings → Design**. Shoppers see th
 | **Corner** | White with green buttons and a category sidebar | General stores |
 | **Runway** | Tall photos edge to edge, poster-size headlines | Clothing, shoes, accessories |
 | **Lab** | Soft tiles and large type on cool grey | Gadgets, audio, computer gear |
+
+Runway and Lab each bring their own font. Runway's covers European languages and Vietnamese, Lab's covers European languages; names in other scripts appear in the shopper's system font. The other four use system fonts throughout.
 
 Brand color, accent, font, and corner radius are **design tokens** in each design's `tokens.css` (`src/themes/<design>/tokens.css`, a Tailwind v4 `@theme` block). To rebrand, copy a design and edit a few values, with no component changes:
 

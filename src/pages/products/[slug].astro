@@ -56,27 +56,29 @@ if (loaded.backfillRelated) {
       // track is position:relative, so each image's offsetLeft is measured from the
       // track's content box — exactly the scrollLeft needed to bring it flush left.
       // data-image-id carries the gallery anchor (pimg_ public ID), never a row id.
-      const showImage = (imageId) => {
+      const showImage = (imageId, chosen) => {
         if (!(track instanceof HTMLElement) || !imageId) return;
         const img = document.getElementById(`pi-${imageId}`);
-        if (img instanceof HTMLElement && track.contains(img)) {
-          track.scrollLeft = img.offsetLeft;
-        }
+        if (!(img instanceof HTMLElement) || !track.contains(img)) return;
+        if (track.scrollWidth > track.clientWidth) track.scrollLeft = img.offsetLeft;
+        // A design can lay the photos out down the page instead. Then move the page,
+        // but only when the shopper chose something, never on load.
+        else if (chosen) img.scrollIntoView();
       };
 
-      const update = (scroll) => {
+      const update = (chosen) => {
         const v = form.querySelector('input[name="variant_id"]:checked');
         let cents = v ? Number(v.getAttribute('data-price')) : base;
         for (const e of form.querySelectorAll('input[name="extra"]:checked')) {
           cents += Number(e.getAttribute('data-price')) || 0;
         }
         out.textContent = fmt.format(cents / divisor);
-        if (scroll && v) showImage(v.getAttribute('data-image-id') || '');
+        if (v) showImage(v.getAttribute('data-image-id') || '', chosen);
       };
       // Sync price + carousel to the default-selected variant on load, and on every
-      // change. Setting track.scrollLeft only moves the carousel, never the page.
-      form.addEventListener('change', () => update(true));
-      update(true);
+      // change. Ticking an add-on is not choosing a photo.
+      form.addEventListener('change', (event) => update(event.target?.name === 'variant_id'));
+      update(false);
     }
   </script>
 

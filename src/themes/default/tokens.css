@@ -1,11 +1,12 @@
 /*
- * ── Brand theming surface ────────────────────────────────────────────────
- * THIS is the file to edit when you rebrand a clone — colors, fonts, radii.
- * Upstream (the template) keeps structural CSS in base.css and doesn't touch
- * this file, so your theme never conflicts when you pull updates.
+ * ── Classic: warm paper, serif headings, hairline rules ──────────────────
+ *
+ * The colors, fonts and radii of the default design. To rebrand, copy this folder
+ * and edit the copy ("Adding your own design" in CUSTOMIZING.md), so an update can
+ * never overwrite your values.
  *
  * Tailwind v4 turns each --color-* into utilities (bg-brand, text-accent, …)
- * and uses --font-sans / --radius-* as global defaults. See README → Theming.
+ * and uses --font-sans / --radius-* as defaults.
  */
 @theme {
   /* Primary brand — solid buttons, primary actions, focus ring */

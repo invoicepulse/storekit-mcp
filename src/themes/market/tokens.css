@@ -79,10 +79,11 @@
   --market-surface: #f4f6f8;
 }
 
-/* Shared pages (cart, search, checkout, 404) title themselves in `font-serif`,
-   which here is the monospace meant for numbers. They get the catalog's own
-   heading instead. */
-main h1.font-serif {
+/* Shared pages (cart, search, checkout, 404) and the cart drawer title themselves
+   in `font-serif`, which here is the monospace meant for numbers. They get the
+   catalog's own heading instead. */
+main h1.font-serif,
+[data-cart-drawer] h2.font-serif {
   font-family: var(--font-sans);
   font-size: 1.375rem;
   font-weight: 800;

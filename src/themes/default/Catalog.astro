@@ -6,7 +6,7 @@ import CatalogPagination from '../../features/storefront/controls/CatalogPaginat
 import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
  *
  * The catalog at `/` and `/products`, and every category page. It performs no queries and
  * parses no query parameters: every product, link, and URL on `model` is
@@ -59,7 +59,7 @@ const { model } = Astro.props;
      grid. Reword it freely; keep the role and keep it non-empty. */
   model.products.length === 0 && (
     <p role="status" class="text-muted">
-      No products yet.
+      {model.trail.length > 0 ? 'No products in this category yet.' : 'No products yet.'}
     </p>
   )
 }

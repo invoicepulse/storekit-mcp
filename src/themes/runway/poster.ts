@@ -2,6 +2,8 @@
  * Sets a product name as a poster: breaks it into lines, then says how large each
  * line can be to fill its column. Works for any name a merchant types.
  *
+ * It runs on every uncached front page, so each word is measured once.
+ *
  * Widths are League Gothic capitals in em, measured from the font file. The font
  * only covers Latin letters, so other scripts get a cautious estimate instead.
  */
@@ -12,41 +14,83 @@ const WIDTHS: Record<string, number> = {
   M: 0.484, N: 0.395, O: 0.358, P: 0.352, Q: 0.358, R: 0.357, S: 0.338, T: 0.332, U: 0.368, V: 0.362, W: 0.512, X: 0.374,
   Y: 0.358, Z: 0.316, ' ': 0.154, '-': 0.217, '&': 0.423, "'": 0.151, '(': 0.274, ')': 0.274, '.': 0.157, ',': 0.151,
   '/': 0.352, '+': 0.518,
+  // Letters that do not split into a plain letter and an accent.
+  Ł: 0.295, Ø: 0.358, Đ: 0.39, Ð: 0.39, Þ: 0.352, Æ: 0.55, Œ: 0.55,
 };
 
-const LATIN = /^[\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]*$/u;
-const EMOJI = /\p{Extended_Pictographic}/u;
-/** Scripts written without spaces between words. */
-const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+// Code point ranges rather than \p{Script=…} classes or Intl.Segmenter: those take
+// tens of milliseconds to load on a cold start, where the free plan allows ten.
+const within = (code: number, from: number, to: number) => code >= from && code <= to;
+/** Combining accents, joiners and emoji variation marks. */
+const isMark = (code: number) =>
+  within(code, 0x300, 0x36f) || code === 0x200d || within(code, 0xfe00, 0xfe0f);
+const isEmoji = (code: number) => within(code, 0x2600, 0x27bf) || within(code, 0x1f000, 0x1faff);
+/** Latin letters, punctuation and currency signs: what League Gothic was drawn for. */
+const isLatin = (code: number) =>
+  code < 0x370 || within(code, 0x1e00, 0x1eff) || within(code, 0x2000, 0x214f);
+/** Chinese and Japanese, written without spaces: a line may break at any character. */
+const isUnspaced = (code: number) =>
+  within(code, 0x3040, 0x30ff) || within(code, 0x3400, 0x9fff) || within(code, 0xf900, 0xfaff) || within(code, 0x20000, 0x3ffff);
+/** …except before these, which never start a line. */
+const NO_LINE_START = /^[ーァィゥェォッャュョヮぁぃぅぇぉっゃゅょゎ々ゝ、。，．・：；？！」』）】〉》〕]/;
+
+const codesOf = (text: string) => Array.from(text, (char) => char.codePointAt(0) ?? 0);
 
 function charWidth(char: string): number {
-  // Accents, joiners and emoji variation marks take no room of their own.
-  if (/[\p{M}\p{Cf}]/u.test(char)) return 0;
-  const upper = char.toUpperCase();
-  const plain = upper.normalize('NFD')[0] ?? upper;
-  if (WIDTHS[plain] !== undefined) return WIDTHS[plain];
-  if (EMOJI.test(char)) return 1.4;
-  return (char.codePointAt(0) ?? 0) >= 0x2e80 ? 1.04 : 0.8;
+  const known = WIDTHS[char] ?? WIDTHS[char.normalize('NFD')[0]];
+  if (known !== undefined) return known;
+  const code = char.codePointAt(0) ?? 0;
+  if (isMark(code)) return 0;
+  if (isEmoji(code)) return 1.4;
+  return code >= 0x2e80 ? 1.04 : 0.8;
 }
 
-const widthOf = (text: string) => [...text].reduce((sum, char) => sum + charWidth(char), 0);
+/** Measured in capitals, which is how it is drawn: ß becomes SS, and wider. */
+function widthOf(text: string): number {
+  let width = 0;
+  for (const char of text.toUpperCase()) width += charWidth(char);
+  return width;
+}
 
 /** Line height that keeps lines apart. Plain capitals can sit almost touching;
  *  accents and other scripts reach higher and lower. */
-function leadingOf(text: string): number {
-  if (!LATIN.test(text) || EMOJI.test(text)) return 1.25;
-  return /\p{M}/u.test(text.normalize('NFD')) ? 1 : 0.8;
+export function leadingOf(text: string): number {
+  if (codesOf(text).some((code) => !isLatin(code))) return 1.25;
+  return /[\u0300-\u036f]/.test(text.normalize('NFD')) ? 1 : 0.8;
 }
 
-/** The name in pieces that may start a new line. Each keeps its trailing space. */
-function piecesOf(name: string): string[] {
-  const words = name.trim().replace(/\s+/g, ' ').match(/\S+ ?/g) ?? [''];
-  return words.flatMap((word) => {
-    if (!UNSPACED.test(word)) return [word];
-    const parts = [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(word.trim())];
-    return parts.map((part, i) => part.segment + (i === parts.length - 1 && word.endsWith(' ') ? ' ' : ''));
-  });
+/** A part of the name that may start a new line. */
+interface Piece {
+  /** With its trailing space, when it has one. */
+  text: string;
+  /** Width without that space. */
+  width: number;
+  space: number;
 }
+
+function piecesOf(name: string): Piece[] {
+  const words = name.trim().replace(/\s+/g, ' ').match(/\S+ ?/g) ?? [''];
+  const texts = words.flatMap((word) => {
+    // Short Chinese and Japanese words stay whole; only a long run has to be cut.
+    const codes = codesOf(word);
+    if (codes.length <= 9 || !codes.some(isUnspaced)) return [word];
+    const parts: string[] = [];
+    for (const char of word) {
+      if (parts.length > 0 && (char === ' ' || NO_LINE_START.test(char))) parts[parts.length - 1] += char;
+      else parts.push(char);
+    }
+    return parts;
+  });
+  return texts.map((text) => ({
+    text,
+    width: widthOf(text.trimEnd()),
+    space: text.endsWith(' ') ? WIDTHS[' '] : 0,
+  }));
+}
+
+/** Pieces side by side, without the space after the last one. */
+const totalWidth = (pieces: Piece[]) =>
+  pieces.reduce((sum, piece) => sum + piece.width + piece.space, 0) - (pieces.at(-1)?.space ?? 0);
 
 export interface PosterLine {
   text: string;
@@ -56,35 +100,36 @@ export interface PosterLine {
   leading: number;
 }
 
-const toLine = (text: string): PosterLine => ({
-  text,
-  em: Math.max(widthOf(text), 0.3),
-  leading: leadingOf(text),
-});
-
-/** Fills lines up to `limit` em wide. */
-function fill(pieces: string[], limit: number): PosterLine[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const piece of pieces) {
-    if (line && widthOf((line + piece).trimEnd()) > limit) {
-      lines.push(line);
-      line = '';
+/** Which piece each line starts with, when lines may be up to `limit` em wide. */
+function lineStarts(pieces: Piece[], limit: number): number[] {
+  const starts = [0];
+  let width = 0;
+  let gap = 0;
+  pieces.forEach((piece, i) => {
+    if (width > 0 && width + gap + piece.width > limit) {
+      starts.push(i);
+      width = 0;
+      gap = 0;
     }
-    line += piece;
-  }
-  return [...lines, line].map((text) => toLine(text.trimEnd()));
+    width += gap + piece.width;
+    gap = piece.space;
+  });
+  return starts;
 }
 
 /** Splits into at most `count` lines, as even in width as the words allow. */
-function split(pieces: string[], count: number): PosterLine[] {
-  let limit = Math.max(widthOf(pieces.join('')) / count, 0.1);
-  let lines = fill(pieces, limit);
-  while (lines.length > count) {
+function split(pieces: Piece[], count: number): PosterLine[] {
+  let limit = Math.max(totalWidth(pieces) / count, 0.1);
+  let starts = lineStarts(pieces, limit);
+  while (starts.length > count) {
     limit *= 1.02;
-    lines = fill(pieces, limit);
+    starts = lineStarts(pieces, limit);
   }
-  return lines;
+  return starts.map((start, i) => {
+    const line = pieces.slice(start, starts[i + 1]);
+    const text = line.map((piece) => piece.text).join('').trimEnd();
+    return { text, em: Math.max(totalWidth(line), 0.3), leading: leadingOf(text) };
+  });
 }
 
 /**
@@ -109,6 +154,7 @@ export function posterLines(name: string, maxHeight = 0.95): PosterLine[] {
  */
 export function titleFit(name: string): { em: number; leading: number } {
   const leading = Math.max(leadingOf(name), 0.82);
-  const longest = Math.max(...piecesOf(name).map((piece) => widthOf(piece.trimEnd())));
-  return { em: Math.max(1, longest, Math.sqrt((widthOf(name) * leading) / 0.62)), leading };
+  const pieces = piecesOf(name);
+  const longest = Math.max(...pieces.map((piece) => piece.width));
+  return { em: Math.max(1, longest, Math.sqrt((totalWidth(pieces) * leading) / 0.62)), leading };
 }

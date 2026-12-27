@@ -3,12 +3,14 @@
  *
  * White page, black type, photos edge to edge with a hairline between them.
  * Headlines are set as large as their column allows. The one accent is a hot
- * pink, kept rare: keyboard focus, low stock, selected text.
+ * pink, kept rare: keyboard focus, low stock, error messages, selected text, and the
+ * line under a name you point at.
  */
 
 /* League Gothic by The League of Moveable Type, SIL Open Font License 1.1
-   (fonts/OFL.txt). Latin subset from @fontsource-variable/league-gothic 6.0.1.
-   Other scripts use the fallbacks in --font-serif. */
+   (fonts/OFL.txt), from @fontsource-variable/league-gothic 6.0.1. The browser fetches
+   the second and third file only for pages that use those letters. Other scripts use
+   the fallbacks in --font-serif. */
 @font-face {
   font-family: 'League Gothic';
   src: url('./fonts/league-gothic-latin-wdth.woff2') format('woff2');
@@ -18,6 +20,25 @@
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic-latin-ext-wdth.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-019F, U+01A2-01AE, U+01B1-02BA, U+02DD, U+1E00-1E9F,
+    U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic-vietnamese-wdth.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF1;
 }
 
 @theme {
@@ -96,7 +117,7 @@ main h1.font-serif {
 }
 main h1.font-serif:is(.text-3xl, .text-4xl, .text-5xl) {
   font-size: clamp(3rem, 7vw, 4.5rem);
-  line-height: 0.9;
+  line-height: 1;
 }
 .uppercase:not(.font-serif) {
   letter-spacing: normal;
@@ -104,6 +125,9 @@ main h1.font-serif:is(.text-3xl, .text-4xl, .text-5xl) {
 }
 .text-xs.uppercase {
   font-size: 0.8125rem;
+}
+.runway-details .markdown-content {
+  margin-inline: 0;
 }
 /* The product description uses its headings as labels, not as page titles. */
 .runway-details .markdown-content :is(h1, h2, h3) {
@@ -300,6 +324,8 @@ main h1.font-serif:is(.text-3xl, .text-4xl, .text-5xl) {
 }
 .runway-gallery img {
   aspect-ratio: 3 / 4;
+  /* Choosing an option can jump to its photo; stop below the sticky header. */
+  scroll-margin-top: var(--runway-header);
 }
 .runway-gallery [data-hero-track] {
   gap: var(--runway-gap);
@@ -414,6 +440,13 @@ main h1.font-serif:is(.text-3xl, .text-4xl, .text-5xl) {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-paper);
+}
+/* Forced colours drop the black fill, so show the browser's own mark instead. */
+@media (forced-colors: active) {
+  .runway-buy [type='radio'] {
+    position: static;
+    opacity: 1;
+  }
 }
 .runway-same-price label:has([type='radio']) > span:last-child {
   display: none;

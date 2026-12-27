@@ -69,7 +69,7 @@ describe('validateStamp', () => {
 
   it('rejects a mismatched stamp, naming both sets', () => {
     expect(() => validateStamp({ raw: '{"theme":"studio"}', expectedTheme })).toThrow(
-      /built for theme "studio".*selection is "acme"/,
+      /default design "studio".*now names "acme"/,
     );
   });
 

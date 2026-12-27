@@ -8,7 +8,9 @@ import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro'
 /**
  * Adapted from HyperUI templates/storefront/1.html @ bd3c26a (MIT, Mark Mead).
  *
- * STORE-OWNED. Edit freely — this file belongs to your store. The catalog at `/`
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
+ *
+ * The catalog at `/`
  * and `/products`, and every category page. Every product, link and URL on `model`
  * is already built, so keep <CatalogSort> and <CatalogPagination>: their links
  * carry the query rules that canonical URLs and caching depend on. See
@@ -57,7 +59,7 @@ const { model } = Astro.props;
       /* role="status" announces an empty catalog to screen readers. */
       model.products.length === 0 && (
         <p role="status" class="rounded-lg bg-surface px-6 py-16 text-center text-muted">
-          No products yet.
+          {model.trail.length > 0 ? 'No products in this category yet.' : 'No products yet.'}
         </p>
       )
     }

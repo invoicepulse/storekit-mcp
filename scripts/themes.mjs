@@ -44,7 +44,7 @@ export function normalizeThemeId(name) {
  *  A DIRECTORY with an invalid name is an error, not something to skip: the
  *  developer who created src/themes/My-Theme was clearly adding a theme, and
  *  silently excluding it removes it from the boundary checker, the generated
- *  artifacts, and the CI matrix at once — every guard reports green on a theme
+ *  stylesheets, and the token tests at once — every guard reports green on a theme
  *  none of them saw. Dot-prefixed entries (editor and OS droppings) and plain
  *  files are still ignored; they are not attempts at a theme. */
 export function discoverThemeIds(root = process.cwd()) {

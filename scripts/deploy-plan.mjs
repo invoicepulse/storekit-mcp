@@ -29,7 +29,7 @@ export function validateStamp({ raw, expectedTheme, skipBuild = false }) {
   if (raw == null) {
     throw new Error(
       skipBuild
-        ? 'dist/ carries no theme stamp. Rebuild (omit --skip-build) so the artifact records which theme it contains.'
+        ? 'dist/ carries no theme stamp. Rebuild (omit --skip-build) so the artifact records its default design.'
         : 'The build finished but wrote no theme stamp — the theme-stamp integration is missing from astro.config.mjs.',
     );
   }
@@ -48,8 +48,8 @@ export function validateStamp({ raw, expectedTheme, skipBuild = false }) {
   }
   if (stamped !== expectedTheme) {
     throw new Error(
-      `dist/ was built for theme "${stamped}", but the current selection is "${expectedTheme}". ` +
-        'Rebuild (omit --skip-build), or change the selection back before deploying.',
+      `dist/ was built with the default design "${stamped}", but theme.config.json now names "${expectedTheme}". ` +
+        'Rebuild (omit --skip-build), or change the file back before deploying.',
     );
   }
   return stamped;

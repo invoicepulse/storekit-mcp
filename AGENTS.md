@@ -15,7 +15,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | Task | What | When | Status |
 | --- | --- | --- | --- |
 | 1 | Bring minshop in and get it running | First | Done |
-| 2 | Store designs | After 1, in parallel with 3 and 4 | Waiting |
+| 2 | Store designs | After 1, in parallel with 3 and 4 | Done |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Waiting |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
@@ -40,6 +40,14 @@ For the next chats:
 - Each design is its own folder in `src/themes/` and follows the contract in `CUSTOMIZING.md`, so subagents can build them in parallel.
 
 Done when all six designs switch in the built store without a rebuild, look right on phone and desktop with visible keyboard focus, and the checks pass. Put screenshots on the pull request.
+
+For the next chats:
+
+- **How switching works** is in `docs/adr/0001-every-build-carries-all-designs.md`. How to change or add a design is in `CUSTOMIZING.md`.
+- **For Task 5's MCP tools:** `src/features/design/designs.ts` holds the list, the default and the check for a valid id. It is plain data, so the MCP Worker can import it. Save the `design` setting, then clear the `shell` and `catalog` cache tags, as `save_design` in `src/pages/admin/settings.astro` does.
+- **Add `?design=<id>` to any address in `npm run dev`** to see a design without saving it. Stop the dev server before you run tests or a build in the same folder: they clear its package cache, and it starts returning errors.
+- **Not tested yet:** that a switch clears the cached pages on real Cloudflare. Local Wrangler cannot do it, so Task 4's deployment is the first chance to check.
+- **The demo products have no photos**, so every design looks plain until a merchant adds some.
 
 ### Task 3: Run the store from an AI assistant
 

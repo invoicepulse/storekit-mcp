@@ -52,7 +52,7 @@ const { model } = Astro.props;
 {
   model.products.length === 0 && (
     <p role="status" class="rounded-lg bg-surface px-7 py-16 text-xl text-muted">
-      No products yet.
+      {model.trail.length > 0 ? 'No products in this category yet.' : 'No products yet.'}
     </p>
   )
 }

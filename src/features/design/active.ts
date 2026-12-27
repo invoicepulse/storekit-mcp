@@ -10,7 +10,7 @@ import type {
 import { isDesignId, resolveDesignId } from './designs';
 
 /** What every design implements: the files in src/themes/<id>/ and their props. */
-interface DesignTemplates {
+export interface DesignTemplates {
   Header: (props: { model: StorefrontShellModel }) => unknown;
   Footer: (props: { model: StorefrontShellModel }) => unknown;
   ProductGrid: (props: { cards: ProductCardModel[] }) => unknown;

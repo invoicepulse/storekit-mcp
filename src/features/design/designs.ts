@@ -49,7 +49,7 @@ export const DESIGNS: readonly Design[] = [
 
 /** Shown until the merchant picks a design, and whenever the saved one is unknown.
  *  The build refuses to start if this names a design that does not exist. */
-export const DEFAULT_DESIGN_ID: string = themeConfig.theme;
+export const DEFAULT_DESIGN_ID: string = themeConfig.theme.trim();
 
 export function isDesignId(value: unknown): value is string {
   return DESIGNS.some((design) => design.id === value);

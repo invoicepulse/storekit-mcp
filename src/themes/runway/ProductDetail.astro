@@ -6,7 +6,7 @@ import ProductPurchaseForm from '../../features/storefront/controls/ProductPurch
 import { titleFit } from './poster';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
  *
  * The product page: photos in one column, edge to edge, and everything a shopper
  * needs to decide in the other, which stays in view while the photos scroll by.
@@ -31,6 +31,7 @@ const title = titleFit(model.name);
     images={model.images}
     hero={model.heroImage}
     soldOut={model.soldOut}
+    sizes="(min-width: 900px) 50vw, 88vw"
     class="runway-gallery min-w-0"
   />
 

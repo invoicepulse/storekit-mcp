@@ -30,17 +30,23 @@ Code in this repo that came from other projects. npm packages are not listed her
 
 - Source: https://github.com/theleagueof/league-gothic, taken from the npm package `@fontsource-variable/league-gothic` 6.0.1
 - Licence: SIL Open Font License 1.1, Copyright 2010 The League Gothic Project Authors. The full text is in [src/themes/runway/fonts/OFL.txt](src/themes/runway/fonts/OFL.txt).
-- Used for: headlines in the Runway design (Latin letters only).
+- Used for: headlines in the Runway design. Three files: basic Latin, extended Latin, and Vietnamese.
 
 ## Instrument Sans
 
 - Source: https://github.com/Instrument/instrument-sans, taken from the npm package `@fontsource-variable/instrument-sans` 6.0.0
 - Licence: SIL Open Font License 1.1, Copyright 2022 The Instrument Sans Project Authors. The full text is in [src/themes/lab/fonts/OFL.txt](src/themes/lab/fonts/OFL.txt).
-- Used for: all text in the Lab design (Latin letters only).
+- Used for: all text in the Lab design. Two files: basic Latin and extended Latin.
+
+## Feather
+
+- Source: https://github.com/feathericons/feather
+- Licence: MIT, Copyright (c) 2013-2023 Cole Bemis. The full notice is below.
+- Used for: the `share-2` icon on product pages, with its coordinates rounded. It came with minshop.
 
 ## MIT licence text
 
-For HyperUI, Copyright (c) Mark Mead, and Heroicons, Copyright (c) Tailwind Labs, Inc.:
+For HyperUI, Copyright (c) Mark Mead; Heroicons, Copyright (c) Tailwind Labs, Inc.; and Feather, Copyright (c) 2013-2023 Cole Bemis:
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -53,9 +53,16 @@ async function save(design, cookie = session) {
   return response.status;
 }
 
+/** Page body per path and design, to prove the templates change and not only the CSS. */
+const bodies = new Map();
+
 /** The design a page is wearing, read from the one stylesheet it links. */
 async function shown(path) {
   const html = await (await request(path)).text();
+  bodies.set(path, [
+    ...(bodies.get(path) ?? []),
+    { header: html.match(/<header[\s\S]*?<\/header>/)?.[0], main: html.match(/<main[\s\S]*?<\/main>/)?.[0] },
+  ]);
   const sheets = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(
     ([tag]) => tag.match(/\bhref="([^"]+)"/)?.[1],
   );
@@ -79,12 +86,22 @@ const fallback = resolveTheme().id;
 check((await shown('/')) === fallback, 'a store with no saved design does not show the default one');
 
 const ids = discoverThemeIds();
+bodies.clear();
 for (const id of ids) {
   const status = await save(id);
   check(status === 204, `saving "${id}" returned HTTP ${status}`);
   for (const [i, design] of (await Promise.all(PATHS.map(shown))).entries()) {
     check(design === id, `${PATHS[i]} shows "${design}" right after switching to "${id}"`);
   }
+}
+
+for (const [path, seen] of bodies) {
+  const headers = new Set(seen.map((page) => page.header));
+  check(headers.size === ids.length, `${path} has only ${headers.size} different headers in ${ids.length} designs`);
+}
+for (const path of ['/', '/products/sample-tee', '/categories/apparel', '/search?q=sample']) {
+  const mains = new Set(bodies.get(path).map((page) => page.main));
+  check(mains.size === ids.length, `${path} has only ${mains.size} different layouts in ${ids.length} designs`);
 }
 
 const last = ids.at(-1);

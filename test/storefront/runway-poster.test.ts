@@ -23,6 +23,9 @@ describe('Runway poster headlines', () => {
     const name = 'オーバーサイズリネンシャツワンピース';
     expect(texts(name).length).toBeGreaterThan(1);
     expect(texts(name).join('')).toBe(name);
+    // The long-vowel mark belongs to the character before it.
+    for (const line of texts(name)) expect(line).not.toMatch(/^ー/);
+    expect(texts('オーバーサイズ リネンシャツ')).toEqual(['オーバーサイズ', 'リネンシャツ']);
   });
 
   it('leaves more room between lines for accents and other scripts', () => {
@@ -34,6 +37,13 @@ describe('Runway poster headlines', () => {
   it('shrinks a long product title but never below its longest word', () => {
     expect(titleFit('Hoodie').em).toBeLessThan(titleFit('Donaudampfschifffahrt').em);
     expect(titleFit('Tee').em).toBeLessThan(titleFit('Tee '.repeat(15)).em);
+  });
+
+  it('measures the capitals it draws, so ß and Polish or Turkish letters fit', () => {
+    // ß is drawn as SS. Measured as one S, the line ran over and broke mid-word.
+    expect(posterLines('Weiße')[0].em).toBeCloseTo(posterLines('WEISSE')[0].em);
+    expect(posterLines('Łódź')[0].em).toBeCloseTo(posterLines('Lodz')[0].em);
+    expect(posterLines('Şık')[0].em).toBeCloseTo(posterLines('Sik')[0].em);
   });
 
   it('copes with an empty or very long name', () => {

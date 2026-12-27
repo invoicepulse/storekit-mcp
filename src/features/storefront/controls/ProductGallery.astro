@@ -21,6 +21,9 @@ interface Props {
   hero: StorefrontImage;
   soldOut: boolean;
   soldOutLabel?: string;
+  /** How wide this design shows the main photo, when that is not about 528px. Stores
+   *  with on-demand image sizes use it to choose the file. */
+  sizes?: string;
   class?: string;
 }
 
@@ -29,6 +32,7 @@ const {
   hero,
   soldOut,
   soldOutLabel = 'Sold out',
+  sizes,
   class: className = '',
 } = Astro.props;
 const hasGallery = images.length > 1;
@@ -49,7 +53,7 @@ const hasGallery = images.length > 1;
             id={`pi-${image.anchor}`}
             src={image.hero.src}
             srcset={image.hero.srcset}
-            sizes={image.hero.sizes}
+            sizes={image.hero.srcset && sizes ? sizes : image.hero.sizes}
             alt={image.hero.alt}
             width="800"
             height="800"
@@ -95,6 +99,7 @@ const hasGallery = images.length > 1;
       <StoreImage
         image={hero}
         fade
+        sizes={sizes}
         class={`aspect-square w-full bg-surface object-cover${soldOut ? ' opacity-60' : ''}`}
       />
       {soldOut && (

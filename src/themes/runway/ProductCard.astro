@@ -3,7 +3,7 @@ import type { ProductCardModel } from '../../features/storefront/models';
 import StoreImage from '../../features/storefront/controls/StoreImage.astro';
 
 /**
- * STORE-OWNED. Edit freely — this file belongs to your store.
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
  *
  * One photo on the wall, with its name and price underneath: nothing is ever
  * printed over a photo. Keep the image inside <StoreImage>, which owns responsive
@@ -28,7 +28,10 @@ const Heading = headingLevel;
       <Heading class="min-w-0 text-pretty decoration-accent decoration-2 underline-offset-4 wrap-anywhere group-hover:underline">
         {card.name}
       </Heading>
-      <p class="shrink-0 tabular-nums text-muted">{card.inStock ? card.formattedPrice : 'Sold out'}</p>
+      <p class="shrink-0 tabular-nums text-muted">
+        {!card.inStock && 'Sold out · '}
+        {card.formattedPrice}
+      </p>
     </div>
   </a>
 </li>
