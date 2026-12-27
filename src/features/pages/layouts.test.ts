@@ -67,7 +67,7 @@ describe('preset definitions', () => {
 });
 
 describe('pageLayoutStyle', () => {
-  it('emits the custom properties global.css consumes', () => {
+  it('emits the custom properties base.css consumes', () => {
     expect(pageLayoutStyle('standard')).toBe(
       '--page-measure:48rem;--page-title-align:left',
     );

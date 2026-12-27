@@ -1,0 +1,511 @@
+/*
+ * ── Runway: a wall of tall photographs ───────────────────────────────────
+ *
+ * White page, black type, photos edge to edge with a hairline between them.
+ * Headlines are set as large as their column allows. The one accent is a hot
+ * pink, kept rare: keyboard focus, low stock, error messages, selected text, and the
+ * line under a name you point at.
+ */
+
+/* League Gothic by The League of Moveable Type, SIL Open Font License 1.1
+   (fonts/OFL.txt), from @fontsource-variable/league-gothic 6.0.1. The browser fetches
+   the second and third file only for pages that use those letters. Other scripts use
+   the fallbacks in --font-serif. */
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic-latin-wdth.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic-latin-ext-wdth.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-019F, U+01A2-01AE, U+01B1-02BA, U+02DD, U+1E00-1E9F,
+    U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic-vietnamese-wdth.woff2') format('woff2');
+  font-weight: 400;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+01A0-01A1, U+01AF-01B0, U+1EA0-1EF1;
+}
+
+@theme {
+  --color-brand: #000000;
+  --color-brand-hover: #333333;
+  --color-ink: #000000;
+  --color-accent: #d6006e;
+  --color-paper: #ffffff;
+  --color-line: #d4d4d4;
+  --color-surface: #f5f5f5;
+  --color-muted: #4d4d4d;
+  --color-faint: #666666;
+  --color-on-brand: #ffffff;
+
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'League Gothic', 'Arial Narrow', 'Roboto Condensed', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+:root {
+  /* Cart, checkout, account and the like. Photo pages run edge to edge: see
+     "Page width" below. */
+  --page-max: 72rem;
+  --page-pad-x: 1rem;
+  --page-pad-y: 2.5rem;
+
+  --prose-measure: 42rem;
+  --prose-leading: 1.65;
+  --prose-h1-size: clamp(3.5rem, 9vw, 7rem);
+  --prose-h1-tracking: 0;
+  --prose-h2-size: 2rem;
+  --prose-h2-tracking: 0;
+  --prose-h3-size: 1.375rem;
+
+  --focus-ring: var(--color-accent);
+
+  --runway-header: 4rem;
+  --runway-gap: 2px;
+}
+@media (min-width: 640px) {
+  :root {
+    --page-pad-x: 1.5rem;
+  }
+}
+
+@layer base {
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-brand);
+  }
+}
+
+/* ── Page width ─────────────────────────────────────────────────────────── */
+.page-shell:has(> :is(.runway-heading, .runway-wall, .runway-product, form[role='search'])) {
+  max-width: none;
+}
+
+/* ── Type ───────────────────────────────────────────────────────────────── */
+.font-serif {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.markdown-content :is(h1, h2, h3) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+/* Shared pages: large titles, and plain small text in place of spaced capitals. */
+main h1.font-serif {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+main h1.font-serif:is(.text-3xl, .text-4xl, .text-5xl) {
+  font-size: clamp(3rem, 7vw, 4.5rem);
+  line-height: 1;
+}
+.uppercase:not(.font-serif) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+.text-xs.uppercase {
+  font-size: 0.8125rem;
+}
+.runway-details .markdown-content {
+  margin-inline: 0;
+}
+/* The product description uses its headings as labels, not as page titles. */
+.runway-details .markdown-content :is(h1, h2, h3) {
+  font-size: 1.375rem;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+/* The side columns are never narrower than their content, so a long store name is
+   shortened before it can run under the menu or the cart. */
+.runway-bar {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+}
+.runway-wordmark {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+@media (max-width: 639.98px) {
+  .runway-wordmark-long {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1.25rem;
+    line-height: 1;
+    text-align: center;
+    white-space: normal;
+  }
+}
+/* The menu sits on the left here, so its panel opens towards the page. */
+.runway-menu [data-nav-disclosure] > summary {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-start: -0.75rem;
+  justify-content: center;
+}
+.runway-menu [data-nav-disclosure] > div {
+  inset-inline: -1rem auto;
+  margin-top: 0.625rem;
+  width: min(20rem, 100vw);
+  gap: 0;
+  padding: 0.5rem 1rem 1rem;
+  background: var(--color-paper);
+  border-color: var(--color-ink);
+  box-shadow: none;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+.runway-actions [data-cart-count-label]:empty {
+  min-width: 0;
+}
+
+/* ── The wall ───────────────────────────────────────────────────────────── */
+.runway-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem var(--runway-gap);
+  margin-inline: calc(var(--page-pad-x) * -1);
+}
+/* No holes: in two columns, an odd last photo takes the whole row. */
+@media (max-width: 899.98px) {
+  .runway-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .runway-card:last-child:nth-child(odd) img {
+    aspect-ratio: 3 / 2;
+  }
+}
+@media (min-width: 900px) {
+  .runway-wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 2.25rem;
+  }
+  /* In four columns, one, two or three photos run double width to fill the last
+     row. They sit in the first three rows, on the left, then right, then left, and
+     keep the height of their neighbours. ProductGrid.astro repeats this rule. */
+  .runway-card:is(
+    :first-child:not(:nth-last-child(4n), :only-child),
+    :nth-child(6):is(:nth-last-child(4n), :nth-last-child(4n + 1)),
+    :nth-child(7):nth-last-child(4n + 3),
+    :nth-child(2):last-child,
+    :nth-child(4):nth-last-child(2),
+    :nth-child(5):last-child
+  ) {
+    grid-column: span 2;
+    container-type: inline-size;
+  }
+  .runway-card:is(
+    :first-child:not(:nth-last-child(4n), :only-child),
+    :nth-child(6):is(:nth-last-child(4n), :nth-last-child(4n + 1)),
+    :nth-child(7):nth-last-child(4n + 3),
+    :nth-child(2):last-child,
+    :nth-child(4):nth-last-child(2),
+    :nth-child(5):last-child
+  ) img {
+    aspect-ratio: auto;
+    height: calc((100cqi - var(--runway-gap)) * 2 / 3);
+  }
+  /* A single product: photo on the left half, name and price beside it. */
+  .runway-card:only-child {
+    grid-column: 1 / -1;
+  }
+  .runway-card:only-child > a {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .runway-card:only-child img {
+    aspect-ratio: 3 / 4;
+    height: auto;
+  }
+}
+/* Photos touch the edge of the window, so their ring sits inside, with a white
+   line between it and the photo. */
+.runway-card a:focus-visible,
+.runway-opening-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.runway-card a:focus-visible::after,
+.runway-opening-link:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--color-paper);
+}
+
+/* ── The opening ────────────────────────────────────────────────────────── */
+.runway-opening {
+  position: relative;
+  display: grid;
+  margin: calc(var(--page-pad-y) * -1) calc(var(--page-pad-x) * -1) 0;
+}
+.runway-opening-photo {
+  order: -1;
+}
+.runway-opening-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem var(--page-pad-x) 2.5rem;
+}
+.runway-poster {
+  container-type: inline-size;
+  display: block;
+}
+.runway-poster-line {
+  display: block;
+  /* Pull in the letters' own side spacing, so every line starts and ends flush. */
+  margin-inline: -0.04em;
+  font-size: clamp(1.5rem, calc(98.5cqi / (var(--em) - 0.07)), 62cqi);
+  line-height: var(--leading);
+  overflow-wrap: anywhere;
+}
+.runway-opening-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+@media (min-width: 768px) {
+  /* The whole opening fits the first screen; the photo gives up a little height. */
+  .runway-opening {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: min(66.67vw, calc(100svh - 6.4rem));
+  }
+  .runway-opening-photo {
+    position: relative;
+    order: 1;
+  }
+  .runway-opening-photo img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .runway-opening-text {
+    padding-block: 1.5rem;
+  }
+}
+
+/* ── Product page ───────────────────────────────────────────────────────── */
+.runway-product {
+  display: grid;
+  margin: calc(var(--page-pad-y) * -1) calc(var(--page-pad-x) * -1) 0;
+}
+.runway-gallery,
+.runway-gallery [data-hero-track] {
+  background: var(--color-paper);
+}
+.runway-gallery img {
+  aspect-ratio: 3 / 4;
+  /* Choosing an option can jump to its photo; stop below the sticky header. */
+  scroll-margin-top: var(--runway-header);
+}
+.runway-gallery [data-hero-track] {
+  gap: var(--runway-gap);
+}
+.runway-gallery [data-hero-track]:focus-visible {
+  outline-width: 3px;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.runway-gallery [data-hero-track] > img {
+  width: 88%;
+  scroll-snap-align: start;
+}
+/* The next photo always shows at the edge, or below on wide screens, so the
+   thumbnail strip would only repeat it. */
+.runway-gallery [data-hero-track] + div {
+  display: none;
+}
+.runway-gallery span {
+  border-radius: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.8125rem;
+}
+.runway-details {
+  container-type: inline-size;
+  min-width: 0;
+  padding: 1.25rem var(--page-pad-x) 3rem;
+}
+.runway-title {
+  margin-inline-start: -0.04em;
+  font-size: clamp(1.75rem, calc(99cqi / var(--em)), 8.5rem);
+  line-height: var(--leading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .runway-product {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  /* One tall photo, then pairs. A last odd photo runs full width, so the wall
+     never ends on a hole. */
+  .runway-gallery [data-hero-track] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .runway-gallery [data-hero-track] > img {
+    width: 100%;
+  }
+  .runway-gallery [data-hero-track] > img:first-of-type,
+  .runway-gallery [data-hero-track] > img:last-of-type:nth-of-type(even) {
+    grid-column: 1 / -1;
+  }
+  /* Stuck by its bottom edge and at least a window tall: a short column stays at
+     the top, and a tall one scrolls to its end before it holds still. */
+  .runway-details {
+    position: sticky;
+    bottom: 0;
+    align-self: end;
+    min-height: calc(100svh - var(--runway-header));
+    padding: 1.5rem clamp(1.5rem, 4vw, 4rem) 3rem;
+  }
+}
+
+/* The purchase form is shared markup: sizes become a row of boxes, add-ons
+   become a ruled list, and the buttons share one full-width row. */
+.runway-buy > :is(form, div) {
+  margin-top: 1.5rem;
+  max-width: none;
+}
+.runway-buy legend {
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.runway-buy fieldset:has([type='radio']) > div {
+  flex-flow: row wrap;
+  gap: 0.375rem;
+}
+.runway-buy label:has([type='radio']) {
+  position: relative;
+  flex: 1 0 auto;
+  min-width: 4.25rem;
+  max-width: 100%;
+  min-height: 3rem;
+  justify-content: center;
+  border-color: var(--color-ink);
+  text-align: center;
+}
+.runway-buy label:has([type='radio']:disabled) {
+  border-color: var(--color-line);
+}
+.runway-buy [type='radio'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.runway-buy label:has([type='radio']:checked) {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.runway-buy label:has([type='radio']:checked) span {
+  color: var(--color-on-brand);
+}
+.runway-buy label:has([type='radio']:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+/* Forced colours drop the black fill, so show the browser's own mark instead. */
+@media (forced-colors: active) {
+  .runway-buy [type='radio'] {
+    position: static;
+    opacity: 1;
+  }
+}
+.runway-same-price label:has([type='radio']) > span:last-child {
+  display: none;
+}
+.runway-buy label:has([type='checkbox']) {
+  min-height: 2.75rem;
+  border-width: 0 0 1px;
+  padding-inline: 0;
+}
+.runway-buy fieldset:has([type='checkbox']) > div {
+  gap: 0;
+}
+.runway-buy form > div:last-child,
+.runway-buy > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.runway-buy > div > * {
+  flex: 1 1 10rem;
+}
+.runway-buy :is(button, span.cursor-not-allowed) {
+  flex: 1 1 10rem;
+  width: 100%;
+  min-height: 3.5rem;
+  border: 1px solid var(--color-ink);
+  padding-inline: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+.runway-buy button:not(.bg-brand) {
+  color: var(--color-ink);
+}
+.runway-buy span.cursor-not-allowed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Lists of pages ─────────────────────────────────────────────────────── */
+nav[aria-label='Pagination'] a {
+  display: inline-flex;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+}
+nav[aria-label='Pagination'] a[aria-current] {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.runway-sort a,
+.runway-trail a {
+  padding-block: 0.375rem;
+}
+.runway-sort a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}

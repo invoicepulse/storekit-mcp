@@ -7,11 +7,11 @@
  *   • validation accepts it automatically (the union is derived from the keys)
  *   • the storefront and the admin preview both apply it
  *   • no CSS is needed — `measure` and `titleAlign` are emitted as custom
- *     properties that global.css already consumes
+ *     properties that base.css already consumes
  *
  * A preset that needs MORE than measure + title alignment (a tinted background,
  * a different type scale) can additionally target `[data-page-layout="<key>"]`
- * in global.css. The attribute is always rendered, so that hook exists without
+ * in base.css. The attribute is always rendered, so that hook exists without
  * any extra wiring.
  *
  * Presets are deliberately a closed set rather than free-form width/alignment
@@ -79,7 +79,7 @@ export function normalizePageLayout(value: unknown): PageLayout {
 }
 
 /**
- * Inline custom properties for the rendered article. global.css reads these, so
+ * Inline custom properties for the rendered article. base.css reads these, so
  * a preset defined purely in this file needs no stylesheet edit.
  */
 export function pageLayoutStyle(layout: PageLayout): string {

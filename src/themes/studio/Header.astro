@@ -40,8 +40,8 @@ const small =
 }
 
 <header class="border-b border-line">
-  <div class="mx-auto flex max-w-[96rem] flex-wrap items-baseline gap-x-10 gap-y-4 px-12 pb-6 pt-8">
-    <a href="/" aria-label={model.storeName} class="shrink-0">
+  <div class="mx-auto flex max-w-[96rem] flex-wrap items-baseline gap-x-10 gap-y-4 px-6 pb-6 pt-8 sm:px-12">
+    <a href="/" aria-label={model.storeName} class="min-w-0 wrap-anywhere sm:shrink-0">
       {
         model.logo ? (
           <img src={model.logo.src} alt={model.logo.alt} class="h-9 max-w-52 object-contain" />
@@ -51,7 +51,10 @@ const small =
       }
     </a>
 
-    <nav aria-label="Store" class="ml-auto flex min-w-0 items-center gap-6">
+    <nav
+      aria-label="Store"
+      class="ml-auto flex min-w-0 items-center gap-6 max-sm:[&>a]:-my-3 max-sm:[&>a]:py-3 max-sm:[&>details>summary]:-m-3 max-sm:[&>details>summary]:p-3"
+    >
       <StoreNav
         links={model.headerLinks}
         class={`hidden min-w-0 items-center gap-6 xl:flex ${small}`}

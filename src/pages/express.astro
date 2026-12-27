@@ -214,7 +214,7 @@ const METHOD: Record<string, { label: string; hint: string }> = {
             >
               <span>
                 <span class="block text-sm font-medium">{METHOD[m]?.label ?? m}</span>
-                <span class={`block text-xs ${i === 0 ? 'text-on-brand/70' : 'text-muted'}`}>
+                <span class={`block text-xs ${i === 0 ? 'text-on-brand' : 'text-muted'}`}>
                   {METHOD[m]?.hint ?? ''}
                 </span>
               </span>

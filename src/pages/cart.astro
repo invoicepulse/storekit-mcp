@@ -207,7 +207,7 @@ const shopHref = catalogPath(Astro.locals.settings?.homePage);
                   >
                     <span>
                       <span class="block text-sm font-medium">{METHOD[m]?.label ?? m}</span>
-                      <span class={`block text-xs ${primary ? 'text-on-brand/70' : 'text-muted'}`}>
+                      <span class={`block text-xs ${primary ? 'text-on-brand' : 'text-muted'}`}>
                         {METHOD[m]?.hint ?? ''}
                       </span>
                     </span>

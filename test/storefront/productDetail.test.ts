@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import ProductDetail from '#theme/ProductDetail.astro';
+import { inEveryDesign } from './designs';
 import AltProductDetail from './fixtures/product-detail/AltProductDetail.astro';
 import ProductPurchaseForm from '../../src/features/storefront/controls/ProductPurchaseForm.astro';
 import ProductGallery from '../../src/features/storefront/controls/ProductGallery.astro';
@@ -206,6 +206,20 @@ describe('the purchase form', () => {
 });
 
 describe('the product gallery', () => {
+  it('names every thumbnail and lets a keyboard reach the photo strip', async () => {
+    // Thumbnails are links around images with empty alt text, so without a name a
+    // screen reader reads out the raw anchor.
+    const html = await render(ProductGallery, {
+      images: galleryFrames('pimg_a', 'pimg_b'),
+      hero: image('/a.jpg'),
+      soldOut: false,
+    });
+
+    expect(html).toContain('aria-label="Photo 1 of 2"');
+    expect(html).toContain('aria-label="Photo 2 of 2"');
+    expect(html).toMatch(/data-hero-track[^>]*tabindex="0"/);
+  });
+
   it('gives only the first frame LCP treatment', async () => {
     const html = await render(ProductGallery, {
       images: galleryFrames('pimg_one', 'pimg_two'),
@@ -269,7 +283,7 @@ describe('the product gallery', () => {
   });
 });
 
-describe('the store-owned product detail', () => {
+describe.each(inEveryDesign('ProductDetail'))('the product page of %s', (_design, ProductDetail) => {
   it('renders from its models alone', async () => {
     const html = await render(ProductDetail, {
       model: detail(),
@@ -354,7 +368,7 @@ describe('an independently authored product page', () => {
     expect(html).not.toContain('reveal group');
   });
 });
-describe('description markdown', () => {
+describe.each(inEveryDesign('ProductDetail'))('description markdown in %s', (_design, ProductDetail) => {
   it('renders the sanitized HTML inside the prose styles', async () => {
     const html = await render(ProductDetail, {
       model: detail({

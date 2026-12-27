@@ -1,8 +1,9 @@
 ---
 import type { CatalogPageModel } from '../../features/storefront/models';
-import ProductCard from './ProductCard.astro';
+import ProductGrid from './ProductGrid.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 
 /**
  * Market — the catalogue as a working surface.
@@ -35,6 +36,15 @@ const chip =
   />
 </div>
 
+{
+  model.trail.length > 0 && (
+    <CatalogTrail
+      links={model.trail}
+      class="-mb-2 pt-3 font-serif text-[11px] text-[color:var(--market-muted)]"
+    />
+  )
+}
+
 <div class="flex flex-wrap items-baseline gap-3 py-4">
   <h1 class="text-[22px] font-extrabold tracking-tight">{model.heading}</h1>
   <p class="font-serif text-xs text-[color:var(--market-muted)]">
@@ -53,15 +63,7 @@ const chip =
   )
 }
 
-{
-  model.products.length > 0 && (
-    <ul class="-mx-4 grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
-      {model.products.map((card, i) => (
-        <ProductCard card={card} index={i} />
-      ))}
-    </ul>
-  )
-}
+{model.products.length > 0 && <ProductGrid cards={model.products} />}
 
 <CatalogPagination
   model={model.pagination}

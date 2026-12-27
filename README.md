@@ -377,6 +377,7 @@ npm run db:migrate:remote     # production
 Most settings are **runtime** — changed in **`/admin/settings`**, stored in a D1 `settings` table, applied instantly, no redeploy. Secret keys are stored in the same table **AES-256-GCM-encrypted** under the `SECRETS_KEK` Worker secret (write-only from the UI, never echoed back), which is what makes an instance fully configurable — and clonable — from the dashboard:
 
 - **General** — store name.
+- **Design** — which of the six designs shoppers see.
 - **Features** — cart/checkout, "Buy now", discounts, tax, customer accounts, shipping, and upload optimization.
 - **Images** — original delivery or responsive Cloudflare on-demand transformations.
 - **Payments** — one card per rail (Stripe / Lightning / OpenNode / Demo): its on/off toggle, config (node URLs, default rail), and keys.
@@ -506,12 +507,24 @@ to someone who hit the URL beforehand.
 
 ## Theming
 
-> **Customizing the storefront:** see [CUSTOMIZING.md](CUSTOMIZING.md) for the
-> full store-owned surface — your theme, its templates and tokens, the
-> controls to keep, and the checks to run.
+> **Customizing the storefront:** see [CUSTOMIZING.md](CUSTOMIZING.md) for how to
+> change a design or add your own: its templates and tokens, the controls to keep,
+> and the checks to run.
 
+Choose how the store looks in **Admin → Settings → Design**. Shoppers see the new design on their next page, with no rebuild, and products, pages and settings stay as they are. This is tested on a local build; clearing Cloudflare's own cached pages has not been tested on a live store yet, and if it fails they refresh within 10 minutes. Six designs are included:
 
-Minshop ships selectable **themes** — as on other platforms, except a theme here is compiled source selected at build time, not a package installed at runtime. Brand color, accent, font, and corner radius are **design tokens** in your theme's `tokens.css` (`src/themes/<your-theme>/tokens.css`, a Tailwind v4 `@theme` block) — rebrand a clone by editing a few values, no component changes:
+| Design | Look | Suits |
+| --- | --- | --- |
+| **Classic** (the default) | Warm paper, serif headings, thin lines | Most shops |
+| **Studio** | Near-black, led by large images | Art, prints, one-off pieces |
+| **Market** | Compact, many products on screen | Large catalogues and supplies |
+| **Corner** | White with green buttons and a category sidebar | General stores |
+| **Runway** | Tall photos edge to edge, poster-size headlines | Clothing, shoes, accessories |
+| **Lab** | Soft tiles and large type on cool grey | Gadgets, audio, computer gear |
+
+Runway and Lab each bring their own font. Runway's covers European languages and Vietnamese, Lab's covers European languages; names in other scripts appear in the shopper's system font. The other four use system fonts throughout.
+
+Brand color, accent, font, and corner radius are **design tokens** in each design's `tokens.css` (`src/themes/<design>/tokens.css`, a Tailwind v4 `@theme` block). To rebrand, copy a design and edit a few values, with no component changes:
 
 ```css
 @theme {
@@ -522,7 +535,7 @@ Minshop ships selectable **themes** — as on other platforms, except a theme he
 }
 ```
 
-These generate the `bg-brand` / `border-brand` / `text-accent` utilities used across the UI, so changing one value re-skins every button and link at once. (`src/styles/overrides.css` is a later, normally empty override layer applied after your theme's tokens.) There is no runtime templating or theme engine: the components are the template, and tokens are the knobs.
+These generate the `bg-brand` / `border-brand` / `text-accent` utilities used across the UI, so changing one value re-skins every button and link at once. (`src/styles/overrides.css` is a later, normally empty override layer applied after your theme's tokens.) The designs are ordinary source files compiled into the build, so changing or adding one still needs a deploy; only choosing between them does not.
 
 ## Gotchas
 

@@ -113,18 +113,3 @@ const { model, purchase } = Astro.props;
     </section>
   )
 }
-
-<style>
-  /* The same staggered rhythm as the wall, at a smaller scale. */
-  @media (min-width: 1024px) {
-    .studio-story > :global(li:nth-child(2)) {
-      margin-top: 3.5rem;
-    }
-    .studio-story > :global(li:nth-child(4)) {
-      margin-top: 2rem;
-    }
-  }
-  .studio-story :global(img) {
-    aspect-ratio: 1 / 1;
-  }
-</style>

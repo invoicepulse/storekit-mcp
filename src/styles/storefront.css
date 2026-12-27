@@ -1,0 +1,21 @@
+/*
+ * Structural CSS for the storefront only, never Admin. Every design's stylesheet
+ * ends with it (see scripts/theme-css.mjs).
+ */
+
+/* Keyboard focus, the same wherever a shopper lands. Outside the layers on purpose:
+   shared fields carry `focus:outline-none`, which beats any rule in the base layer.
+   The gap between the element and its ring is painted in the page colour, so the
+   ring also shows on brand-coloured bars and buttons. A design can recolour it with
+   --focus-ring. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring, var(--color-brand));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+
+/* A product or category name can be one very long word. Break it, or it widens the
+   whole page on a phone. */
+:where(.page-shell) :where(h1, h2, h3) {
+  overflow-wrap: anywhere;
+}

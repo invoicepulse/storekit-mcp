@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import Layout from '../layouts/Layout.astro';
 import { getSearchProvider } from '../features/search';
 import { productsInSharedCategories } from '../features/categories/db';
-import ProductCard from '#theme/ProductCard.astro';
+import { activeDesign } from '../features/design/active';
 import { buildProductCard } from '../features/storefront/productCard';
 import { getConfig } from '../config';
 import { MAX_PUBLIC_PAGE, paginate, queryHref, requestedPage } from '../pagination';
@@ -61,6 +61,7 @@ const cards = products.map((product, i) =>
   buildProductCard(product, { ...cardOptions, priority: i === 0 }),
 );
 const fillerCards = fillers.map((product) => buildProductCard(product, cardOptions));
+const ProductGrid = await activeDesign(Astro).template('ProductGrid');
 ---
 
 <Layout title={q ? `Search: ${q}` : 'Search'}>
@@ -97,15 +98,7 @@ const fillerCards = fillers.map((product) => buildProductCard(product, cardOptio
       ) : null)
   }
 
-  {
-    products.length > 0 && (
-      <ul class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-3">
-        {cards.map((card, i) => (
-          <ProductCard card={card} index={i} />
-        ))}
-      </ul>
-    )
-  }
+  {cards.length > 0 && <ProductGrid cards={cards} />}
 
   {
     fillers.length > 0 && (
@@ -113,11 +106,7 @@ const fillerCards = fillers.map((product) => buildProductCard(product, cardOptio
         <p class="mb-8 mt-16 text-xs uppercase tracking-widest text-muted">
           More from these categories
         </p>
-        <ul class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-3">
-          {fillerCards.map((card, i) => (
-            <ProductCard card={card} index={i} />
-          ))}
-        </ul>
+        <ProductGrid cards={fillerCards} />
       </>
     )
   }

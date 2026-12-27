@@ -1,0 +1,20 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
+ *
+ * How a list of products is laid out: the catalog, category pages and search
+ * results all use it.
+ */
+interface Props {
+  cards: ProductCardModel[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-3">
+  {cards.map((card, i) => <ProductCard card={card} index={i} />)}
+</ul>

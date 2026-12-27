@@ -1,7 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import Layout from '../../layouts/Layout.astro';
-import ContentPage from '#theme/ContentPage.astro';
+import { activeDesign } from '../../features/design/active';
 import { getConfig } from '../../config';
 import { getPublishedPageBySlug } from '../../features/pages/db';
 import { pageImageDimensions } from '../../features/media/db';
@@ -32,6 +32,7 @@ const html = renderMarkdown(page.body_markdown, {
 });
 const description = markdownExcerpt(page.body_markdown);
 const layout = normalizePageLayout(page.layout);
+const ContentPage = await activeDesign(Astro).template('ContentPage');
 ---
 
 <Layout title={page.title} description={description}>

@@ -10,8 +10,8 @@
  * and no merchant override. Rebranding a store changes the storefront;
  * Admin looks the same in every store.
  */
-/* source(none) + explicit src: same reasoning as global.css — without it,
-   Tailwind scans test baselines and docs for class names. */
+/* source(none) + explicit src: without it, Tailwind also scans test baselines and
+   docs for class names. */
 @import "tailwindcss" source(none);
 @source "../../src";
 
@@ -47,7 +47,7 @@
 
 @import "./base.css";
 
-/* Entry marker — see the note in global.css. */
+/* Entry marker, read by scripts/check-built-css.mjs. */
 :root {
   --minshop-css-entry: admin;
 }

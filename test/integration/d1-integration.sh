@@ -647,4 +647,10 @@ if [[ "$scheduled_status" != "200" ]]; then
   exit 1
 fi
 
+# Last, because it finishes first-run setup, which locks the open /admin above.
+if ! node test/integration/designs.mjs "$test_port" "$state_dir"; then
+  tail -n 40 "$worker_log" >&2
+  exit 1
+fi
+
 echo "D1 integration passed: migrations + seed + bound reads + paid-order write/read + cron handler"

@@ -1,6 +1,13 @@
 import type { D1Database } from '@cloudflare/workers-types';
-import { listProducts, countProducts } from '../products/db';
-import { listCategories, childrenOf } from '../categories/db';
+import { listProducts, countProducts, type Product } from '../products/db';
+import {
+  ancestors,
+  childrenOf,
+  countProductsInCategory,
+  listCategories,
+  productsInCategory,
+  type Category,
+} from '../categories/db';
 import { orderByClause, parseStoreSortQuery, STORE_SORTS } from '../products/sort';
 import { MAX_PUBLIC_PAGE, paginate, queryHref } from '../../pagination';
 import { addCacheTags, productCacheTags } from '../cache/tags';
@@ -8,13 +15,14 @@ import type { ImageDelivery } from '../products/image';
 import { buildProductCard } from './productCard';
 import type {
   CatalogPageModel,
+  StorefrontLink,
   StorefrontPaginationItem,
   StorefrontPaginationModel,
   StorefrontSortModel,
 } from './models';
 
 /**
- * The catalog loader.
+ * The catalog and category loaders.
  *
  * Everything a catalog template must not do lives here: parsing and bounding
  * query input, reading D1, tagging the response for cache invalidation, and
@@ -117,24 +125,23 @@ export interface CatalogPageOptions {
   heading: string;
 }
 
-export async function loadCatalogPage(
-  db: D1Database,
+/** The part both pages share: one ordered, bounded page of cards with its links. */
+async function loadList(
   options: CatalogPageOptions,
-): Promise<CatalogPageModel> {
+  total: number,
+  list: (limit: number, offset: number, order: string) => Promise<Product[]>,
+): Promise<Pick<CatalogPageModel, 'products' | 'sort' | 'pagination'>> {
   const { sort, dir } = parseStoreSortQuery(
     options.searchParams.get('sort'),
     options.searchParams.get('dir'),
   );
-  const order = orderByClause(sort, dir);
-
-  const [total, categories] = await Promise.all([countProducts(db), listCategories(db)]);
   const { page, offset, totalPages } = paginate(
     options.searchParams,
     total,
     PAGE_SIZE,
     MAX_PUBLIC_PAGE,
   );
-  const products = await listProducts(db, PAGE_SIZE, offset, order);
+  const products = await list(PAGE_SIZE, offset, orderByClause(sort, dir));
 
   addCacheTags(
     options.responseHeaders,
@@ -142,12 +149,6 @@ export async function loadCatalogPage(
   );
 
   return {
-    eyebrow: options.eyebrow,
-    heading: options.heading,
-    categories: childrenOf(categories, null).map((category) => ({
-      text: category.name,
-      href: `/categories/${category.slug}`,
-    })),
     products: products.map((product, index) =>
       buildProductCard(product, {
         baseUrl: options.imageBaseUrl,
@@ -160,5 +161,51 @@ export async function loadCatalogPage(
     ),
     sort: buildSortModel(options.base, sort, dir),
     pagination: buildPaginationModel(options.base, page, totalPages, sort, dir),
+  };
+}
+
+const categoryLink = (category: Pick<Category, 'name' | 'slug'>): StorefrontLink => ({
+  text: category.name,
+  href: `/categories/${category.slug}`,
+});
+
+export async function loadCatalogPage(
+  db: D1Database,
+  options: CatalogPageOptions,
+): Promise<CatalogPageModel> {
+  const [total, categories] = await Promise.all([countProducts(db), listCategories(db)]);
+
+  return {
+    eyebrow: options.eyebrow,
+    heading: options.heading,
+    trail: [],
+    categories: childrenOf(categories, null).map(categoryLink),
+    ...(await loadList(options, total, (limit, offset, order) =>
+      listProducts(db, limit, offset, order),
+    )),
+  };
+}
+
+export async function loadCategoryPage(
+  db: D1Database,
+  category: Category,
+  /** The catalog's own link, first in the trail. */
+  shop: StorefrontLink,
+  options: CatalogPageOptions,
+): Promise<CatalogPageModel> {
+  const [trail, categories, total] = await Promise.all([
+    ancestors(db, category.id),
+    listCategories(db),
+    countProductsInCategory(db, category.id),
+  ]);
+
+  return {
+    eyebrow: options.eyebrow,
+    heading: options.heading,
+    trail: [shop, ...trail.map(categoryLink)],
+    categories: childrenOf(categories, category.id).map(categoryLink),
+    ...(await loadList(options, total, (limit, offset, order) =>
+      productsInCategory(db, category.id, limit, offset, order),
+    )),
   };
 }

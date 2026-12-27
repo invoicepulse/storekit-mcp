@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import Catalog from '#theme/Catalog.astro';
+import { inEveryDesign } from './designs';
 import AltCatalog from './fixtures/catalog/AltCatalog.astro';
 import { buildPaginationModel, buildSortModel } from '../../src/features/storefront/catalog';
 import { buildProductCard } from '../../src/features/storefront/productCard';
@@ -33,6 +33,7 @@ const product = (n: number, overrides: Partial<Product> = {}): Product => ({
 const model = (overrides: Partial<CatalogPageModel> = {}): CatalogPageModel => ({
   eyebrow: 'Shop',
   heading: 'All products',
+  trail: [],
   categories: [{ text: 'Apparel', href: '/categories/apparel' }],
   // Mirrors the loader: only the first card is the page's likely LCP image.
   products: [product(1), product(2)].map((p, i) => buildProductCard(p, { currency: 'usd', priority: i === 0 })),
@@ -122,7 +123,7 @@ describe('buildPaginationModel', () => {
   });
 });
 
-describe('the store-owned catalog', () => {
+describe.each(inEveryDesign('Catalog'))('the catalog of %s', (_design, Catalog) => {
   it('renders headings, categories, and cards', async () => {
     const html = await render(Catalog, model());
 
@@ -176,6 +177,26 @@ describe('the store-owned catalog', () => {
 
     expect(html.match(/loading="eager"/g)?.length).toBe(1);
     expect(html.match(/loading="lazy"/g)?.length).toBe(1);
+  });
+
+  it('leads back through the parent categories on a category page', async () => {
+    const html = await render(
+      Catalog,
+      model({
+        heading: 'Jackets',
+        trail: [
+          { text: 'Shop', href: '/' },
+          { text: 'Apparel', href: '/categories/apparel-parent' },
+          { text: 'Jackets', href: '/categories/jackets' },
+        ],
+      }),
+    );
+    const trail = html.match(/<nav[^>]*aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '';
+
+    expect(trail).toContain('href="/"');
+    expect(trail).toContain('href="/categories/apparel-parent"');
+    expect(trail).toMatch(/href="\/categories\/jackets"[^>]*aria-current="page"/);
+    expect(await render(Catalog, model())).not.toContain('aria-label="Breadcrumb"');
   });
 
   it('publishes no numeric row identifiers', async () => {

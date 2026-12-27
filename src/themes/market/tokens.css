@@ -79,10 +79,14 @@
   --market-surface: #f4f6f8;
 }
 
-/* Focus has to survive a busy page: an offset ring, never a subtle glow. */
-@layer base {
-  :where(a, button, input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
-  }
+/* Shared pages (cart, search, checkout, 404) and the cart drawer title themselves
+   in `font-serif`, which here is the monospace meant for numbers. They get the
+   catalog's own heading instead. */
+main h1.font-serif,
+[data-cart-drawer] h2.font-serif {
+  font-family: var(--font-sans);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
 }

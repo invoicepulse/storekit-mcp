@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import ProductCard from '#theme/ProductCard.astro';
+import { inEveryDesign } from './designs';
 import AltProductCard from './fixtures/product-card/AltProductCard.astro';
 import {
   buildProductCard,
@@ -104,7 +104,7 @@ describe('buildProductCard', () => {
   });
 });
 
-describe('the store-owned product card', () => {
+describe.each(inEveryDesign('ProductCard'))('the product card of %s', (_design, ProductCard) => {
   it('renders from props alone', async () => {
     const html = await render(ProductCard, cardFor(product()));
 

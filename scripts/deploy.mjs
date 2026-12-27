@@ -18,7 +18,9 @@ const stampPath = resolve(root, 'dist/theme.json');
 // theme selection. resolveTheme only reads — a bad config used
 // to surface after remote migrations had already been applied.
 const theme = resolveTheme(root);
-console.log(`Deploying theme: ${theme.id} (from ${theme.source})`);
+console.log(
+  `Default design: ${theme.id} (from ${theme.source}). A design already chosen in Admin stays.`,
+);
 
 
 function run(command, args) {

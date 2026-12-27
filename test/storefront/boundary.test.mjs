@@ -108,16 +108,15 @@ describe('storefront boundary check', () => {
     expect(result.output).toContain('filesystem access');
   });
 
-  it('scans every set, not only the selected one', async () => {
-    // If the checker followed the active selection, an invalid set could sit in
-    // the tree unexamined until some later run happened to select it.
-    const withDefault = await check();
-    process.env.THEME = 'default';
-    const withExplicit = await check();
-    delete process.env.THEME;
+  it('rejects styles written inside a template', async () => {
+    // They would be bundled into the page, so shoppers would download them under
+    // every design, not only this one.
+    const result = await check('test/storefront/violations/template');
 
-    expect(withDefault.output).toBe(withExplicit.output);
-    expect(withDefault.ok).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.output).toContain('InlineStyle.astro');
+    expect(result.output).toContain('StylesheetImport.astro');
+    expect(result.output).toContain('tokens.css');
   });
 
   it('allows a control to use a pure helper', async () => {

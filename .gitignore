@@ -15,10 +15,9 @@ dist/
 .output/
 *.tsbuildinfo
 
-# Generated theme artifacts (scripts/theme-css.mjs)
+# Generated from the designs on disk (scripts/theme-css.mjs)
 src/styles/themes/
-tsconfig.theme.json
-tsconfig.theme.*.json
+src/features/design/contract.generated.ts
 
 # Cloudflare / Wrangler local state (also covers mcp/.wrangler)
 .wrangler/
