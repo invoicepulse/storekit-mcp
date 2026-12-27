@@ -1,13 +1,15 @@
 ---
 import type { Product } from './db';
 import type { CategoryOption } from '../categories/db';
-import { getConfig, toMajorUnits, currencyDecimals } from '../../config';
+import { priceInputStep, priceInputValue } from '../../config';
 import { formatWeightValue, type WeightUnit } from '../shipping/weight';
 import { attachmentActive } from '../digitalDelivery/rollout.ts';
 
 interface Props {
   action: string;
   submitLabel: string;
+  /** The store currency, which the price is typed in. */
+  currency: string;
   product?: Product | null;
   error?: string | null;
   /** Depth-tagged categories to choose from (empty = no categories yet). */
@@ -29,6 +31,7 @@ interface Props {
 const {
   action,
   submitLabel,
+  currency,
   product = null,
   error = null,
   categoryOptions = [],
@@ -39,14 +42,7 @@ const {
   weightRequired = false,
 } = Astro.props;
 const selected = new Set(selectedCategoryIds);
-// New products default to the store currency; edits keep their own.
-const defaultCurrency = product?.currency ?? getConfig().currency;
-const priceDecimals = currencyDecimals(defaultCurrency);
-const price = product
-  ? toMajorUnits(product.price_cents, product.currency).toFixed(currencyDecimals(product.currency))
-  : '';
-// Input increment matches the currency's precision: 0.01 (USD), 1 (JPY), 0.001 (BHD).
-const priceStep = priceDecimals > 0 ? (10 ** -priceDecimals).toFixed(priceDecimals) : '1';
+const price = product ? priceInputValue(product.price_cents, currency) : '';
 const inputClass =
   'mt-1 w-full rounded-md border border-line px-3 py-2 focus:border-brand focus:outline-none';
 ---
@@ -94,8 +90,8 @@ const inputClass =
 
   <div class="grid grid-cols-2 gap-4">
     <div>
-      <label class="block text-sm font-medium" for="price">Price (USD)</label>
-      <input id="price" name="price" type="number" step={priceStep} min="0" required value={price} class={inputClass} />
+      <label class="block text-sm font-medium" for="price">Price ({currency.toUpperCase()})</label>
+      <input id="price" name="price" type="number" step={priceInputStep(currency)} min="0" required value={price} class={inputClass} />
     </div>
     <div>
       <label class="block text-sm font-medium" for="stock">Stock</label>
@@ -204,7 +200,8 @@ const inputClass =
     Active (visible in storefront)
   </label>
 
-  <input type="hidden" name="currency" value={defaultCurrency} />
+  {/* Not a choice: lets the server notice that the store currency changed since this page loaded. */}
+  <input type="hidden" name="currency" value={currency} />
 
   <div class="flex gap-3 pt-2">
     <button type="submit" class="rounded-md bg-brand px-5 py-2 font-medium text-on-brand hover:bg-brand-hover">

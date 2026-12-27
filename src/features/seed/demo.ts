@@ -1,5 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import demoSql from '../../../seed-demo.sql?raw';
+import { DEFAULT_CURRENCY, sampleAmount } from '../currency/currencies.ts';
 
 /**
  * Optional demo catalog (30 products across 6 categories), offered as a checkbox
@@ -25,9 +26,25 @@ export async function catalogIsEmpty(db: D1Database): Promise<boolean> {
   return (row?.n ?? 0) === 0;
 }
 
-/** Load the demo catalog into D1. Idempotent (guarded inserts); runs in one batch. */
-export async function seedDemoCatalog(db: D1Database): Promise<void> {
-  const stmts = statements(demoSql);
+/**
+ * Load the demo catalog into D1, priced in the store's currency. Idempotent (guarded
+ * inserts); runs in one batch.
+ *
+ * The SQL inserts US cents and leaves `currency` at its column default, so in any other
+ * store those two together mark the rows this batch has just added. Converting them
+ * changes the currency too, which is why a second run finds nothing left to convert.
+ */
+export async function seedDemoCatalog(db: D1Database, currency: string): Promise<void> {
+  const stmts = statements(demoSql).map((s) => db.prepare(s));
   if (stmts.length === 0) return;
-  await db.batch(stmts.map((s) => db.prepare(s)));
+  if (currency !== DEFAULT_CURRENCY) {
+    stmts.push(
+      db
+        .prepare(
+          'UPDATE products SET price_cents = price_cents * ?1 / 100, currency = ?2 WHERE currency = ?3',
+        )
+        .bind(sampleAmount(100, currency), currency, DEFAULT_CURRENCY),
+    );
+  }
+  await db.batch(stmts);
 }

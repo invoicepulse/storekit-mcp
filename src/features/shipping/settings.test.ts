@@ -362,8 +362,8 @@ describe('legacy migration', () => {
     const model = migrationCandidate(buildTime, null, 'usd');
     expect(model.revision).toBe(0);
     expect(model.zones[0]!.name).toBe('United States');
-    expect(model.zones[0]!.rates.map((r) => r.amountValue)).toEqual(['5', '15']);
-    expect(model.zones[0]!.freeOverValue).toBe('50');
+    expect(model.zones[0]!.rates.map((r) => r.amountValue)).toEqual(['5.00', '15.00']);
+    expect(model.zones[0]!.freeOverValue).toBe('50.00');
   });
   it('shows offending legacy values even when the storefront fails closed', () => {
     const broken: ShippingConfig = {
@@ -406,10 +406,10 @@ describe('documentToForm', () => {
       formatWeightValue,
     );
     expect(model.packageWeightValue).toBe('40');
-    expect(model.zones[0]!.freeOverValue).toBe('50');
+    expect(model.zones[0]!.freeOverValue).toBe('50.00');
     const bands = model.zones[0]!.rates[0]!.bands;
-    expect(bands[0]).toMatchObject({ upToValue: '500', noMax: false, amountValue: '5' });
-    expect(bands[1]).toMatchObject({ upToValue: '', noMax: true, amountValue: '25' });
+    expect(bands[0]).toMatchObject({ upToValue: '500', noMax: false, amountValue: '5.00' });
+    expect(bands[1]).toMatchObject({ upToValue: '', noMax: true, amountValue: '25.00' });
   });
 });
 
@@ -498,6 +498,40 @@ describe('parseShippingForm', () => {
   it('scales amounts by the currency, not by a hardcoded 100', () => {
     const { document } = parseShippingForm(submitted(), { currency: 'jpy', unit: 'g' });
     expect(document.zones[0]!.rates[0]!.pricing).toEqual({ type: 'flat', amountCents: 6 });
+  });
+  it.each([
+    ['kwd', { flat: '2.500', light: '1.250', heavy: '3.750', freeOver: '25.000' }, 2500],
+    ['jpy', { flat: '500', light: '300', heavy: '900', freeOver: '5000' }, 500],
+  ])('shows a %s store the same numbers it typed', (currency, typed, flatCents) => {
+    const form = new TestForm()
+      .set('enabled', '1')
+      .set('revision', '1')
+      .set('zone_order', 'z_a')
+      .set('zone[z_a][name]', 'Home')
+      .set('zone[z_a][countries][]', 'US')
+      .set('zone[z_a][free_over]', typed.freeOver)
+      .set('zone[z_a][rate_order]', 'r_1,r_2')
+      .set('zone[z_a][rate][r_1][label]', 'Standard')
+      .set('zone[z_a][rate][r_1][mode]', 'flat')
+      .set('zone[z_a][rate][r_1][amount]', typed.flat)
+      .set('zone[z_a][rate][r_2][label]', 'By weight')
+      .set('zone[z_a][rate][r_2][mode]', 'weight')
+      .set('zone[z_a][rate][r_2][band_order]', 'b_1,b_2')
+      .set('zone[z_a][rate][r_2][band][b_1][up_to]', '500')
+      .set('zone[z_a][rate][r_2][band][b_1][amount]', typed.light)
+      .set('zone[z_a][rate][r_2][band][b_2][no_max]', '1')
+      .set('zone[z_a][rate][r_2][band][b_2][amount]', typed.heavy);
+    const { document, errors } = parseShippingForm(form, { currency, unit: 'g' });
+    expect(errors).toEqual([]);
+    expect(document.zones[0]!.rates[0]!.pricing).toEqual({ type: 'flat', amountCents: flatCents });
+
+    const zone = documentToForm(doc(document), currency, 'g', formatWeightValue).zones[0]!;
+    expect({
+      flat: zone.rates[0]!.amountValue,
+      light: zone.rates[1]!.bands[0]!.amountValue,
+      heavy: zone.rates[1]!.bands[1]!.amountValue,
+      freeOver: zone.freeOverValue,
+    }).toEqual(typed);
   });
   it('reports a band weight the merchant mistyped', () => {
     const bad = new TestForm()

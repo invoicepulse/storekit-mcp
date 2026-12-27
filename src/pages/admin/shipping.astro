@@ -1,7 +1,9 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
-import { getConfig } from '../../config';
+import { toMinorUnits } from '../../config';
+import { requestCurrency } from '../../features/currency/request';
+import { defaultShippingConfig } from '../../features/shipping/effective';
 import { zonesRequireWeight, type ShippingConfig } from '../../features/shipping/calculator';
 import { countProductsMissingWeight, sampleProductsMissingWeight } from '../../features/shipping/sellability';
 import { formatWeightValue, type WeightUnit } from '../../features/shipping/weight';
@@ -23,8 +25,8 @@ import {
 export const prerender = false;
 
 const settings = Astro.locals.settings;
-const config = getConfig();
-const currency = config.currency;
+const currency = await requestCurrency(Astro.locals);
+const currencyCode = currency.toUpperCase();
 const unit: WeightUnit = settings?.weightUnit ?? 'g';
 const parsed = settings?.shippingConfig ?? { status: 'absent' as const };
 
@@ -54,7 +56,8 @@ function blankZone(token: string) {
 
 /**
  * First render on build-time configuration is a MIGRATION UI, not a blank slate.
- * It is built from the raw build-time values (not the fail-closed effective result)
+ * It is built from the raw default rates in the store currency, the ones checkout
+ * charges until the first save (not the fail-closed effective result),
  * so a merchant whose storefront is currently showing no shipping can still see and
  * repair the values that caused it, and it is validated before they touch anything
  * so the first POST is never their first hint that inherited config is invalid.
@@ -63,7 +66,7 @@ function initialModel(): ShippingFormModel {
   if (parsed.status === 'valid') {
     return documentToForm(parsed.config, currency, unit, formatWeightValue);
   }
-  return migrationCandidate(config.shipping, settings?.shippingEnabled ?? null, currency);
+  return migrationCandidate(defaultShippingConfig(currency), settings?.shippingEnabled ?? null, currency);
 }
 
 let model: ShippingFormModel = initialModel();
@@ -77,7 +80,12 @@ if (Astro.request.method === 'POST') {
 
   // Structural row actions re-render without touching D1, so the editor works with
   // JavaScript disabled and a half-finished document is never persisted.
-  if (action === 'add_zone') {
+  if (String(form.get('currency') ?? currency) !== currency) {
+    // These amounts were typed for another currency. Start over from the current rates.
+    model = initialModel();
+    notice = `The store currency changed to ${currencyCode}. Check the rates below, then make your changes again.`;
+    saved = false;
+  } else if (action === 'add_zone') {
     model.zones = [...model.zones, blankZone(`z${model.zones.length + 1}_${Date.now()}`)].slice(
       0,
       SHIPPING_LIMITS.zones,
@@ -168,8 +176,8 @@ if (Astro.request.method === 'POST') {
     if (errors.length === 0) {
       const result =
         action === 'replace' && invalidFingerprint
-          ? await replaceInvalidShippingConfig(env.DB, String(form.get('fingerprint') ?? ''), parsedForm.document)
-          : await saveRuntimeShippingConfig(env.DB, parsedForm.revision, parsedForm.document);
+          ? await replaceInvalidShippingConfig(env.DB, String(form.get('fingerprint') ?? ''), parsedForm.document, currency)
+          : await saveRuntimeShippingConfig(env.DB, parsedForm.revision, parsedForm.document, currency);
 
       if (result.ok) return Astro.redirect('/admin/shipping?saved=1', 303);
       if (result.reason === 'conflict') {
@@ -200,7 +208,7 @@ function parseModelForPreview(m: ShippingFormModel): ShippingValidationError[] {
     zones: m.zones.map((z) => ({
       name: z.name,
       countries: z.countries,
-      freeOverCents: z.freeOverValue === '' ? null : Math.round(Number(z.freeOverValue) * 100),
+      freeOverCents: z.freeOverValue === '' ? null : toMinorUnits(Number(z.freeOverValue), currency),
       rates: z.rates.map((r) => ({
         label: r.label,
         pricing:
@@ -209,10 +217,10 @@ function parseModelForPreview(m: ShippingFormModel): ShippingValidationError[] {
                 type: 'weight' as const,
                 bands: r.bands.map((b) => ({
                   upToGrams: b.noMax ? null : Number(b.upToValue),
-                  amountCents: Math.round(Number(b.amountValue) * 100),
+                  amountCents: toMinorUnits(Number(b.amountValue), currency),
                 })),
               }
-            : { type: 'flat' as const, amountCents: Math.round(Number(r.amountValue) * 100) },
+            : { type: 'flat' as const, amountCents: toMinorUnits(Number(r.amountValue), currency) },
       })),
     })),
   });
@@ -228,7 +236,7 @@ const label = (path: string) => `text-xs uppercase tracking-widest text-gray-500
     <div>
       <h1 class="font-serif text-3xl tracking-tight">Shipping</h1>
       <p class="mt-2 text-sm text-gray-500">
-        Zones, rates, and free-shipping thresholds. Amounts are in {currency.toUpperCase()};
+        Zones, rates, and free-shipping thresholds. Amounts are in {currencyCode};
         weights are entered in <strong>{unit}</strong> and stored in grams — change the unit in{' '}
         <a href="/admin/settings" class="underline hover:text-brand">Settings</a>.
       </p>
@@ -274,6 +282,7 @@ const label = (path: string) => `text-xs uppercase tracking-widest text-gray-500
 
   <form method="POST" class="space-y-8">
     <input type="hidden" name="revision" value={model.revision} />
+    <input type="hidden" name="currency" value={currency} />
     {invalidFingerprint && <input type="hidden" name="fingerprint" value={invalidFingerprint} />}
     <input type="hidden" name="zone_order" value={model.zones.map((z) => z.token).join(',')} />
 
@@ -350,7 +359,7 @@ const label = (path: string) => `text-xs uppercase tracking-widest text-gray-500
             ))}
           </label>
           <label class="block">
-            <span class={label('')}>Free shipping over ({currency.toUpperCase()})</span>
+            <span class={label('')}>Free shipping over ({currencyCode})</span>
             <input
               type="text"
               name={`zone[${zone.token}][free_over]`}
@@ -389,7 +398,7 @@ const label = (path: string) => `text-xs uppercase tracking-widest text-gray-500
                 </label>
                 {rate.mode !== 'weight' && (
                   <label class="block">
-                    <span class={label('')}>{rate.mode === 'pickup' ? 'Fee (0 = free)' : 'Price'}</span>
+                    <span class={label('')}>{rate.mode === 'pickup' ? `Fee (${currencyCode}, 0 = free)` : `Price (${currencyCode})`}</span>
                     <input
                       type="text"
                       name={`zone[${zone.token}][rate][${rate.token}][amount]`}
@@ -445,7 +454,7 @@ const label = (path: string) => `text-xs uppercase tracking-widest text-gray-500
                         </label>
                       )}
                       <label class="block">
-                        <span class="text-xs text-gray-500">Price</span>
+                        <span class="text-xs text-gray-500">Price ({currencyCode})</span>
                         <input
                           type="text"
                           name={`zone[${zone.token}][rate][${rate.token}][band][${band.token}][amount]`}

@@ -13,9 +13,11 @@ export interface CustomerSummary {
   last_order: string;
 }
 
-/** Distinct customers (by email) with order count, lifetime value, last order. */
+/** Distinct customers (by email) with order count, lifetime value, last order.
+ *  Lifetime value covers only orders in `currency`, the store's. */
 export async function listCustomers(
   db: D1Database,
+  currency: string,
   orderBy = 'lifetime_cents DESC',
   limit = 50,
   offset = 0,
@@ -24,15 +26,15 @@ export async function listCustomers(
     .prepare(
       `SELECT email,
               COUNT(*)                              AS orders,
-              SUM(amount_total_cents - refunded_cents) AS lifetime_cents,
+              COALESCE(SUM(CASE WHEN currency = ?1 THEN amount_total_cents - refunded_cents END), 0) AS lifetime_cents,
               MAX(created_at)                       AS last_order
          FROM orders
         WHERE email IS NOT NULL AND email != ''
         GROUP BY email
         ORDER BY ${orderBy}
-        LIMIT ? OFFSET ?`,
+        LIMIT ?2 OFFSET ?3`,
     )
-    .bind(limit, offset)
+    .bind(currency, limit, offset)
     .all<CustomerSummary>();
   return results ?? [];
 }
@@ -50,19 +52,20 @@ export async function countCustomers(db: D1Database): Promise<number> {
 /** Aggregate for one customer, used by the detail header independently of its page. */
 export async function getCustomerSummary(
   db: D1Database,
+  currency: string,
   email: string,
 ): Promise<CustomerSummary | null> {
   return db
     .prepare(
       `SELECT email,
               COUNT(*) AS orders,
-              SUM(amount_total_cents - refunded_cents) AS lifetime_cents,
+              COALESCE(SUM(CASE WHEN currency = ?1 THEN amount_total_cents - refunded_cents END), 0) AS lifetime_cents,
               MAX(created_at) AS last_order
          FROM orders
-        WHERE email = ?
+        WHERE email = ?2
         GROUP BY email`,
     )
-    .bind(email)
+    .bind(currency, email)
     .first<CustomerSummary>();
 }
 

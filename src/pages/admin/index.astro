@@ -7,15 +7,17 @@ import { listOrders, orderStats, dailyOrderTotals } from '../../features/orders/
 import { countCustomers } from '../../features/customers/db';
 import { orderReference } from '../../features/orders/number';
 import RevenueChart from '../../components/RevenueChart.astro';
+import { requestCurrency } from '../../features/currency/request';
 
 // First-run onboarding: bounce to the setup wizard until it's been completed.
 // (settings is populated by middleware; absent/incomplete → wizard.)
 if (!Astro.locals.settings?.setupComplete) return Astro.redirect('/admin/setup', 302);
 
-const stats = await orderStats(env.DB);
+const currency = await requestCurrency(Astro.locals);
+const stats = await orderStats(env.DB, currency);
 const productCount = await countAllProducts(env.DB);
 const customerCount = await countCustomers(env.DB);
-const daily = await dailyOrderTotals(env.DB, 14);
+const daily = await dailyOrderTotals(env.DB, 14, currency);
 const recent = await listOrders(env.DB, 5);
 const lowStock = await lowStockProducts(env.DB, 5, 8);
 const onCfg = getConfig().orderNumber;
@@ -23,8 +25,8 @@ const onCfg = getConfig().orderNumber;
 const cards = [
   {
     label: 'Net revenue',
-    value: formatPrice(stats.revenue_cents),
-    sub: stats.refunded_cents > 0 ? `${formatPrice(stats.refunded_cents)} refunded` : null,
+    value: formatPrice(stats.revenue_cents, currency),
+    sub: stats.refunded_cents > 0 ? `${formatPrice(stats.refunded_cents, currency)} refunded` : null,
   },
   { label: 'Orders', value: String(stats.count), sub: null },
   { label: 'Products', value: String(productCount), sub: null },
@@ -48,7 +50,7 @@ const cards = [
   </div>
 
   <div class="mb-12 rounded-lg border border-line p-5">
-    <RevenueChart data={daily} />
+    <RevenueChart data={daily} currency={currency} />
   </div>
 
   <div class="grid gap-12 lg:grid-cols-2">

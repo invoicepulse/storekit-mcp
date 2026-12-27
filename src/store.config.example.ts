@@ -10,8 +10,6 @@ import type { DeepPartial, SiteConfig } from './config';
  * configured at runtime in Admin → Settings and do not belong in this file.
  */
 export const storeOverrides: DeepPartial<SiteConfig> = {
-  // currency: 'usd',                // ISO 4217, lowercase
-  //
   // features: { accounts: false },  // magic-link customer login
   //
   // images: { maxWidth: 1000 },      // optimization on/off lives in Admin
@@ -20,5 +18,6 @@ export const storeOverrides: DeepPartial<SiteConfig> = {
   //
   // Shipping (zones, rates, weight bands, free-over thresholds) is managed in
   // Admin → Shipping. The block that used to live here is only the default for a
-  // brand-new store; editing it after the first Admin save has no effect.
+  // brand-new store, in US cents whatever the store's currency; editing it after
+  // the first Admin save has no effect.
 };

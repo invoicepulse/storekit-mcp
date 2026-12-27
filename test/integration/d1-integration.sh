@@ -8,9 +8,12 @@ worker_log="$state_dir/worker.log"
 worker_pid=""
 test_port="${D1_TEST_PORT:-8791}"
 
+# Job control gives the server its own process group. Killing npx alone leaves Wrangler
+# and workerd running, and the next run then finds its port taken.
+set -m
 cleanup() {
-  if [[ -n "$worker_pid" ]] && kill -0 "$worker_pid" 2>/dev/null; then
-    kill "$worker_pid" 2>/dev/null || true
+  if [[ -n "$worker_pid" ]]; then
+    kill -- "-$worker_pid" 2>/dev/null || true
     wait "$worker_pid" 2>/dev/null || true
   fi
   rm -rf "$state_dir"

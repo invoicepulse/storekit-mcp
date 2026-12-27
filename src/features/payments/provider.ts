@@ -20,6 +20,14 @@ export interface CheckoutLineItem {
   imageUrl?: string;
 }
 
+/** The one currency of a checkout: its lines'. There is no fallback, because a guess
+ *  would charge or record the order in the wrong money. */
+export function checkoutCurrency(lineItems: CheckoutLineItem[]): string {
+  const currency = lineItems[0]?.currency;
+  if (!currency) throw new Error('A checkout needs at least one line item with a currency.');
+  return currency;
+}
+
 export interface ShippingOption {
   label: string;
   amountCents: number;

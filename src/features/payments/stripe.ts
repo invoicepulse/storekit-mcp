@@ -5,8 +5,9 @@ import type {
   CheckoutResult,
   WebhookResult,
 } from './provider';
-import { STRIPE_CHECKOUT_TTL_SECONDS } from './provider';
+import { checkoutCurrency, STRIPE_CHECKOUT_TTL_SECONDS } from './provider';
 import { stripeAllowedCountries } from './stripeCountries.ts';
+import { isPriceAmount } from '../../money';
 
 /**
  * The delivery mode a chosen Stripe rate encodes. Session creation stamps every
@@ -51,6 +52,17 @@ export function createStripeProvider(
 
   return {
     async createCheckout(params: CreateCheckoutParams): Promise<CheckoutResult> {
+      const currency = checkoutCurrency(params.lineItems);
+      // Last stop before Stripe, whose own refusal does not say which row is wrong.
+      const requireChargeable = (name: string, amount: number) => {
+        if (isPriceAmount(amount, currency)) return;
+        throw new Error(
+          `Stripe cannot charge ${amount} for "${name}": not a valid ${currency.toUpperCase()} amount.`,
+        );
+      };
+      for (const li of params.lineItems) requireChargeable(li.name, li.amountCents);
+      for (const o of params.shipping?.options ?? []) requireChargeable(o.label, o.amountCents);
+
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
         // Keep the hosted session within the inventory reservation window.
@@ -96,7 +108,7 @@ export function createStripeProvider(
               display_name: o.label,
               fixed_amount: {
                 amount: o.amountCents,
-                currency: params.lineItems[0]?.currency ?? 'usd',
+                currency,
               },
               // The mode travels as rate metadata because the label is merchant
               // prose: settlement reads this back to record delivery_method
@@ -152,6 +164,16 @@ export function createStripeProvider(
             type: event.type,
             pendingReservationId: session.metadata?.reservation_id ?? undefined,
           };
+        }
+
+        // A `setup` session (another integration on the same Stripe account saving a
+        // card) takes no money and may have no currency. It is not an order.
+        if (session.mode === 'setup') return { type: event.type };
+        // Stripe sets a currency whenever it takes money. If one is ever missing, fail:
+        // the route answers 400, so Stripe shows the failure and keeps resending. An
+        // order in a guessed currency would answer 200 and hide the mistake.
+        if (!session.currency) {
+          throw new Error(`Stripe sent paid session ${session.id} without a currency.`);
         }
 
         // Recover the line snapshot we stashed at checkout, if present.
@@ -257,7 +279,7 @@ export function createStripeProvider(
             discountCents,
             taxCents,
             shippingAddress,
-            currency: session.currency ?? 'usd',
+            currency: session.currency,
             items,
           },
         };

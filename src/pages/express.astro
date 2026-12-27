@@ -3,6 +3,7 @@ export const prerender = false;
 import { env } from 'cloudflare:workers';
 import Layout from '../layouts/Layout.astro';
 import { formatPrice } from '../config';
+import { requestCurrency } from '../features/currency/request';
 import { getProductByPublicId } from '../features/products/db';
 import { listVariants, getExtrasByPublicIds } from '../features/products/variants';
 import { parsePublicId } from '../features/ids/publicId.ts';
@@ -119,6 +120,7 @@ if (isBuyNow && productPublicId) {
 }
 
 const totalCents = lines.reduce((s, l) => s + l.unitPriceCents * l.qty, 0);
+const currency = await requestCurrency(Astro.locals);
 
 // Only the actually-usable rails, default first. None → no checkout (cart-style).
 const methods = Astro.locals.settings ? enabledMethods(Astro.locals.settings) : [];
@@ -161,7 +163,7 @@ const METHOD: Record<string, { label: string; hint: string }> = {
               <p class="truncate text-sm font-medium">{l.name}</p>
               <p class="text-xs text-muted">Qty {l.qty}</p>
             </div>
-            <span class="tabular-nums">{formatPrice(l.unitPriceCents * l.qty)}</span>
+            <span class="tabular-nums">{formatPrice(l.unitPriceCents * l.qty, currency)}</span>
           </li>
         ))
       }
@@ -169,7 +171,7 @@ const METHOD: Record<string, { label: string; hint: string }> = {
 
     <div class="mt-4 flex items-center justify-between">
       <span class="text-xs uppercase tracking-widest text-muted">Total</span>
-      <span class="text-lg tabular-nums">{formatPrice(totalCents)}</span>
+      <span class="text-lg tabular-nums">{formatPrice(totalCents, currency)}</span>
     </div>
 
     {/* One button per enabled method (first = the store's default → primary). Each

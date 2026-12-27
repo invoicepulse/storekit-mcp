@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import { activeDesign } from '../../features/design/active';
 import { loadProductDetail } from '../../features/storefront/productDetail';
 import { getConfig } from '../../config';
+import { requestCurrency } from '../../features/currency/request';
 import { publicOrigin } from '../../features/http/origin';
 import { addCacheTags, productCacheTags } from '../../features/cache/tags';
 
@@ -13,7 +14,7 @@ const loaded = await loadProductDetail(env.DB, {
   settings: Astro.locals.settings,
   imageBaseUrl: getConfig().images.baseUrl,
   delivery: Astro.locals.settings?.imageDelivery,
-  currency: getConfig().currency,
+  currency: await requestCurrency(Astro.locals),
   origin: publicOrigin(Astro.url.origin, env.CANONICAL_ORIGIN),
   pathname: Astro.url.pathname,
 });
@@ -43,14 +44,15 @@ if (loaded.backfillRelated) {
       gallery's primary image shows by default. */}
   <script>
     // @ts-nocheck -- plain-JS client script (annotations would ship to the browser)
+    import { formatMoney } from '../../money';
+
     const form = document.querySelector('[data-options-form]');
     const out = document.querySelector('[data-price-display]');
     const track = document.querySelector('[data-hero-track]');
     if (form instanceof HTMLFormElement && out instanceof HTMLElement) {
-      const currency = (out.dataset.currency || 'usd').toUpperCase();
+      // Without a currency the server's price stays: a guess could show yen as dollars.
+      const currency = out.dataset.currency;
       const base = Number(out.dataset.base || '0');
-      const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency });
-      const divisor = 10 ** (fmt.resolvedOptions().maximumFractionDigits ?? 2);
 
       // Scroll the gallery carousel to the variant's linked image (if any). The
       // track is position:relative, so each image's offsetLeft is measured from the
@@ -72,7 +74,7 @@ if (loaded.backfillRelated) {
         for (const e of form.querySelectorAll('input[name="extra"]:checked')) {
           cents += Number(e.getAttribute('data-price')) || 0;
         }
-        out.textContent = fmt.format(cents / divisor);
+        if (currency) out.textContent = formatMoney(cents, currency);
         if (v) showImage(v.getAttribute('data-image-id') || '', chosen);
       };
       // Sync price + carousel to the default-selected variant on load, and on every

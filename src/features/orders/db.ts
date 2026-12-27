@@ -256,19 +256,24 @@ export interface DailyTotal {
 /**
  * Order count + NET revenue per day for the last `days` days (UTC), with
  * zero-filled gaps so the series is continuous for charting. Net = total minus
- * any refunds, so a refunded order stops inflating the day it was placed.
+ * any refunds, so a refunded order stops inflating the day it was placed. Money
+ * covers only orders in `currency`, as in orderStats.
  */
-export async function dailyOrderTotals(db: D1Database, days: number): Promise<DailyTotal[]> {
+export async function dailyOrderTotals(
+  db: D1Database,
+  days: number,
+  currency: string,
+): Promise<DailyTotal[]> {
   const { results } = await db
     .prepare(
       `SELECT date(created_at) AS day,
               COUNT(*)                AS orders,
-              COALESCE(SUM(amount_total_cents - refunded_cents), 0) AS total_cents
+              COALESCE(SUM(CASE WHEN currency = ?1 THEN amount_total_cents - refunded_cents END), 0) AS total_cents
          FROM orders
-        WHERE created_at >= date('now', ?)
+        WHERE created_at >= date('now', ?2)
         GROUP BY day`,
     )
-    .bind(`-${days - 1} days`)
+    .bind(currency, `-${days - 1} days`)
     .all<DailyTotal>();
   const byDay = new Map((results ?? []).map((r) => [r.day, r]));
 
@@ -285,17 +290,20 @@ export async function dailyOrderTotals(db: D1Database, days: number): Promise<Da
 /**
  * Totals for the dashboard: order count + NET revenue (gross minus refunds) +
  * the amount refunded to date. Net = SUM(amount_total_cents - refunded_cents).
+ * Money sums cover only orders in `currency`: adding yen to dollars means nothing.
  */
 export async function orderStats(
   db: D1Database,
+  currency: string,
 ): Promise<{ count: number; revenue_cents: number; refunded_cents: number }> {
   const row = await db
     .prepare(
       `SELECT COUNT(*) AS count,
-              COALESCE(SUM(amount_total_cents - refunded_cents), 0) AS revenue_cents,
-              COALESCE(SUM(refunded_cents), 0)                      AS refunded_cents
+              COALESCE(SUM(CASE WHEN currency = ?1 THEN amount_total_cents - refunded_cents END), 0) AS revenue_cents,
+              COALESCE(SUM(CASE WHEN currency = ?1 THEN refunded_cents END), 0) AS refunded_cents
          FROM orders`,
     )
+    .bind(currency)
     .first<{ count: number; revenue_cents: number; refunded_cents: number }>();
   return {
     count: row?.count ?? 0,

@@ -1,5 +1,5 @@
 ---
-import { formatPrice, formatDate } from '../../config';
+import { formatPrice, formatDate, currencyDecimals, toMajorUnits } from '../../config';
 import type { Order } from '../orders/db';
 import { listRefunds, reversedRefundIds, refundableCents } from './db';
 import { env } from 'cloudflare:workers';
@@ -53,7 +53,11 @@ const KIND_LABEL: Record<string, string> = {
   legacy: 'Recorded before refund history',
 };
 
-const dollars = (cents: number) => (cents / 100).toFixed(2);
+// Every decimal the order's currency has, not a price step: a discounted total can fall
+// between steps, and the whole of it must stay refundable.
+const major = (cents: number) =>
+  toMajorUnits(cents, order.currency).toFixed(currencyDecimals(order.currency));
+const currencyCode = order.currency.toUpperCase();
 ---
 
 <section class="mb-8 rounded-lg border border-line">
@@ -230,12 +234,12 @@ const dollars = (cents: number) => (cents / 100).toFixed(2);
               <input
                 type="number"
                 name="amount"
-                step="0.01"
-                min="0.01"
-                max={dollars(remaining)}
-                value={dollars(remaining)}
+                step={major(1)}
+                min={major(1)}
+                max={major(remaining)}
+                value={major(remaining)}
                 required
-                aria-label="Refund amount"
+                aria-label={`Refund amount (${currencyCode})`}
                 class="w-28 rounded-md border border-line px-2 py-1.5 text-sm tabular-nums"
               />
               <input
@@ -270,12 +274,12 @@ const dollars = (cents: number) => (cents / 100).toFixed(2);
               <input
                 type="number"
                 name="amount"
-                step="0.01"
+                step={major(1)}
                 min="0"
-                max={dollars(order.amount_total_cents)}
+                max={major(order.amount_total_cents)}
                 required
-                aria-label="Total refunded at the provider"
-                placeholder={dollars(order.amount_total_cents)}
+                aria-label={`Total refunded at the provider (${currencyCode})`}
+                placeholder={major(order.amount_total_cents)}
                 class="w-28 rounded-md border border-line px-2 py-1.5 text-sm tabular-nums"
               />
               <input

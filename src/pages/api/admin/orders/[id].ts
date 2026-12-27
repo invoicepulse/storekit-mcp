@@ -48,7 +48,7 @@ import { deliverOrderNotifications } from '../../../../features/email/outbox';
 import { getStoreSettings } from '../../../../features/settings/db';
 import { shouldSendCustomerOrderEmail } from '../../../../features/email/orderPolicy';
 import { getPaymentProvider, type PaymentMethod } from '../../../../features/payments';
-import { formatPrice } from '../../../../config';
+import { formatPrice, minorUnitsPerMajor } from '../../../../config';
 import { parseOrderOrLegacyPublicId, parsePublicId } from '../../../../features/ids/publicId';
 
 export const prerender = false;
@@ -77,8 +77,9 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
     redirect(`/admin/orders/${publicId}?notice=${encodeURIComponent(msg)}`, 303);
   const cents = () => {
     const raw = String(form.get('amount') ?? '').trim();
-    // Merchants type dollars; everything downstream is cents.
-    const n = Math.round(Number(raw) * 100);
+    // Typed in the order's currency, stored in its minor units. Exact rather than rounded
+    // to a price step: a discounted total can fall between steps and must stay refundable.
+    const n = Math.round(Number(raw) * minorUnitsPerMajor(existing.currency));
     return Number.isFinite(n) ? n : NaN;
   };
   const admin = String(form.get('_admin') ?? '') || null;
@@ -219,7 +220,7 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
       }
       if (result.reason === 'insufficient_balance') {
         return fail(
-          `That is more than the remaining refundable balance (${formatPrice(refundableCents(order))}).`,
+          `That is more than the remaining refundable balance (${formatPrice(refundableCents(order), order.currency)}).`,
         );
       }
       if (result.reason === 'invalid_amount') return fail('Enter a refund amount above zero.');

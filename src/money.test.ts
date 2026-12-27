@@ -1,56 +1,93 @@
 import { describe, it, expect } from 'vitest';
-import { currencyDecimals, minorUnitsPerMajor, toMinorUnits, toMajorUnits } from './money';
+import {
+  currencyDecimals,
+  formatMoney,
+  isPriceAmount,
+  minorUnitsPerMajor,
+  priceInputStep,
+  priceInputValue,
+  toMajorUnits,
+  toMinorUnits,
+} from './money';
 
-describe('currency scaling', () => {
-  it('knows decimal places per currency (ISO 4217)', () => {
-    expect(currencyDecimals('usd')).toBe(2);
-    expect(currencyDecimals('eur')).toBe(2);
-    expect(currencyDecimals('gbp')).toBe(2);
-    expect(currencyDecimals('jpy')).toBe(0); // zero-decimal
-    expect(currencyDecimals('krw')).toBe(0); // zero-decimal
-    expect(currencyDecimals('bhd')).toBe(3); // three-decimal
-    expect(currencyDecimals('kwd')).toBe(3);
-  });
+/** Intl puts a no-break space between a code and its number. */
+const shown = (minor: number, currency: string) => formatMoney(minor, currency).replace(/\u00a0/g, ' ');
 
-  it('is case-insensitive on the currency code', () => {
-    expect(currencyDecimals('USD')).toBe(2);
+describe('currency scale', () => {
+  it('follows Stripe, in any case', () => {
+    expect(['usd', 'EUR', 'gbp'].map(currencyDecimals)).toEqual([2, 2, 2]);
+    expect(['JPY', 'krw', 'vnd', 'mga'].map(currencyDecimals)).toEqual([0, 0, 0, 0]);
+    expect(['kwd', 'BHD', 'jod', 'omr', 'tnd'].map(currencyDecimals)).toEqual([3, 3, 3, 3, 3]);
     expect(minorUnitsPerMajor('JPY')).toBe(1);
+    expect(minorUnitsPerMajor('kwd')).toBe(1000);
   });
 
-  it('derives minor units per major from the decimals', () => {
-    expect(minorUnitsPerMajor('usd')).toBe(100);
-    expect(minorUnitsPerMajor('jpy')).toBe(1);
-    expect(minorUnitsPerMajor('bhd')).toBe(1000);
+  it('keeps two decimals where Intl reports none but Stripe counts hundredths', () => {
+    for (const code of ['huf', 'idr', 'cop', 'pkr', 'isk', 'ugx', 'all', 'mmk', 'lbp']) {
+      expect(currencyDecimals(code), code).toBe(2);
+    }
+    // Charged as 500 rupiah if the scale ever came from Intl again.
+    expect(toMinorUnits(50_000, 'idr')).toBe(5_000_000);
   });
+});
 
-  it('converts major → minor scaled by currency', () => {
+describe('toMinorUnits', () => {
+  it('scales by currency', () => {
     expect(toMinorUnits(19.99, 'usd')).toBe(1999);
-    expect(toMinorUnits(1000, 'jpy')).toBe(1000); // not 100000
-    expect(toMinorUnits(2.5, 'bhd')).toBe(2500);
+    expect(toMinorUnits(1000, 'jpy')).toBe(1000);
+    expect(toMinorUnits(5.12, 'kwd')).toBe(5120);
+    expect(toMinorUnits(500, 'isk')).toBe(50_000);
   });
 
-  it('rounds half-cent inputs rather than truncating', () => {
-    expect(toMinorUnits(0.1 + 0.2, 'usd')).toBe(30); // 0.30000000000000004 → 30
-    expect(toMinorUnits(19.005, 'usd')).toBe(1901); // round, not floor
+  it('rounds to an amount Stripe can charge', () => {
+    expect(toMinorUnits(0.1 + 0.2, 'usd')).toBe(30);
+    expect(toMinorUnits(19.005, 'usd')).toBe(1901);
+    expect(toMinorUnits(99.5, 'jpy')).toBe(100);
+    expect(toMinorUnits(5.124, 'kwd')).toBe(5120); // the last digit must be 0
+    expect(toMinorUnits(5.126, 'kwd')).toBe(5130);
+    expect(toMinorUnits(500.4, 'isk')).toBe(50_000); // no fractions
   });
 
-  it('converts minor → major scaled by currency', () => {
-    expect(toMajorUnits(1999, 'usd')).toBe(19.99);
-    expect(toMajorUnits(1000, 'jpy')).toBe(1000); // yen has no sub-unit
-    expect(toMajorUnits(2500, 'bhd')).toBe(2.5);
-  });
-
-  it('round-trips major → minor → major for each currency class', () => {
-    for (const [amount, cur] of [
-      [19.99, 'usd'],
-      [1000, 'jpy'],
-      [2.5, 'bhd'],
-    ] as const) {
-      expect(toMajorUnits(toMinorUnits(amount, cur), cur)).toBe(amount);
+  it('round-trips each kind of currency', () => {
+    for (const [major, code] of [[19.99, 'usd'], [1000, 'jpy'], [5.12, 'kwd'], [500, 'isk']] as const) {
+      expect(toMajorUnits(toMinorUnits(major, code), code)).toBe(major);
     }
   });
+});
 
-  it('falls back to 2 decimals for an unknown currency code', () => {
-    expect(currencyDecimals('zzz')).toBe(2);
+describe('isPriceAmount', () => {
+  it('accepts only what can be charged as it stands', () => {
+    expect(isPriceAmount(1999, 'usd')).toBe(true);
+    expect(isPriceAmount(5120, 'kwd')).toBe(true);
+    expect(isPriceAmount(5124, 'kwd')).toBe(false);
+    expect(isPriceAmount(50_000, 'isk')).toBe(true);
+    expect(isPriceAmount(50_050, 'isk')).toBe(false);
+    expect(isPriceAmount(-1, 'usd')).toBe(false);
+    expect(isPriceAmount(1.5, 'usd')).toBe(false);
+  });
+});
+
+describe('formatMoney', () => {
+  it('shows each kind of currency correctly', () => {
+    expect(shown(1999, 'usd')).toBe('$19.99');
+    expect(shown(1000, 'jpy')).toBe('¥1,000');
+    expect(shown(5120, 'kwd')).toBe('KWD 5.120');
+    expect(shown(2500, 'eur')).toBe('€25.00');
+  });
+
+  it('drops the zeros where the currency is written without decimals', () => {
+    expect(shown(5_000_000, 'idr')).toBe('IDR 50,000');
+    expect(shown(100_000, 'huf')).toBe('HUF 1,000');
+    expect(shown(100_050, 'huf')).toBe('HUF 1,000.50'); // Stripe can charge this
+    expect(shown(50_000, 'isk')).toBe('ISK 500');
+  });
+});
+
+describe('price inputs', () => {
+  it('offers a value and step the browser accepts', () => {
+    expect([priceInputValue(1999, 'usd'), priceInputStep('usd')]).toEqual(['19.99', '0.01']);
+    expect([priceInputValue(1000, 'jpy'), priceInputStep('jpy')]).toEqual(['1000', '1']);
+    expect([priceInputValue(5120, 'kwd'), priceInputStep('kwd')]).toEqual(['5.120', '0.01']);
+    expect([priceInputValue(50_000, 'isk'), priceInputStep('isk')]).toEqual(['500', '1']);
   });
 });

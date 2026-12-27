@@ -294,7 +294,7 @@ export async function deleteExtra(db: D1Database, id: number): Promise<void> {
  *   e_id[], e_label[], e_price[]                 → one entry per extra row
  *   e_remove[]                                   → extra ids to delete
  *
- * Prices arrive in major units and are scaled to `currency`.
+ * Prices arrive in major units and are scaled to `currency`, the store's.
  */
 /**
  * Reject a mistyped variant weight with nothing written. This is separate from

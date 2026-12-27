@@ -12,7 +12,7 @@ import {
 } from '../../features/products/db';
 import { parsePublicId } from '../../features/ids/publicId';
 import { mediaUrl } from '../../features/media/url';
-import { getConfig, formatPrice } from '../../config';
+import { getConfig } from '../../config';
 import {
   isMethodAvailable,
   isPaymentMethod,
@@ -39,6 +39,8 @@ import {
 } from '../../features/settings/availability';
 import { getEmailProvider } from '../../features/email';
 import { normalizeTimeZone, allTimeZones } from '../../features/settings/timeZone';
+import { currencyOptions, UAE_ONLY_NOTE } from '../../features/currency/currencies';
+import { currencyLock, currencyLockMessage, setStoreCurrency } from '../../features/currency/store';
 import { WEIGHT_UNITS, isWeightUnit } from '../../features/shipping/weight';
 import { shippingFor } from '../../features/shipping/effective';
 import DesignPicker from '../../features/design/DesignPicker.astro';
@@ -62,6 +64,10 @@ const capabilities: RuntimeCapabilities = {
 // Runtime mutations (POST). On success set a one-time flash cookie and redirect to a
 // CLEAN url (no ?msg lingering) — the GET below reads + clears it (Post/Redirect/Get).
 let validationError = '';
+let currencyError = '';
+let savedMessage = 'Settings updated';
+const CHECK_SHIPPING_MESSAGE =
+  'Currency changed. Your shipping rates kept the same numbers, so check them on the Shipping page.';
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const action = form.get('_action');
@@ -140,6 +146,16 @@ if (Astro.request.method === 'POST') {
       await setSetting(env.DB, 'time_zone', zone);
     } else {
       validationError = 'Enter a valid IANA time zone, such as UTC or America/New_York.';
+    }
+  } else if (action === 'save_currency') {
+    const result = await setStoreCurrency(env.DB, form.get('currency'));
+    if (!result.ok) {
+      validationError = currencyError = result.message;
+    } else if (result.changed) {
+      const { shippingConfig } = await getStoreSettings(env.DB);
+      if (shippingConfig.status === 'valid' && shippingConfig.config.zones.length > 0) {
+        savedMessage = CHECK_SHIPPING_MESSAGE;
+      }
     }
   } else if (action === 'save_logo') {
     const key = String(form.get('logo_image_key') ?? '').trim();
@@ -322,7 +338,7 @@ if (Astro.request.method === 'POST') {
   // Invalid timezone: render the form with the error and retain the saved zone.
   if (!validationError) {
     // No-JS path: Post/Redirect/Get with a one-time flash banner.
-    Astro.cookies.set('flash', 'Settings updated', {
+    Astro.cookies.set('flash', savedMessage, {
       path: '/admin/settings',
       maxAge: 15,
       httpOnly: true,
@@ -333,7 +349,6 @@ if (Astro.request.method === 'POST') {
 }
 
 const cfg = getConfig();
-const { currency } = cfg;
 
 // One-time flash (set above) → shown once, then cleared. Also accepts ?msg for
 // redirects from other endpoints (the reindex API); the inline script strips any
@@ -346,6 +361,7 @@ const settings = await getStoreSettings(env.DB);
 const disabledSet = new Set(settings.disabledPaymentMethods);
 // Store name is a runtime overlay (this field / the setup wizard) over STORE_NAME.
 const storeName = settings.storeName ?? cfg.storeName;
+const currencyLocked = await currencyLock(env.DB);
 const logoUrl = settings.logoImageKey ? mediaUrl(settings.logoImageKey, cfg.images.baseUrl) : null;
 // Options for the home-page selector. Only published pages and active products
 // are offered, matching what the storefront will actually resolve. The product
@@ -544,7 +560,8 @@ const sections = [
   {
     msg && (
       <p
-        data-flash
+        id="settings-message"
+        data-flash={msg === CHECK_SHIPPING_MESSAGE ? undefined : ''}
         class={`mb-6 rounded-md border px-3 py-2 text-sm ${
           validationError
             ? 'border-red-200 bg-red-50 text-red-700'
@@ -601,6 +618,47 @@ const sections = [
       >
         Save
       </button>
+    </form>
+
+    {/* The explicit action keeps this form out of the inline save script below, which
+        would drop both the refusal message and the reminder to check shipping rates. */}
+    <form
+      method="POST"
+      action="/admin/settings"
+      class="mb-4 rounded-lg border border-gray-200 bg-white p-4"
+    >
+      <input type="hidden" name="_action" value="save_currency" />
+      <label class="flex w-fit flex-col gap-1 text-xs uppercase tracking-widest text-gray-400">
+        Currency
+        <select
+          name="currency"
+          disabled={!!currencyLocked}
+          aria-invalid={currencyError ? 'true' : undefined}
+          aria-describedby={currencyError ? 'settings-message currency-note' : 'currency-note'}
+          class="w-64 rounded-md border border-gray-300 px-3 py-2 text-sm normal-case tracking-normal text-gray-900 focus:border-brand focus:outline-none disabled:bg-gray-50 disabled:text-gray-500"
+        >
+          {currencyOptions().map(({ code, label }) => (
+            <option value={code} selected={code === settings.currency}>{label}</option>
+          ))}
+        </select>
+      </label>
+      <p id="currency-note" class="mt-3 text-xs text-gray-500">
+        {
+          currencyLocked
+            ? currencyLockMessage(currencyLocked, settings.currency)
+            : `Every price in the store uses this currency. You can change it only while the store has no products or orders. ${UAE_ONLY_NOTE}`
+        }
+      </p>
+      {
+        !currencyLocked && (
+          <button
+            type="submit"
+            class="mt-4 rounded-md bg-brand px-4 py-2 text-xs font-medium uppercase tracking-wider text-white hover:bg-brand-hover"
+          >
+            Save
+          </button>
+        )
+      }
     </form>
 
     <form method="POST" class="mb-4 rounded-lg border border-gray-200 bg-white p-4">
@@ -1386,16 +1444,6 @@ const sections = [
       cleanly). Change the value shown, then redeploy with <code>npm run deploy</code>.
     </p>
     <dl class="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <div class="grid grid-cols-3 gap-4 px-4 py-4">
-        <dt class="font-medium">Currency</dt>
-        <dd class="col-span-2">
-          <p class="mb-1">{currency.toUpperCase()} — e.g. {formatPrice(2500)}</p>
-          <p class="text-sm text-gray-500">
-            Override <code>currency</code> in <code>src/store.config.ts</code>. Drives all price formatting,
-            the new-product default, and checkout.
-          </p>
-        </dd>
-      </div>
       <div class="grid grid-cols-3 gap-4 px-4 py-4">
         <dt class="font-medium">Favicon</dt>
         <dd class="col-span-2 flex items-start gap-3">
