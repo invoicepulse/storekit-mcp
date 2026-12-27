@@ -66,6 +66,7 @@ export interface ProductDetailOptions {
 
 function heroImage(
   product: Product,
+  alt: string | null | undefined,
   options: ProductDetailOptions,
 ): StorefrontImage {
   const sources = productImageSources(product.image_key, {
@@ -78,7 +79,7 @@ function heroImage(
     src: sources.src,
     ...(sources.srcset ? { srcset: sources.srcset } : {}),
     ...(sources.sizes ? { sizes: sources.sizes } : {}),
-    alt: product.name,
+    alt: alt || product.name,
     // The product hero is the page's LCP candidate.
     priority: true,
   };
@@ -89,7 +90,8 @@ export async function loadProductDetail(
   options: ProductDetailOptions,
 ): Promise<LoadedProductDetail> {
   const product = options.slug ? await getProductBySlug(db, options.slug) : null;
-  if (!product) return { status: 'not_found' };
+  // A hidden product is as good as gone to shoppers, even with a link to it.
+  if (!product || product.active !== 1) return { status: 'not_found' };
 
   // Independent once the product is known. Run together so an uncached render
   // pays one concurrent wait instead of a serial chain.
@@ -216,7 +218,8 @@ export async function loadProductDetail(
         href: `/categories/${category.slug}`,
       })),
       images,
-      heroImage: heroImage(product, options),
+      // The main photo is the first in the gallery, so it has that one's description.
+      heroImage: heroImage(product, gallery[0]?.alt, options),
       related: related.map((candidate) =>
         buildProductCard(candidate, {
           baseUrl: options.imageBaseUrl,

@@ -431,9 +431,16 @@ export async function setProductFile(
     .run();
 }
 
+/**
+ * Delete a product and everything that belongs to it. D1 enforces foreign keys, so
+ * whatever points at the product has to go first. Order lines stay: each has its own
+ * copy of the name, price and download, and only loses its link to the product.
+ */
 export async function deleteProduct(db: D1Database, id: number): Promise<void> {
-  // Clear category links first (FKs aren't enforced on D1).
   await db.batch([
+    db.prepare('UPDATE order_items SET product_id = NULL WHERE product_id = ?').bind(id),
+    db.prepare('DELETE FROM product_variants WHERE product_id = ?').bind(id),
+    db.prepare('DELETE FROM product_extras WHERE product_id = ?').bind(id),
     db.prepare('DELETE FROM product_categories WHERE product_id = ?').bind(id),
     db.prepare('DELETE FROM product_images WHERE product_id = ?').bind(id),
     db.prepare('DELETE FROM products WHERE id = ?').bind(id),
