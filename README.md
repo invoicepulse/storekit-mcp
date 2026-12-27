@@ -620,7 +620,7 @@ Every tool in the Remove column takes one named item at a time and is marked des
 
 **What stays in Admin.** The first-run setup and admin password, the store's currency and design, payment methods, email, bot protection, all keys, refunds, shipping labels, product variants and digital downloads. `get_store_settings` says which payment and email keys are set, never what they are.
 
-**The same rules as Admin.** Operator tools that change the store run inside the storefront Worker, through a service binding, with the code Admin uses. They clear the storefront's cached pages too. A tool refuses a field it does not have, so something it cannot do never looks as if it worked. The reasons for this design are in [docs/adr/0003](docs/adr/0003-operator-tools-run-inside-the-storefront.md).
+**The same rules as Admin.** Operator tools that change the store run inside the storefront Worker, through a service binding, with the code Admin uses. They clear the storefront's cached pages too. Every operator tool refuses a field it does not have, so something it cannot do never looks as if it worked. The reasons for this design are in [docs/adr/0003](docs/adr/0003-operator-tools-run-inside-the-storefront.md).
 
 **Images from the web.** `upload_media` and `add_product_image` can take an image address. The MCP Worker downloads it, accepts only public HTTPS addresses, and refuses private or internal ones, anything over 5 MB, and anything that is not a JPEG, PNG, WebP or GIF. They also take the image itself as base64, up to 2.5 MB.
 
