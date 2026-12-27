@@ -56,7 +56,8 @@ const TABLES = {
              stock INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
              weight_grams INTEGER, requires_shipping INTEGER NOT NULL DEFAULT 1`,
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, currency TEXT NOT NULL DEFAULT 'usd'`,
-  checkout_reservations: `public_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'active'`,
+  checkout_reservations: `public_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'active',
+                          expires_at TEXT NOT NULL DEFAULT (datetime('now', '+30 minutes'))`,
   categories: `id INTEGER PRIMARY KEY AUTOINCREMENT, public_id TEXT UNIQUE, name TEXT NOT NULL,
                slug TEXT NOT NULL UNIQUE`,
   product_categories: `product_id INTEGER NOT NULL, category_id INTEGER NOT NULL`,
@@ -134,8 +135,8 @@ await check('a code outside the list is refused', async () => {
 const LOCKS = [
   ['a product', "INSERT INTO products (name, slug, price_cents) VALUES ('Mug', 'mug', 1000)", /has products priced in US Dollar \(USD\).*delete every product/],
   ['an order', "INSERT INTO orders (currency) VALUES ('usd')", /has taken orders in US Dollar \(USD\).*can no longer change/],
-  ['an open checkout', "INSERT INTO checkout_reservations (public_id) VALUES ('hold')", /is checking out in US Dollar \(USD\) right now/],
-  ['a payment still clearing', "INSERT INTO checkout_reservations VALUES ('hold', 'payment_pending')", /is checking out in US Dollar \(USD\) right now/],
+  ['an open checkout', "INSERT INTO checkout_reservations (public_id) VALUES ('hold')", /A checkout in US Dollar \(USD\) is still open/],
+  ['a payment still clearing', "INSERT INTO checkout_reservations (public_id, status) VALUES ('hold', 'payment_pending')", /A checkout in US Dollar \(USD\) is still open/],
 ];
 
 for (const [what, insert, message] of LOCKS) {
@@ -161,8 +162,12 @@ for (const [what, insert, message] of LOCKS) {
 await check('finished checkouts do not lock the currency', async () => {
   const db = await freshDb();
   for (const status of ['expired', 'released', 'failed']) {
-    await db.prepare('INSERT INTO checkout_reservations VALUES (?1, ?1)').bind(status).run();
+    await db.prepare('INSERT INTO checkout_reservations (public_id, status) VALUES (?1, ?1)').bind(status).run();
   }
+  // Still 'active' because its expiry webhook never arrived.
+  await db
+    .prepare("INSERT INTO checkout_reservations (public_id, expires_at) VALUES ('lost', datetime('now', '-1 minute'))")
+    .run();
   assert.equal(await currencyLock(db), null);
   assert.equal((await setStoreCurrency(db, 'jpy')).changed, true);
 });

@@ -28,11 +28,14 @@ export async function getStoreCurrency(db: D1Database): Promise<string> {
 export interface CurrencyLock {
   products: boolean;
   orders: boolean;
-  /** A shopper is paying right now, so an order in the old currency may still arrive. */
+  /** A shopper is paying, so an order in the old currency may still arrive. */
   checkouts: boolean;
 }
 
-const OPEN_CHECKOUT = "status IN ('active', 'payment_pending')";
+// Expiry counts, not only status: nothing sweeps a card checkout whose expiry webhook
+// never came, and that row must not lock the currency forever.
+const OPEN_CHECKOUT =
+  "(status = 'payment_pending' OR (status = 'active' AND expires_at > datetime('now')))";
 
 /** Null when the currency can still change. */
 export async function currencyLock(db: D1Database): Promise<CurrencyLock | null> {
@@ -60,7 +63,7 @@ export function currencyLockMessage(lock: CurrencyLock, currency: string): strin
   if (lock.products) {
     return `This store has products priced in ${name}. To change the currency, delete every product first.`;
   }
-  return `A shopper is checking out in ${name} right now. Try again in half an hour.`;
+  return `A checkout in ${name} is still open. Try again once it is paid or has expired.`;
 }
 
 export type SetCurrencyResult =

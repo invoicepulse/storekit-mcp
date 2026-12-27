@@ -207,8 +207,8 @@ export function parseRates(shipment: ShippoShipment): LabelRate[] {
 }
 
 /**
- * A label's cost as Shippo states it: "7.33 USD". Shippo bills in its own currency, which
- * need not be the store's, so this never goes through formatPrice. Saved labels have no
+ * A label's cost as Shippo states it: "7.33 USD". Shippo quotes in the sender's country's
+ * currency, which need not be the store's, so this never goes through formatPrice. Saved labels have no
  * currency column: leave the code out and say in words whose currency it is.
  */
 export function labelCost(amountCents: number, currency = ''): string {
