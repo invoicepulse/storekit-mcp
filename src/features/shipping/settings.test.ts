@@ -408,8 +408,8 @@ describe('documentToForm', () => {
     expect(model.packageWeightValue).toBe('40');
     expect(model.zones[0]!.freeOverValue).toBe('50.00');
     const bands = model.zones[0]!.rates[0]!.bands;
-    expect(bands[0]).toMatchObject({ upToValue: '500', noMax: false, amountValue: '5' });
-    expect(bands[1]).toMatchObject({ upToValue: '', noMax: true, amountValue: '25' });
+    expect(bands[0]).toMatchObject({ upToValue: '500', noMax: false, amountValue: '5.00' });
+    expect(bands[1]).toMatchObject({ upToValue: '', noMax: true, amountValue: '25.00' });
   });
 });
 
