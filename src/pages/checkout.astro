@@ -3,6 +3,7 @@ export const prerender = false;
 import { env } from 'cloudflare:workers';
 import Layout from '../layouts/Layout.astro';
 import { getConfig, formatPrice } from '../config';
+import { requestCurrency } from '../features/currency/request';
 import { readCart, resolveCart } from '../features/cart/cart';
 import { getProductByPublicId, type Product } from '../features/products/db';
 import { listVariants, getExtrasByPublicIds, type ProductVariant } from '../features/products/variants';
@@ -125,7 +126,7 @@ if (productPublicId) {
 if (lines.length === 0) return Astro.redirect('/cart', 303);
 
 const subtotalCents = lines.reduce((s, l) => s + l.unitPriceCents * l.qty, 0);
-const currency = cfg.currency;
+const currency = await requestCurrency(Astro.locals);
 const effectiveShipping = shippingFor(Astro.locals.settings).config;
 const knownCountries = allowedCountries(effectiveShipping);
 const shipsAnywhere = hasCatchAllZone(effectiveShipping);

@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import Catalog from '#theme/Catalog.astro';
 import { loadCatalogPage } from '../storefront/catalog';
 import { getConfig } from '../../config';
+import { requestCurrency } from '../currency/request';
 
 /**
  * The catalog list. Mounted at `/` and at `/products` — the store needs a URL
@@ -27,7 +28,7 @@ const model = await loadCatalogPage(env.DB, {
   searchParams: Astro.url.searchParams,
   responseHeaders: Astro.response.headers,
   imageBaseUrl: getConfig().images.baseUrl,
-  currency: getConfig().currency,
+  currency: await requestCurrency(Astro.locals),
   delivery: Astro.locals.settings?.imageDelivery,
   eyebrow,
   heading,

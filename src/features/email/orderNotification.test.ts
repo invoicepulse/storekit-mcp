@@ -54,6 +54,21 @@ describe('orderNotificationEmail', () => {
     expect(message.html).toContain('/admin/orders/ord_zdpyy315je');
   });
 
+  it.each([
+    ['jpy', 1000, '¥1,000'],
+    ['kwd', 5120, 'KWD\u00a05.120'],
+  ])('shows the total in the currency the order was paid in (%s)', (currency, cents, text) => {
+    const message = orderNotificationEmail(
+      order({ currency, amount_total_cents: cents }),
+      [],
+      'owner@example.com',
+      'https://demo.minshop.dev',
+      'Minshop',
+    );
+
+    for (const body of [message.text, message.html]) expect(body).toContain(text);
+  });
+
   it('does not render null when a legacy order has no public ID', () => {
     const message = orderNotificationEmail(
       order({ public_id: null }),
