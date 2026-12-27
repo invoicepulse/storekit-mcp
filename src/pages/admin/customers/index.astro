@@ -6,6 +6,7 @@ import { countCustomers, listCustomers } from '../../../features/customers/db';
 import { orderByClause } from '../../../features/customers/sort';
 import { paginate, queryHref } from '../../../pagination';
 import Pagination from '../../../components/Pagination.astro';
+import { requestCurrency } from '../../../features/currency/request';
 
 const sort = Astro.url.searchParams.get('sort');
 const dir = Astro.url.searchParams.get('dir');
@@ -15,7 +16,8 @@ const { page, offset, totalPages } = paginate(
   await countCustomers(env.DB),
   PAGE_SIZE,
 );
-const customers = await listCustomers(env.DB, orderByClause(sort, dir), PAGE_SIZE, offset);
+const currency = await requestCurrency(Astro.locals);
+const customers = await listCustomers(env.DB, currency, orderByClause(sort, dir), PAGE_SIZE, offset);
 const hrefFor = (p: number) =>
   queryHref('/admin/customers', { sort, dir, page: p > 1 ? p : undefined });
 const timeZone = Astro.locals.settings?.timeZone ?? getConfig().timeZone;
@@ -63,7 +65,7 @@ const arrow = (col: string) => (sort === col ? (dir === 'asc' ? ' ↑' : ' ↓')
               </a>
             </td>
             <td data-label="Orders" class="py-3 pr-4 tabular-nums">{c.orders}</td>
-            <td data-label="Lifetime value" class="py-3 pr-4 tabular-nums">{formatPrice(c.lifetime_cents)}</td>
+            <td data-label="Lifetime value" class="py-3 pr-4 tabular-nums">{formatPrice(c.lifetime_cents, currency)}</td>
             <td data-label="Last order" class="py-3 text-gray-500">{formatDate(c.last_order, { dateStyle: 'medium' }, timeZone)}</td>
           </tr>
         ))

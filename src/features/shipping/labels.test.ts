@@ -2,6 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import {
   buildShipmentPayload,
   findTransactionForRate,
+  labelCost,
   purchaseLabel,
   carrierCodeFor,
   distanceUnitFor,
@@ -104,6 +105,16 @@ describe('parseRates', () => {
   });
   it('returns empty for a shipment with no rates', () => {
     expect(parseRates({})).toEqual([]);
+  });
+  it('leaves a missing currency empty rather than assuming dollars', () => {
+    expect(parseRates({ rates: [{ object_id: 'r1', amount: '7.33' }] })[0]!.currency).toBe('');
+  });
+});
+
+describe('labelCost', () => {
+  it('shows the number with Shippo’s own code, or alone when the code is unknown', () => {
+    expect(labelCost(733, 'USD')).toBe('7.33 USD');
+    expect(labelCost(733)).toBe('7.33');
   });
 });
 

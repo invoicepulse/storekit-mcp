@@ -13,6 +13,7 @@ import { formatWeightValue } from '../../../features/shipping/weight';
 import {
   distanceUnitFor,
   getShipmentRates,
+  labelCost,
   type LabelRate,
   type ShipFrom,
 } from '../../../features/shipping/labels.ts';
@@ -282,7 +283,7 @@ const willEmailCustomer =
           <p class="mb-2 font-medium">A purchased label is not reflected on this order</p>
           <p class="mb-2">
             {labelRecord.provider} {labelRecord.service}
-            {labelRecord.amount_cents != null && <> · {formatPrice(labelRecord.amount_cents)}</>}
+            {labelRecord.amount_cents != null && <> · {labelCost(labelRecord.amount_cents)} (in your Shippo account’s currency)</>}
             {' '}· tracking <span class="tabular-nums">{labelRecord.tracking_number}</span>
             {' '}· Shippo transaction <code class="text-xs">{labelRecord.transaction_id}</code>
           </p>
@@ -438,7 +439,7 @@ const willEmailCustomer =
                           <span class="text-gray-500"> · ~{r.estimatedDays}d</span>
                         )}
                       </span>
-                      <span class="tabular-nums">{formatPrice(r.amountCents, r.currency)}</span>
+                      <span class="tabular-nums">{labelCost(r.amountCents, r.currency)}</span>
                     </label>
                   ))}
                   <div class="flex items-center gap-4 pt-2">
@@ -582,7 +583,7 @@ const willEmailCustomer =
                 {(attempt.provider || attempt.service || attempt.amount_cents != null) && (
                   <p class="mt-1">
                     {[attempt.provider, attempt.service].filter(Boolean).join(' ')}
-                    {attempt.amount_cents != null && <> · {formatPrice(attempt.amount_cents)}</>}
+                    {attempt.amount_cents != null && <> · {labelCost(attempt.amount_cents)} (in your Shippo account’s currency)</>}
                   </p>
                 )}
                 {attempt.tracking_number && <p class="mt-1">Tracking {attempt.tracking_number}</p>}

@@ -12,6 +12,7 @@ import {
 import { parseProductForm } from '../../../../features/products/form';
 import { zonesRequireWeight } from '../../../../features/shipping/calculator';
 import { shippingFor } from '../../../../features/shipping/effective';
+import { getStoreSettings } from '../../../../features/settings/db';
 import { uniqueSlug } from '../../../../features/products/slug';
 import {
   setProductCategories,
@@ -100,7 +101,7 @@ async function resolveVariantFormIds(
 
 // POST /api/admin/products/:id — update (with optional image replace), or delete
 // when `_action=delete`. :id is the prod_ public ID; numeric ids are not accepted.
-export const POST: APIRoute = async ({ request, params, redirect, locals }) => {
+export const POST: APIRoute = async ({ request, params, redirect }) => {
   const publicId = parsePublicId(params.id, 'product');
   const existing = publicId ? await getProductByPublicId(env.DB, publicId) : null;
   if (!publicId || !existing) return new Response('Not found', { status: 404 });
@@ -126,13 +127,15 @@ export const POST: APIRoute = async ({ request, params, redirect, locals }) => {
   const fail = (msg: string) =>
     redirect(`/admin/products/${publicId}/edit?error=${encodeURIComponent(msg)}`, 303);
 
-  // The store's display unit, plus whether a blank weight would make this product
-  // unsellable (every enabled zone prices by weight). Both come from settings the
-  // request already loaded.
-  const weightUnit = locals.settings?.weightUnit ?? 'g';
+  // Middleware loads settings for pages only, so read them here: the currency and
+  // weight unit the form was typed in, plus whether a blank weight would make this
+  // product unsellable (every enabled zone prices by weight).
+  const settings = await getStoreSettings(env.DB);
+  const { currency, weightUnit } = settings;
   const parsed = parseProductForm(form, {
+    currency,
     unit: weightUnit,
-    requireWeight: zonesRequireWeight(shippingFor(locals.settings).config),
+    requireWeight: zonesRequireWeight(shippingFor(settings).config),
   });
   if ('error' in parsed) return fail(parsed.error);
 
@@ -209,7 +212,7 @@ export const POST: APIRoute = async ({ request, params, redirect, locals }) => {
   // Variants + extras edited inline on the same form (no-op if none submitted).
   // A bad variant weight is reported rather than dropped: applyVariantForm
   // validates every weight before it writes anything.
-  const variantResult = await applyVariantForm(env.DB, id, form, parsed.data.currency, weightUnit);
+  const variantResult = await applyVariantForm(env.DB, id, form, currency, weightUnit);
   if (variantResult.error) return fail(variantResult.error);
 
   // Re-embed for semantic search (no-op unless vector search is on).

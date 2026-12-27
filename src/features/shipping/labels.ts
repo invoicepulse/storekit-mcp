@@ -39,7 +39,9 @@ export interface LabelRate {
   rateId: string;
   provider: string; // "USPS", "UPS", …
   service: string; // "Priority Mail", "Ground", …
+  /** Hundredths of Shippo's amount, whatever the currency. Not our minor units. */
   amountCents: number;
+  /** Shippo's own code; '' when it sent none. */
   currency: string;
   estimatedDays: number | null;
 }
@@ -196,12 +198,21 @@ export function parseRates(shipment: ShippoShipment): LabelRate[] {
           provider: r.provider ?? 'Carrier',
           service: r.servicelevel?.name ?? '',
           amountCents: cents,
-          currency: (r.currency ?? 'USD').toUpperCase(),
+          currency: (r.currency ?? '').toUpperCase(),
           estimatedDays: r.estimated_days ?? null,
         },
       ];
     })
     .sort((a, b) => a.amountCents - b.amountCents);
+}
+
+/**
+ * A label's cost as Shippo states it: "7.33 USD". Shippo bills in its own currency, which
+ * need not be the store's, so this never goes through formatPrice. Saved labels have no
+ * currency column: leave the code out and say in words whose currency it is.
+ */
+export function labelCost(amountCents: number, currency = ''): string {
+  return `${(amountCents / 100).toFixed(2)} ${currency}`.trim();
 }
 
 /** Map Shippo's provider name onto our tracking carrier codes ('other' = no
