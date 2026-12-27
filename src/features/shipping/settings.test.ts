@@ -362,8 +362,8 @@ describe('legacy migration', () => {
     const model = migrationCandidate(buildTime, null, 'usd');
     expect(model.revision).toBe(0);
     expect(model.zones[0]!.name).toBe('United States');
-    expect(model.zones[0]!.rates.map((r) => r.amountValue)).toEqual(['5', '15']);
-    expect(model.zones[0]!.freeOverValue).toBe('50');
+    expect(model.zones[0]!.rates.map((r) => r.amountValue)).toEqual(['5.00', '15.00']);
+    expect(model.zones[0]!.freeOverValue).toBe('50.00');
   });
   it('shows offending legacy values even when the storefront fails closed', () => {
     const broken: ShippingConfig = {
@@ -406,7 +406,7 @@ describe('documentToForm', () => {
       formatWeightValue,
     );
     expect(model.packageWeightValue).toBe('40');
-    expect(model.zones[0]!.freeOverValue).toBe('50');
+    expect(model.zones[0]!.freeOverValue).toBe('50.00');
     const bands = model.zones[0]!.rates[0]!.bands;
     expect(bands[0]).toMatchObject({ upToValue: '500', noMax: false, amountValue: '5' });
     expect(bands[1]).toMatchObject({ upToValue: '', noMax: true, amountValue: '25' });

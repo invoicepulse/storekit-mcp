@@ -10,8 +10,6 @@ import type { DeepPartial, SiteConfig } from './config';
  * configured at runtime in Admin → Settings and do not belong in this file.
  */
 export const storeOverrides: DeepPartial<SiteConfig> = {
-  // currency: 'usd',                // ISO 4217, lowercase
-  //
   // features: { accounts: false },  // magic-link customer login
   //
   // images: { maxWidth: 1000 },      // optimization on/off lives in Admin

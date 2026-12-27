@@ -10,13 +10,11 @@ import type { ShippingConfig } from './features/shipping/calculator';
  * runtime overlay; see features/settings/db.ts.
  *
  * - storeName: also overridable per-environment via the STORE_NAME var (wrangler.jsonc)
- * - currency:  store-wide currency code; drives formatPrice(), new-product
- *              default, and checkout.
+ * - currency:  not here. It is a runtime setting; see features/currency.
  * - favicon:   replace public/favicon.svg and regenerate the favicon.ico fallback.
  */
 export interface SiteConfig {
   storeName: string;
-  currency: string;
   /**
    * IANA time zone (e.g. 'America/Los_Angeles', 'Europe/London', 'UTC') used to
    * display stored timestamps in the admin. Dates are stored as UTC; this only
@@ -128,7 +126,7 @@ export interface SiteConfig {
       invoiceExpiryMinutes: number;
       /**
        * BTC spot-price source for fiat→sats conversion (Lightning invoices are
-       * denominated in sats). `{currency}` is substituted with the store currency.
+       * denominated in sats). `{currency}` is substituted with the order's currency.
        * Default is Coinbase spot — no API key, supports the major fiat currencies.
        */
       rateUrl: string;
@@ -188,7 +186,6 @@ function deepMerge<T>(base: T, override: DeepPartial<T>): T {
 function defaultConfig(): SiteConfig {
   return {
     storeName: env.STORE_NAME ?? 'My Shop',
-    currency: 'usd', // store-wide currency (ISO 4217, lowercase)
     timeZone: env.TIME_ZONE ?? 'UTC', // setup/admin settings can override this at runtime
     features: {
       accounts: false, // magic-link customer login; needs AUTH_SECRET + email
@@ -272,18 +269,22 @@ export function getConfig(): SiteConfig {
 // Currency scaling lives in the dependency-free ./money module (so unit-tested
 // code can use it without the Cloudflare runtime). Re-exported here as the app's
 // single money entry point.
-export { currencyDecimals, minorUnitsPerMajor, toMinorUnits, toMajorUnits } from './money';
+export {
+  currencyDecimals,
+  minorUnitsPerMajor,
+  priceInputStep,
+  priceInputValue,
+  toMinorUnits,
+  toMajorUnits,
+} from './money';
 import { formatMoney } from './money';
 
 /**
- * Format integer minor units as a localized price string. Defaults to the store
- * currency; pass an explicit currency for historical records (e.g. an order
- * charged in a different currency). Single source of truth for money display.
+ * Format integer minor units as a price. Pass the store currency (requestCurrency)
+ * for live prices and the order's own currency for anything already paid. There is
+ * no default on purpose: it would show an old order in the wrong currency.
  */
-// Formatting itself lives in money.ts, which has no imports and so can be used
-// from pure code. This wrapper adds only the store-currency default, which is
-// the part that reads deployment vars.
-export function formatPrice(cents: number, currency: string = getConfig().currency): string {
+export function formatPrice(cents: number, currency: string): string {
   return formatMoney(cents, currency);
 }
 

@@ -16,11 +16,12 @@ import {
   FREE_SHIPPING_LABEL,
   type RatePricing,
   type ShippingConfig,
+  type ShippingZone,
   type WeightBand,
 } from './calculator.ts';
 import { CATCH_ALL, countryName, isCountryCode } from './countries.ts';
 import { toGrams, type WeightUnit } from './weight.ts';
-import { toMinorUnits } from '../../money.ts';
+import { priceInputValue, toMinorUnits } from '../../money.ts';
 
 export const SHIPPING_CONFIG_KEY = 'shipping_config';
 
@@ -39,7 +40,8 @@ export const SHIPPING_LIMITS = {
   zoneName: 60,
   rateLabel: 60,
   json: 64 * 1024,
-  amountMinorUnits: 999_999_999,
+  /** Stripe's 12-digit card limit. Nine digits would stop at 10 million rupiah. */
+  amountMinorUnits: 999_999_999_999,
 } as const;
 
 export interface RuntimeShippingRate {
@@ -678,20 +680,32 @@ export interface ShippingFormModel {
 let tokenSeq = 0;
 const nextToken = (prefix: string) => `${prefix}_${(tokenSeq += 1).toString(36)}`;
 
-function amountToValue(minor: number, currency: string): string {
-  const major = minor / 10 ** (currency ? decimalsFor(currency) : 2);
-  return String(major);
-}
-
-function decimalsFor(currency: string): number {
-  try {
-    return (
-      new Intl.NumberFormat('en-US', { style: 'currency', currency: currency.toUpperCase() })
-        .resolvedOptions().maximumFractionDigits ?? 2
-    );
-  } catch {
-    return 2;
-  }
+/** Same configuration with every amount passed through `convert`. */
+export function mapShippingAmounts<T extends { zones: ShippingZone[] }>(
+  config: T,
+  convert: (cents: number) => number,
+): T {
+  return {
+    ...config,
+    zones: config.zones.map((zone) => ({
+      ...zone,
+      freeOverCents: zone.freeOverCents == null ? null : convert(zone.freeOverCents),
+      rates: zone.rates.map((rate) => {
+        if (!('pricing' in rate)) return { ...rate, amountCents: convert(rate.amountCents) };
+        const pricing: RatePricing =
+          rate.pricing.type === 'weight'
+            ? {
+                ...rate.pricing,
+                bands: rate.pricing.bands.map((band) => ({
+                  ...band,
+                  amountCents: convert(band.amountCents),
+                })),
+              }
+            : { ...rate.pricing, amountCents: convert(rate.pricing.amountCents) };
+        return { ...rate, pricing };
+      }),
+    })),
+  };
 }
 
 /** Document → editable form model (for rendering an existing configuration). */
@@ -709,20 +723,20 @@ export function documentToForm(
       token: nextToken('z'),
       name: zone.name,
       countries: [...zone.countries],
-      freeOverValue: zone.freeOverCents == null ? '' : amountToValue(zone.freeOverCents, currency),
+      freeOverValue: zone.freeOverCents == null ? '' : priceInputValue(zone.freeOverCents, currency),
       rates: zone.rates.map((rate) => ({
         token: nextToken('r'),
         label: rate.label,
         mode: rate.pricing.type,
         amountValue:
-          rate.pricing.type !== 'weight' ? amountToValue(rate.pricing.amountCents, currency) : '',
+          rate.pricing.type !== 'weight' ? priceInputValue(rate.pricing.amountCents, currency) : '',
         bands:
           rate.pricing.type === 'weight'
             ? rate.pricing.bands.map((band) => ({
                 token: nextToken('b'),
                 upToValue: band.upToGrams == null ? '' : formatGrams(band.upToGrams, unit),
                 noMax: band.upToGrams == null,
-                amountValue: amountToValue(band.amountCents, currency),
+                amountValue: priceInputValue(band.amountCents, currency),
               }))
             : [],
       })),
@@ -751,7 +765,7 @@ export function migrationCandidate(
       token: nextToken('z'),
       name: zone.name ?? legacyZoneName(zone.countries, index),
       countries: [...zone.countries],
-      freeOverValue: zone.freeOverCents == null ? '' : amountToValue(zone.freeOverCents, currency),
+      freeOverValue: zone.freeOverCents == null ? '' : priceInputValue(zone.freeOverCents, currency),
       rates: zone.rates.map((rate) => ({
         token: nextToken('r'),
         label: rate.label,
@@ -759,16 +773,16 @@ export function migrationCandidate(
         amountValue:
           'pricing' in rate
             ? rate.pricing.type !== 'weight'
-              ? amountToValue(rate.pricing.amountCents, currency)
+              ? priceInputValue(rate.pricing.amountCents, currency)
               : ''
-            : amountToValue(rate.amountCents, currency),
+            : priceInputValue(rate.amountCents, currency),
         bands:
           'pricing' in rate && rate.pricing.type === 'weight'
             ? rate.pricing.bands.map((band) => ({
                 token: nextToken('b'),
                 upToValue: band.upToGrams == null ? '' : String(band.upToGrams),
                 noMax: band.upToGrams == null,
-                amountValue: amountToValue(band.amountCents, currency),
+                amountValue: priceInputValue(band.amountCents, currency),
               }))
             : [],
       })),
