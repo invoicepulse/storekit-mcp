@@ -1,5 +1,7 @@
 # Deployment flow and free-plan limits on Cloudflare
 
+A real deploy of the store is written up in [free-plan-deploy.md](free-plan-deploy.md). These notes came before it and before the move to minshop, which keeps photos in R2.
+
 Checked 27 December 2026 by one research agent. A planned second check of these claims did not run, so open the source before you rely on one. **Key** marks a fact that would change the design if it were wrong.
 
 ## Summary
