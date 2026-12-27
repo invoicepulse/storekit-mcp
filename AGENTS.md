@@ -48,6 +48,7 @@ For the next chats:
 - **Add `?design=<id>` to any address in `npm run dev`** to see a design without saving it. Stop the dev server before you run tests or a build in the same folder: they clear its package cache, and it starts returning errors.
 - **Not tested yet:** that a switch clears the cached pages on real Cloudflare. Local Wrangler cannot do it, so Task 4's deployment is the first chance to check.
 - **The demo products have no photos**, so every design looks plain until a merchant adds some.
+- **GitHub's checks never start in this repo**: every run so far, Dependabot's included, failed at startup. Until that is solved, run `npm run verify` yourself before you merge.
 
 ### Task 3: Run the store from an AI assistant
 
