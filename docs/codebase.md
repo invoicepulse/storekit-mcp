@@ -11,7 +11,7 @@ recipes, and the traps.
 ## The loop (run this constantly)
 
 ```sh
-nvm use 22         # REQUIRED — the supported toolchain runs on Node 22
+nvm use 22         # REQUIRED: Wrangler needs Node 22.19 or later
 npm run verify     # complete storefront + D1 + MCP green/red gate
 ```
 
@@ -53,10 +53,10 @@ version `0.0.1`, so use it for working loops, not as the basis of a test gate.
 Use the narrowest customization surface that fits the change:
 
 1. **Admin → Settings** for runtime settings: store identity, time zone,
-   storefront toggles, payment rails, email, bot protection, and search. These
+   currency, storefront toggles, payment rails, email, bot protection, and search. These
    values live in D1 and apply without a deploy.
-2. **`src/store.config.ts`** for versioned, build-time settings: currency,
-   shipping zones and rates, image dimensions, order numbering, and
+2. **`src/store.config.ts`** for versioned, build-time settings: starting
+   shipping rates (in US cents), image dimensions, order numbering, and
    template-only features. Override only changed keys; never customize
    `src/config.ts` defaults directly.
 3. **`src/themes/<theme>/tokens.css`** for brand colors, fonts, surfaces, and
@@ -140,8 +140,9 @@ To swap/add a provider, write one adapter file + wire the factory:
 3. **Config has two layers.** Operational settings live in the D1 settings table
    and are managed through the admin. Data-coupled defaults live in `config.ts`
    and are overridden by clones in `store.config.ts`. Read effective values
-   through the existing settings/config helpers. Currency remains build-time
-   and store-wide.
+   through the existing settings/config helpers. The store currency is a runtime
+   setting: write it only through `setStoreCurrency()`, which refuses once
+   products, orders or open checkouts exist (ADR 0002).
 4. **Provider-agnostic core.** `checkout.ts` / `webhook.ts` / shipping never
    import a vendor SDK directly — only the ports. Vendor code stays in adapters.
 5. **Admin is fail-closed.** In production, if nothing is configured the admin is
@@ -150,9 +151,12 @@ To swap/add a provider, write one adapter file + wire the factory:
 6. **Migrations are additive.** Numbered files in `migrations/`, `CREATE TABLE IF
    NOT EXISTS` / `ALTER TABLE ADD COLUMN`. Never edit an applied migration; never
    `DROP` destructively.
-7. **Money is integer minor units** (cents) end to end; format only at the edge
-   via `formatPrice()`. Use `toMajorUnits()` / `minorUnitsPerMajor()` for
-   currency math (handles JPY/BHD, not just 2-decimal).
+7. **Money is integer minor units, as Stripe counts them,** end to end: 1999 is
+   $19.99, 1000 is ¥1,000, 5120 is KWD 5.120. The scale comes from the table in
+   `src/money.ts`, never from `Intl` (its decimals follow the runtime's ICU data
+   and disagree with Stripe for 14 currencies), and never from a literal 100.
+   Format at the edge with `formatPrice(amount, currency)`: `requestCurrency()`
+   for live prices, the order's own currency for anything paid.
 8. **Tests stay pure.** A `*.test.ts` must NOT import `cloudflare:workers` (vitest
    can't load it). Keep DB/env logic out of unit-tested modules — pass `db` and
    secrets as params (see `lightning/rate.ts`, `auth/session.ts`).
@@ -221,7 +225,7 @@ To swap/add a provider, write one adapter file + wire the factory:
 
 These cost afternoons. Most are in the README "Gotchas" section too.
 
-- **Node ≥ 22.12** (`nvm use 22`). Use Node 22 (the tested/supported release line).
+- **Node ≥ 22.19** (`nvm use 22`), which Wrangler 4.177 requires. Use Node 22 (the tested/supported release line).
 - **Bare `<` / `<=` in an Astro `{expression}`** parses as a tag open → a
   misleading "Unable to assign attributes when using <> Fragment shorthand"
   error. Fix: flip operands (`0 >= x`), use `!==`, or compute the boolean in

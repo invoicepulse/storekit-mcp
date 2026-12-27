@@ -80,7 +80,7 @@ A few decisions in here are worth reading even if you never deploy a store:
 
 ## Quick start (local)
 
-> **Requires Node ≥ 22.12** — use Node 22, the tested/supported release line.
+> **Requires Node ≥ 22.19** — use Node 22, the tested/supported release line.
 
 ```sh
 npm install
@@ -376,7 +376,7 @@ npm run db:migrate:remote     # production
 
 Most settings are **runtime** — changed in **`/admin/settings`**, stored in a D1 `settings` table, applied instantly, no redeploy. Secret keys are stored in the same table **AES-256-GCM-encrypted** under the `SECRETS_KEK` Worker secret (write-only from the UI, never echoed back), which is what makes an instance fully configurable — and clonable — from the dashboard:
 
-- **General** — store name.
+- **General** — store name, time zone, and currency. The currency locks once the store has products or orders, because every stored price is in it.
 - **Features** — cart/checkout, "Buy now", discounts, tax, customer accounts, shipping, and upload optimization.
 - **Images** — original delivery or responsive Cloudflare on-demand transformations.
 - **Payments** — one card per rail (Stripe / Lightning / OpenNode / Demo): its on/off toggle, config (node URLs, default rail), and keys.
@@ -388,12 +388,11 @@ A few **data-coupled** settings stay build-time (change + `npm run deploy`):
 
 | Setting | Where | Effect |
 |---|---|---|
-| Currency | `currency` in `src/store.config.ts` | One store-wide currency — prices are stored as integer minor-units bound to it, so it can't safely flip at runtime |
 | Image width | `images.maxWidth` in `src/store.config.ts` | Maximum width used when image optimization is enabled in Admin |
 | Order number | `orderNumber.{offset,step,randomStep}` in `src/store.config.ts` | Friendly customer-facing number derived from the internal id (e.g. `#1000`). `step` spaces them out; `randomStep` adds jitter to obscure the count (keep `step > randomStep`). The URL/security uses the random `public_id`, not this number |
 | Favicon | replace `public/favicon.svg` and regenerate `public/favicon.ico` | Browser tab icon with a legacy-client fallback |
 
-Change a value, then `npm run deploy`. Currency uses `Intl.NumberFormat`, so `usd → $`, `eur → €`, `gbp → £`, `jpy → ¥` (decimals handled per-currency).
+Change a value, then `npm run deploy`.
 
 ### Optional upload optimization
 
@@ -528,7 +527,7 @@ These generate the `bg-brand` / `border-brand` / `text-accent` utilities used ac
 
 Collected while building (the kind of thing that costs an afternoon):
 
-- **Node ≥ 22.12 required** — use Node 22, the tested/supported release line.
+- **Node ≥ 22.19 required** — use Node 22, the tested/supported release line.
 - **Bindings via `import { env } from 'cloudflare:workers'`** — `Astro.locals.runtime.env` was removed in Astro v6.
 - **No `main` / `assets` in `wrangler.jsonc`** — the Cloudflare adapter supplies the worker entry itself; setting `main` breaks a clean build.
 - **CSRF is on by default** — Astro rejects cross-origin form POSTs (403). Real browsers send `Origin` and pass; only scripted requests need to set it.
@@ -643,6 +642,8 @@ Each product is self-describing — `id` is the prefixed public ID (`prod_…`; 
   "image": "https://…/images/products/merino-wool-beanie.webp",
   "url": "https://…/products/merino-wool-beanie" }
 ```
+
+`amount` is the price as people write it. `cents`, and every field ending in `_cents`, counts the currency's smallest unit as Stripe does: 3200 is $32.00, 1000 is ¥1,000, and 5120 is KWD 5.120.
 
 `POST /api/checkout` recalculates price and stock from D1. Item selectors are the catalog's public IDs: `product_id` (`prod_…`) is canonical, with `slug` accepted as a documented convenience; `variant_id` (`var_…`) and `extra_ids` (`["xtra_…"]`) come from the product detail route. **Numeric IDs are rejected with 400** (including the legacy numeric `extras` array). Set `method` to one of the values returned by `GET /api/checkout`; omitting it uses the default. Stripe and OpenNode return `flow: "redirect"` with a hosted `checkout_url`. Lightning returns `flow: "invoice"`, a browser/QR fallback in `checkout_url`, and a directly payable BOLT11 invoice:
 
