@@ -15,31 +15,31 @@ const BUYER = { email: 'buyer@example.com', name: 'Test Buyer', line1: '1 Test S
 
 /**
  * `total` is two of the product with standard shipping, `cart` one and two of it with the
- * add-on. `plain` is the price without a
- * currency sign, as the edit form and the page's structured data give it.
+ * add-on. `plain` and `plainTotal` have no currency sign, as in the edit and refund forms,
+ * the page's structured data and the order export.
  */
 const STORES = [
   {
     code: 'usd', typed: '19.99', extraTyped: '0.50',
     unit: 1999, withExtra: 2049, standard: 500, express: 1500,
-    price: '$19.99', major: 19.99, plain: '19.99', extraPrice: '$0.50', total: '$44.98', cart: ['$20.49', '$40.98'], symbol: '$',
+    price: '$19.99', major: 19.99, plain: '19.99', extraPrice: '$0.50', total: '$44.98', plainTotal: '44.98', cart: ['$20.49', '$40.98'], symbol: '$',
   },
   {
     code: 'jpy', typed: '1000', extraTyped: '50',
     unit: 1000, withExtra: 1050, standard: 500, express: 1500,
-    price: '¥1,000', major: 1000, plain: '1000', extraPrice: '¥50', total: '¥2,500', cart: ['¥1,050', '¥2,100'], symbol: '¥',
+    price: '¥1,000', major: 1000, plain: '1000', extraPrice: '¥50', total: '¥2,500', plainTotal: '2500', cart: ['¥1,050', '¥2,100'], symbol: '¥',
   },
   {
     code: 'kwd', typed: '5.120', extraTyped: '0.500',
     unit: 5120, withExtra: 5620, standard: 5000, express: 15_000,
-    price: `KWD${NBSP}5.120`, major: 5.12, plain: '5.120', extraPrice: `KWD${NBSP}0.500`, total: `KWD${NBSP}15.240`, cart: [`KWD${NBSP}5.620`, `KWD${NBSP}11.240`], symbol: `KWD${NBSP}`,
+    price: `KWD${NBSP}5.120`, major: 5.12, plain: '5.120', extraPrice: `KWD${NBSP}0.500`, total: `KWD${NBSP}15.240`, plainTotal: '15.240', cart: [`KWD${NBSP}5.620`, `KWD${NBSP}11.240`], symbol: `KWD${NBSP}`,
   },
   {
     // Node's Intl gives the rupiah no decimals but Stripe counts two, so trusting Intl
     // here would charge a 50,000 IDR product as 500.
     code: 'idr', typed: '50000', extraTyped: '500',
     unit: 5_000_000, withExtra: 5_050_000, standard: 5_000_000, express: 15_000_000,
-    price: `IDR${NBSP}50,000`, major: 50_000, plain: '50000.00', extraPrice: `IDR${NBSP}500`, total: `IDR${NBSP}150,000`, cart: [`IDR${NBSP}50,500`, `IDR${NBSP}101,000`], symbol: `IDR${NBSP}`,
+    price: `IDR${NBSP}50,000`, major: 50_000, plain: '50000.00', extraPrice: `IDR${NBSP}500`, total: `IDR${NBSP}150,000`, plainTotal: '150000.00', cart: [`IDR${NBSP}50,500`, `IDR${NBSP}101,000`], symbol: `IDR${NBSP}`,
   },
 ];
 
@@ -194,6 +194,13 @@ async function runStore(store) {
       product.extraId = extra.public_id;
     });
 
+    await check('the currency is refused once there are products', async () => {
+      const res = await saveSettings({ _action: 'save_currency', currency: 'eur' });
+      assert.equal(res.status, 400);
+      assert.match(await res.text(), new RegExp(`products priced in .*\\(${store.code.toUpperCase()}\\)`));
+      assert.equal(await savedCurrency(), store.code);
+    });
+
     await check(`the catalog, product page and llms.txt show ${store.price}`, async () => {
       assertPrices(visibleText(await page('/')), [store.price], store.symbol);
       const html = await page(`/products/${product.slug}`);
@@ -233,6 +240,9 @@ async function runStore(store) {
       assert.equal(body.checkout_url, `https://checkout.stripe.com/c/pay/${session.id}`);
       assert.deepEqual([body.currency, body.subtotal_cents], [store.code.toUpperCase(), store.unit * 2]);
       assert.deepEqual(sessionAmounts(session.form), expectedSession(store, store.unit, 2));
+      const status = JSON.parse(await page(new URL(body.order_status_url).pathname));
+      assert.deepEqual([status.status, status.currency], ['confirming', store.code.toUpperCase()]);
+      assert.equal(status.items[0].price_cents, store.unit);
     });
 
     await check(`the cart with an add-on shows ${store.cart[0]} and asks Stripe for ${store.withExtra}`, async () => {
@@ -287,6 +297,21 @@ async function runStore(store) {
         assertPrices(visibleText(await page(path)), [store.total], store.symbol);
       }
       assert.match(visibleText(await page(orderPage)), new RegExp(`Total: ${store.total.replace(/[$.]/g, '\\$&')}`));
+    });
+
+    await check(`a refund typed as ${store.plain} is recorded and exported as ${store.price}`, async () => {
+      const publicId = session.form.get('metadata[public_id]');
+      const res = await post(`/api/admin/orders/${publicId}`, { _action: 'record_refund', amount: store.plain });
+      assert.doesNotMatch(res.headers.get('location') ?? '', /error=/);
+      const refunded = await db
+        .prepare('SELECT refunded_cents FROM orders WHERE public_id = ?')
+        .bind(publicId)
+        .first('refunded_cents');
+      assert.equal(refunded, store.unit);
+      assertPrices(visibleText(await page(`/admin/orders/${publicId}`)), [store.price, store.total], store.symbol);
+      const [, row] = (await page('/admin/orders/export.csv')).split('\r\n');
+      const cells = row.split(',');
+      assert.deepEqual([cells[9], cells[10], cells[13]], [store.plainTotal, store.code.toUpperCase(), store.plain]);
     });
 
     await check(`demo checkout ends in an order for ${store.total}`, async () => {

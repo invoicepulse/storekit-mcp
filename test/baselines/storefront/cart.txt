@@ -90,7 +90,7 @@ cache-control: private, no-store
 <input type="number" name="qty" min="0" max="99" value="1" aria-label="Quantity" class="w-14 border-b border-line bg-transparent py-1 text-center tabular-nums focus:border-brand focus:outline-none">
 <button type="submit" class="text-xs uppercase tracking-widest text-faint hover:text-brand">Update</button>
 </form>
-<span class="w-20 text-right tabular-nums">$10.02</span>
+<span class="min-w-20 text-right tabular-nums">$10.02</span>
 <form method="POST" action="/api/cart" class="flex items-center">
 <input type="hidden" name="_action" value="remove">
 <input type="hidden" name="key" value="prod_<id>">
