@@ -12,8 +12,14 @@ const STORES = [
   { code: 'usd', cents: 1999, price: '$19.99', next: 2500, nextPrice: '$25.00', net: '$16.99', refunded: '$3.00', other: 'kwd', otherPaid: 'KWD 9,000.000', otherRefunded: 'KWD 0.300' },
 ];
 
+/** Every input field that takes money, however deep it sits in the schema. */
+const amountFields = (schema) =>
+  Object.entries(schema && typeof schema === 'object' ? schema : {}).flatMap(([key, value]) =>
+    key.endsWith('_cents') ? [[key, value]] : amountFields(value),
+  );
+
 /** Prices in stores that count money differently: whole yen, thousandths of a dinar, cents. */
-export default async function prices({ call: callRaw, refuse: refuseRaw, db, check }) {
+export default async function prices({ call: callRaw, refuse: refuseRaw, rpc, open, token, db, check }) {
   const call = async (name, args) => plain(await callRaw(name, args));
   const refuse = async (name, args) => plain(await refuseRaw(name, args));
   const products = async () => (await db.prepare('SELECT * FROM products ORDER BY id').all()).results;
@@ -43,6 +49,19 @@ export default async function prices({ call: callRaw, refuse: refuseRaw, db, che
     ]);
     return publicId;
   }
+
+  await check('every amount a tool takes is explained as Stripe counts it', async () => {
+    const { result } = await rpc('tools/list', {}, { token, session: await open(token) });
+    const explained = result.tools.flatMap(({ name, inputSchema }) =>
+      amountFields(inputSchema).map(([field, { description }]) => {
+        assert.match(description ?? '', /as Stripe counts it: .*KWD 5\.120.*ISK 500/, `${name}: ${field}`);
+        return `${name}.${field}`;
+      }),
+    );
+    for (const field of ['create_product.price_cents', 'save_shipping_rate.amount_cents', 'update_shipping_zone.free_over_cents']) {
+      assert.ok(explained.includes(field), `${field} was not found`);
+    }
+  });
 
   for (const store of STORES) {
     const { code, cents, price, next, nextPrice, net, refunded, other, otherPaid, otherRefunded } = store;
@@ -144,4 +163,25 @@ export default async function prices({ call: callRaw, refuse: refuseRaw, db, che
 
   await clearStore();
   await setStoreCurrency(db, 'usd');
+
+  await check('a currency changed while a product is being saved is explained, and nothing is saved', async () => {
+    // Acts at the moment of the insert: the store now sells in dinars, so no row is written.
+    // That is what the insert's own check does when Admin saved a new currency just before.
+    await db
+      .prepare(
+        `CREATE TRIGGER currency_changed BEFORE INSERT ON products BEGIN
+           UPDATE settings SET value = 'kwd' WHERE key = 'currency';
+           SELECT RAISE(IGNORE);
+         END`,
+      )
+      .run();
+    try {
+      const reason = await refuse('create_product', { name: 'Mug', price_cents: 1999 });
+      assert.match(reason, /Nothing was saved\. This store sells in Kuwaiti Dinar \(KWD\), not usd/);
+      assert.deepEqual(await products(), []);
+    } finally {
+      await db.prepare('DROP TRIGGER currency_changed').run();
+      await setStoreCurrency(db, 'usd');
+    }
+  });
 }

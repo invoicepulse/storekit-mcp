@@ -72,8 +72,8 @@ async function describe(rowId: number, context: OperationContext) {
 }
 
 /** Refuse a price the store could not charge, or one worked out in another currency. */
-function checkPrice(settings: StoreSettings, price: { price_cents?: number; currency?: string }) {
-  const problem = priceProblem(settings.currency, price);
+function checkPrice(storeCurrency: string, price: { price_cents?: number; currency?: string }) {
+  const problem = priceProblem(storeCurrency, price);
   if (problem) throw new OperatorError(problem);
 }
 
@@ -129,7 +129,7 @@ export const productsOperations: Operations<
 
   async create_product(input, context) {
     const settings = await getStoreSettings(env.DB);
-    checkPrice(settings, input);
+    checkPrice(settings.currency, input);
     const fields = checked(
       {
         name: input.name,
@@ -146,7 +146,13 @@ export const productsOperations: Operations<
     const categories = await categoryRows(input.category_ids);
 
     const slug = await uniqueSlug(env.DB, input.slug?.trim() || fields.name);
-    const rowId = await createProduct(env.DB, { ...fields, slug, image_key: null });
+    const rowId = await createProduct(env.DB, { ...fields, slug, image_key: null }).catch(
+      async (err) => {
+        // It refuses a price in a currency Admin has changed since it was read above.
+        checkPrice(await getStoreCurrency(env.DB), { currency: settings.currency });
+        throw err;
+      },
+    );
     if (categories?.length) await setProductCategories(env.DB, rowId, categories);
     await reindex(rowId);
     const product = (await getProduct(env.DB, rowId))!;
@@ -158,7 +164,7 @@ export const productsOperations: Operations<
       findProduct(input.id),
       getStoreSettings(env.DB),
     ]);
-    checkPrice(settings, input);
+    checkPrice(settings.currency, input);
     const fields = checked(
       {
         name: input.name ?? current.name,

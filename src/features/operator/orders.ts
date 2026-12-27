@@ -18,7 +18,7 @@ export const ordersOperations: Operations<'fulfill_order'> = {
     const order = publicId ? await getOrderByPublicId(env.DB, publicId) : null;
     if (!publicId || !order) throw new OperatorError(`No order with id ${id}.`);
 
-    saved(
+    const { email } = saved(
       await shipOrder(
         env.DB,
         order.id,
@@ -27,14 +27,16 @@ export const ordersOperations: Operations<'fulfill_order'> = {
         await getSetting(env.DB, 'store_url'),
       ),
     );
+    const willEmail =
+      !!order.email &&
+      shouldSendCustomerOrderEmail(order.payment_method) &&
+      (await getEmailProvider()) !== null;
     return {
       data: {
         fulfilled: publicId,
         reference: publicIdToken(publicId, 'order') ?? publicId,
-        customer_emailed:
-          !!order.email &&
-          shouldSendCustomerOrderEmail(order.payment_method) &&
-          (await getEmailProvider()) !== null,
+        // A notice for an order that is never emailed waits in the queue too, to be skipped.
+        customer_email: email === 'queued' && !willEmail ? 'not_sent' : email,
       },
     };
   },

@@ -124,7 +124,9 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
       assert.deepEqual(await charged('DE', { label, quantity: 2 }), ['Parcel', 800, 2800]);
       assert.match((await order('DE', { label, quantity: 3 })).error, /Unknown shipping_label/);
       const packed = await call('update_shipping', { package_weight_grams: 150 });
-      assert.deepEqual(packed, { enabled: true, package_weight_grams: 150 });
+      const { enabled, package_weight_grams, zones } = await call('get_shipping');
+      assert.deepEqual(packed, { enabled, package_weight_grams, zones });
+      assert.deepEqual([enabled, package_weight_grams], [true, 150]);
       assert.deepEqual(await charged('DE', { label }), ['Parcel', 800, 1800]);
     });
 

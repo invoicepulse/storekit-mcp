@@ -3,9 +3,10 @@ import { z } from 'zod';
 import { SHIPPING_LIMITS } from '../../../src/features/shipping/settings';
 import { MAX_WEIGHT_GRAMS } from '../../../src/features/shipping/weight';
 import { CREATE, DELETE, READ, UPDATE } from '../annotations';
+import { AMOUNT_UNIT, PRICE_UNIT } from '../money';
 import { runInStorefront } from '../storefront';
 
-const MONEY = 'in minor units of the store currency (500 is $5.00 in USD, but ¥500 in JPY)';
+const CHECK_AMOUNTS = 'Check that the amounts returned are the ones you meant.';
 
 const zoneName = z.string().min(1).describe('Name of the zone, from get_shipping. Case does not matter');
 const rateLabel = z.string().min(1).describe('Label of the rate, from get_shipping. Case does not matter');
@@ -31,20 +32,20 @@ const freeOver = z
 
 const pricing = z
   .discriminatedUnion('type', [
-    z.object({
+    z.strictObject({
       type: z.enum(['flat', 'pickup']),
-      amount_cents: amount.describe(`Price per order, ${MONEY}. 0 is free`),
+      amount_cents: amount.describe(`Price per order, ${PRICE_UNIT}. 0 is free`),
     }),
-    z.object({
+    z.strictObject({
       type: z.literal('weight'),
       bands: z
         .array(
-          z.object({
+          z.strictObject({
             up_to_grams: grams
               .min(1)
               .nullable()
               .describe('Heaviest order this price covers. null, on the last band only, means no limit'),
-            amount_cents: amount.describe(`Price per order, ${MONEY}`),
+            amount_cents: amount.describe(`Price per order, ${PRICE_UNIT}`),
           }),
         )
         .min(1)
@@ -65,12 +66,12 @@ export function registerShippingTools(server: McpServer, env: Env): void {
         'How the store ships: whether shipping is on, and its zones. A zone is a group of ' +
         'countries with its own rates. A shopper is offered the rates of the zone that lists ' +
         'their country, or else those of the "*" zone (the rest of the world). With neither, they ' +
-        `cannot order physical goods. Amounts are ${MONEY}. source is "build-time" while the ` +
+        `cannot order physical goods. ${AMOUNT_UNIT} source is "build-time" while the ` +
         'store still uses the zones it was deployed with, and "admin" once a change has been ' +
         'saved here or in Admin. products_without_weight counts active products that need ' +
         'shipping and have no weight, so rates priced by weight are not offered for them. If ' +
         'problem is set, checkout is blocked for physical goods: tell the merchant.',
-      inputSchema: {},
+      inputSchema: z.strictObject({}),
       annotations: READ,
     },
     () => runInStorefront(env, 'get_shipping', {}),
@@ -82,13 +83,15 @@ export function registerShippingTools(server: McpServer, env: Env): void {
       description:
         'Turn shipping on or off, or set the packaging weight. Only the fields you pass change. ' +
         'With shipping off, shoppers can still order physical goods, but checkout asks for no ' +
-        'address and charges nothing for delivery. Turning it on needs at least one zone.',
-      inputSchema: {
+        'address and charges nothing for delivery. Turning it on needs at least one zone. Returns ' +
+        'the zones too: with shipping on, their rates are what shoppers pay. The first change saves ' +
+        'the built-in rates as the store\'s own, and they then keep their numbers if the currency changes.',
+      inputSchema: z.strictObject({
         enabled: z.boolean().optional(),
         package_weight_grams: grams
           .optional()
           .describe('Box and padding, in grams. Added once per order for rates priced by weight'),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_shipping', args),
@@ -101,15 +104,15 @@ export function registerShippingTools(server: McpServer, env: Env): void {
         'Add a shipping zone. If shipping is on, shoppers in its countries are offered its rates ' +
         'straight away. A country can be in one zone only. A zone offers at most 5 options at ' +
         'checkout, and free shipping counts as one. If every rate in a zone is priced by weight, ' +
-        'every active product that ships needs a weight.',
-      inputSchema: {
+        `every active product that ships needs a weight. ${CHECK_AMOUNTS}`,
+      inputSchema: z.strictObject({
         name: z.string().min(1).describe('For the merchant, such as "Europe". Shoppers do not see it'),
         countries,
-        rates: z.array(z.object({ label: newLabel, pricing })).min(1),
+        rates: z.array(z.strictObject({ label: newLabel, pricing })).min(1),
         free_over_cents: freeOver.describe(
-          `Offer free shipping once the items add up to this, ${MONEY}. Omit or null for none`,
+          `Offer free shipping once the items add up to this, ${PRICE_UNIT}. Omit or null for none`,
         ),
-      },
+      }),
       annotations: CREATE,
     },
     (args) => runInStorefront(env, 'create_shipping_zone', args),
@@ -121,8 +124,8 @@ export function registerShippingTools(server: McpServer, env: Env): void {
       description:
         'Rename a shipping zone, or change its countries or free-shipping threshold. Only the ' +
         'fields you pass change. Its rates are changed with save_shipping_rate and ' +
-        'delete_shipping_rate.',
-      inputSchema: {
+        `delete_shipping_rate. ${CHECK_AMOUNTS}`,
+      inputSchema: z.strictObject({
         name: zoneName,
         new_name: z.string().min(1).optional(),
         countries: countries
@@ -132,9 +135,9 @@ export function registerShippingTools(server: McpServer, env: Env): void {
               'just ["*"] for the rest of the world',
           ),
         free_over_cents: freeOver.describe(
-          `Offer free shipping once the items add up to this, ${MONEY}. null switches it off`,
+          `Offer free shipping once the items add up to this, ${PRICE_UNIT}. null switches it off`,
         ),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_shipping_zone', args),
@@ -148,7 +151,7 @@ export function registerShippingTools(server: McpServer, env: Env): void {
         'offered the rates of the "*" zone, or cannot order physical goods if there is none. ' +
         'Orders already placed keep their shipping details. The last zone can only be deleted ' +
         'while shipping is off. This cannot be undone.',
-      inputSchema: { name: zoneName },
+      inputSchema: z.strictObject({ name: zoneName }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'delete_shipping_zone', args),
@@ -159,13 +162,13 @@ export function registerShippingTools(server: McpServer, env: Env): void {
     {
       description:
         'Add a rate to a shipping zone, or change the price of the one that already has this ' +
-        'label. Shoppers see the label and price at checkout.',
-      inputSchema: {
+        `label. Shoppers see the label and price at checkout. ${CHECK_AMOUNTS}`,
+      inputSchema: z.strictObject({
         zone: zoneName,
         label: newLabel,
         new_label: z.string().min(1).optional().describe('Renames an existing rate'),
         pricing,
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'save_shipping_rate', args),
@@ -178,7 +181,7 @@ export function registerShippingTools(server: McpServer, env: Env): void {
         'Permanently delete one rate from a shipping zone, so shoppers are no longer offered it. ' +
         "The zone's other rates stay, and orders already placed with this one keep it. The only " +
         'rate in a zone cannot be deleted. This cannot be undone.',
-      inputSchema: { zone: zoneName, label: rateLabel },
+      inputSchema: z.strictObject({ zone: zoneName, label: rateLabel }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'delete_shipping_rate', args),

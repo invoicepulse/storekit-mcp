@@ -37,7 +37,7 @@ export function registerPageTools(server: McpServer, env: Env): void {
       description:
         'List every content page (About, Shipping, Privacy and so on), drafts included, last ' +
         'changed first. in_menus says which menus link to it. The text is left out; get_page has it.',
-      inputSchema: {},
+      inputSchema: z.strictObject({}),
       annotations: READ,
     },
     () => runInStorefront(env, 'list_pages', {}),
@@ -49,7 +49,7 @@ export function registerPageTools(server: McpServer, env: Env): void {
       description:
         'Get one content page with its Markdown text. Its url only opens for shoppers while ' +
         'published is true.',
-      inputSchema: { id },
+      inputSchema: z.strictObject({ id }),
       annotations: READ,
     },
     (args) => runInStorefront(env, 'get_page', args),
@@ -63,13 +63,13 @@ export function registerPageTools(server: McpServer, env: Env): void {
         'published is true. Nothing in the store links to a new page: once it is published, add it ' +
         'to a menu with add_menu_item so shoppers can find it. If the text uses an image that is ' +
         'not in the media library, the page is saved as a draft and warning says so.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         title,
         body_markdown: body,
         slug,
         layout: layout.describe(`${layoutHints} ${DEFAULT_PAGE_LAYOUT} if omitted.`),
         published: z.boolean().optional().describe('true puts it online straight away'),
-      },
+      }),
       annotations: CREATE,
     },
     (args) => runInStorefront(env, 'create_page', args),
@@ -82,7 +82,7 @@ export function registerPageTools(server: McpServer, env: Env): void {
         'Change, publish or unpublish a content page. Only the fields you pass change. ' +
         'body_markdown replaces the whole text, so read it with get_page first. A draft is not ' +
         'published while an image in its text is missing from the media library; warning says so.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         id,
         title: title.optional(),
         body_markdown: body,
@@ -94,7 +94,7 @@ export function registerPageTools(server: McpServer, env: Env): void {
           .boolean()
           .optional()
           .describe('true puts it online; false hides the page and any menu link to it'),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_page', args),
@@ -108,7 +108,7 @@ export function registerPageTools(server: McpServer, env: Env): void {
         'library. Menu links to it stop showing, and if it was the home page, the product list ' +
         'shows there instead. This cannot be undone; to only hide a page, use update_page with ' +
         'published false.',
-      inputSchema: { id },
+      inputSchema: z.strictObject({ id }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'delete_page', args),

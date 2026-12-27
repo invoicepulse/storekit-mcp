@@ -103,10 +103,10 @@ export function registerOrderTools(server: McpServer, env: Env): void {
         'List orders, newest first, one page at a time. Each order id is its ord_… public ID ' +
         '(or a preserved legacy public ID); reference is the customer-facing order reference. ' +
         AMOUNT_UNIT,
-      inputSchema: {
+      inputSchema: z.strictObject({
         limit: z.number().int().min(1).max(200).default(50),
         offset: z.number().int().nonnegative().default(0),
-      },
+      }),
       annotations: READ,
     },
     async ({ limit, offset }) =>
@@ -128,7 +128,7 @@ export function registerOrderTools(server: McpServer, env: Env): void {
         'what was recorded by hand; order.refunded_cents is their sum, capped at the order ' +
         'total. Each refund amount_cents is a delta, not a running total, and is negative ' +
         `for a correction. ${AMOUNT_UNIT}`,
-      inputSchema: { id: z.string().min(1).describe('ord_… public ID (or legacy public ID)') },
+      inputSchema: z.strictObject({ id: z.string().min(1).describe('ord_… public ID (or legacy public ID)') }),
       annotations: READ,
     },
     async ({ id }) => {
@@ -151,7 +151,7 @@ export function registerOrderTools(server: McpServer, env: Env): void {
       description:
         'Store totals: number of orders, net revenue and refunds. The money covers only ' +
         'orders paid in the store currency.',
-      inputSchema: {},
+      inputSchema: z.strictObject({}),
       annotations: READ,
     },
     async () => {
@@ -172,7 +172,7 @@ export function registerOrderTools(server: McpServer, env: Env): void {
       description:
         'Orders + net revenue per day for the last N days (UTC). The money covers only ' +
         'orders paid in the store currency.',
-      inputSchema: { days: z.number().int().min(1).max(90).default(14) },
+      inputSchema: z.strictObject({ days: z.number().int().min(1).max(90).default(14) }),
       annotations: READ,
     },
     async ({ days }) => {
@@ -191,13 +191,15 @@ export function registerOrderTools(server: McpServer, env: Env): void {
       description:
         'Mark an order fulfilled (shipped) by its ord_… public ID (legacy public IDs are ' +
         'also accepted), with optional carrier + tracking number. The customer is emailed that ' +
-        'it is on its way when email is set up in Admin; customer_emailed says whether. Refused ' +
-        'while a shipping label for the order is being bought.',
-      inputSchema: {
+        'it is on its way, once per order. customer_email says what happened: sent; sent_before, ' +
+        'so a tracking number added now was saved but not emailed; queued, to be tried again; or ' +
+        'not_sent, because email is off in Admin, the order has no address or it is a demo ' +
+        'order. Refused while a shipping label for the order is being bought.',
+      inputSchema: z.strictObject({
         id: z.string().min(1).describe('ord_… public ID (or legacy public ID)'),
         carrier: z.string().optional(),
         tracking_number: z.string().optional(),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'fulfill_order', args),

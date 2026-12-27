@@ -55,10 +55,10 @@ export function registerImageTools(server: McpServer, env: Env): void {
       description:
         'List the store’s image library, newest first, one page at a time, with where each image ' +
         'is used. path is what to write in page and product text: ![alt](path).',
-      inputSchema: {
+      inputSchema: z.strictObject({
         limit: z.number().int().min(1).max(MEDIA_PAGE_SIZE).default(24),
         offset: z.number().int().nonnegative().default(0),
-      },
+      }),
       annotations: READ,
     },
     (args) => runInStorefront(env, 'list_media', args),
@@ -71,7 +71,7 @@ export function registerImageTools(server: McpServer, env: Env): void {
         'Add an image to the library, for a page, the logo or later use. Pass url or ' +
         'data_base64. JPEG, PNG, WebP or GIF, up to 5 MB. Shoppers see it once something uses it. ' +
         'For a product photo, use add_product_image.',
-      inputSchema: source,
+      inputSchema: z.strictObject(source),
       // A url makes this Worker fetch something from the internet.
       annotations: { ...CREATE, openWorldHint: true },
     },
@@ -87,7 +87,7 @@ export function registerImageTools(server: McpServer, env: Env): void {
       description:
         'Permanently delete one image from the library. Refused while a product, page or the logo ' +
         'uses it, in a gallery or in text; the answer says where. This cannot be undone.',
-      inputSchema: { id: z.string().min(1).describe('med_… public ID from list_media') },
+      inputSchema: z.strictObject({ id: z.string().min(1).describe('med_… public ID from list_media') }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'delete_media', args),
@@ -100,12 +100,12 @@ export function registerImageTools(server: McpServer, env: Env): void {
         'Add a photo to the end of a product’s gallery. Pass media_id for one already in the ' +
         'library, or url or data_base64 for a new one (JPEG, PNG, WebP or GIF, up to 5 MB). The ' +
         'first photo is the main one, shown in product lists.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         product_id: productId,
         media_id: z.string().min(1).optional().describe('med_… public ID from list_media'),
         ...source,
         alt: z.string().max(500).optional().describe('What the photo shows, for screen readers and search'),
-      },
+      }),
       annotations: { ...CREATE, openWorldHint: true },
     },
     async ({ product_id, media_id, alt, ...from }) => {
@@ -123,7 +123,7 @@ export function registerImageTools(server: McpServer, env: Env): void {
     'update_product_image',
     {
       description: 'Change a product photo’s description or its place in the gallery, or both.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         product_id: productId,
         image_id: imageId,
         alt: z.string().max(500).nullable().optional().describe('What the photo shows; null clears it'),
@@ -133,7 +133,7 @@ export function registerImageTools(server: McpServer, env: Env): void {
           .min(1)
           .optional()
           .describe('1 makes it the main photo. A number past the end means last'),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_product_image', args),
@@ -145,7 +145,7 @@ export function registerImageTools(server: McpServer, env: Env): void {
       description:
         'Take one photo off a product. The image stays in the library and anywhere else it is ' +
         'used, so add_product_image can put it back.',
-      inputSchema: { product_id: productId, image_id: imageId },
+      inputSchema: z.strictObject({ product_id: productId, image_id: imageId }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'remove_product_image', args),

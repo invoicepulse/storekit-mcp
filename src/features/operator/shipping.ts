@@ -200,12 +200,16 @@ export const shippingOperations: Operations<
     if (enabled === undefined && package_weight_grams === undefined) {
       throw new OperatorError('Pass enabled, package_weight_grams or both.');
     }
-    const { saved } = await change((document) => {
+    const { saved, currency } = await change((document) => {
       document.enabled = enabled ?? document.enabled;
       document.packageWeightGrams = package_weight_grams ?? document.packageWeightGrams;
     });
     return {
-      data: { enabled: saved.enabled, package_weight_grams: saved.packageWeightGrams },
+      data: {
+        enabled: saved.enabled,
+        package_weight_grams: saved.packageWeightGrams,
+        zones: saved.zones.map((zone) => describeZone(zone, currency)),
+      },
     };
   },
 

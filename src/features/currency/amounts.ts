@@ -4,7 +4,7 @@
  * one is refused and explained instead of quietly changed.
  */
 import { formatMoney, isPriceAmount, priceStep } from '../../money.ts';
-import { currencyName, normalizeCurrency } from './currencies.ts';
+import { currencyName } from './currencies.ts';
 
 /** `field` is the name of the input the amount came in. Null when it can be charged. */
 export function amountProblem(amount: number, currency: string, field: string): string | null {
@@ -26,7 +26,8 @@ export function priceProblem(
   storeCurrency: string,
   price: { price_cents?: number; currency?: string },
 ): string | null {
-  if (price.currency && normalizeCurrency(price.currency) !== storeCurrency) {
+  // Not normalizeCurrency(): a store may still sell in a currency that has left the list.
+  if (price.currency && price.currency.trim().toLowerCase() !== storeCurrency) {
     const code = storeCurrency.toUpperCase();
     return (
       `Nothing was saved. This store sells in ${currencyName(storeCurrency)} (${code}), ` +

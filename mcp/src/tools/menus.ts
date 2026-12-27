@@ -22,7 +22,7 @@ export function registerMenuTools(server: McpServer, env: Env): void {
         'hold (limit). text is what shoppers read; label is the wording set for this menu, or null ' +
         "when it uses the target's own name. When visible is false shoppers do not see the link, " +
         'and hidden_reason says why.',
-      inputSchema: {},
+      inputSchema: z.strictObject({}),
       annotations: READ,
     },
     () => runInStorefront(env, 'get_menus', {}),
@@ -36,7 +36,7 @@ export function registerMenuTools(server: McpServer, env: Env): void {
         `update_menu_item. The header holds ${MENU_CAPS.header} links and the footer ` +
         `${MENU_CAPS.footer}. A page must be published and a product active. Home and catalog can ` +
         'each be in a menu once.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         menu: z.enum(MENU_LOCATIONS),
         type: z
           .enum(MENU_TARGET_TYPES)
@@ -56,7 +56,7 @@ export function registerMenuTools(server: McpServer, env: Env): void {
               `target's own name and follows it when renamed (${SINGLETON_LABELS.home} for home, ` +
               `${SINGLETON_LABELS.catalog} for catalog).`,
           ),
-      },
+      }),
       annotations: CREATE,
     },
     (args) => runInStorefront(env, 'add_menu_item', args),
@@ -68,7 +68,7 @@ export function registerMenuTools(server: McpServer, env: Env): void {
       description:
         "Change a menu link's text, its place in the menu, or both. To move it to the other menu, " +
         'or to point it at something else, remove it and add a new one.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         id,
         label: label
           .nullable()
@@ -84,7 +84,7 @@ export function registerMenuTools(server: McpServer, env: Env): void {
           .describe(
             'New place in the menu, counting from 1 and including hidden links. Past the end means last.',
           ),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_menu_item', args),
@@ -97,7 +97,7 @@ export function registerMenuTools(server: McpServer, env: Env): void {
         'Permanently remove one link from the header or footer menu. The page, product or category ' +
         'it points to stays in the store. This cannot be undone, but add_menu_item can add the link ' +
         'again.',
-      inputSchema: { id },
+      inputSchema: z.strictObject({ id }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'remove_menu_item', args),

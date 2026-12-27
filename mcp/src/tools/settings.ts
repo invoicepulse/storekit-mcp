@@ -8,10 +8,10 @@ export function registerSettingsTools(server: McpServer, env: Env): void {
     'get_store_settings',
     {
       description:
-        'What is set up in the store and what is not: name, home page, features, search, and what ' +
-        'only the merchant can do in Admin, such as payments and email. Keys are reported as saved ' +
-        'or not, never shown. Start here when helping someone set up a store.',
-      inputSchema: {},
+        'What is set up in the store and what is not: name, currency, home page, features, ' +
+        'search, and what only the merchant can change in Admin, such as payments and email. Keys ' +
+        'are reported as saved or not, never shown. Start here when helping someone set up a store.',
+      inputSchema: z.strictObject({}),
       annotations: READ,
     },
     () => runInStorefront(env, 'get_store_settings', {}),
@@ -22,9 +22,10 @@ export function registerSettingsTools(server: McpServer, env: Env): void {
     {
       description:
         'Change store settings. Only what you pass changes, and if one value is not allowed ' +
-        'nothing is saved. Shoppers see the result straight away. Payments, email, bot protection, ' +
-        'keys and the admin password can only be set in Admin; shipping has its own tools.',
-      inputSchema: {
+        'nothing is saved. Shoppers see the result straight away. The currency, the design, ' +
+        'payments, email, bot protection, keys and the admin password can only be set in Admin; ' +
+        'shipping has its own tools.',
+      inputSchema: z.strictObject({
         store_name: z.string().nullable().optional().describe('null goes back to the default name'),
         time_zone: z.string().optional().describe('IANA name such as Europe/Lisbon, for dates in Admin and in customers’ order history'),
         weight_unit: z
@@ -80,7 +81,7 @@ export function registerSettingsTools(server: McpServer, env: Env): void {
             '"semantic" also finds products by meaning. Products added before the switch need ' +
               '"Reindex all products" in Admin → Settings → Search',
           ),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_store_settings', args),

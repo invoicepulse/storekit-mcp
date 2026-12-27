@@ -74,7 +74,7 @@ export function parseProductForm(
 }
 
 /**
- * Why a product cannot be sold in a store whose zones all price by weight, or null.
+ * Why a product cannot be sold where a zone has only rates priced by weight, or null.
  * Shared by the Admin form and the MCP tools.
  */
 export function missingWeightError(
@@ -84,8 +84,8 @@ export function missingWeightError(
     return null;
   }
   return (
-    'This product needs a shipping weight: every shipping zone prices by weight, ' +
-    'so without one it cannot be purchased.'
+    'This product needs a shipping weight: a shipping zone has only rates priced by weight, ' +
+    'so without one it cannot be purchased there.'
   );
 }
 

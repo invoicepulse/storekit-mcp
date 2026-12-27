@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
+import { convertV4MiniflareOptions, Miniflare, Response as WorkerResponse } from 'miniflare';
 import {
   unstable_getMiniflareWorkerOptions as workerOptions,
   unstable_splitSqlQuery as splitSql,
@@ -76,6 +76,11 @@ export async function startStore() {
   const storefront = builtStorefront();
   const mcp = await builtMcp(dir, storefront.d1Databases.DB.id, storeUrl);
 
+  // Nothing the storefront sends out reaches the network. A scenario that expects a request,
+  // such as an email, answers it with onRequest().
+  const refuseRequest = () => new WorkerResponse('No network in this test.', { status: 503 });
+  let answer = refuseRequest;
+
   let output = '';
   const mf = new Miniflare(
     convertV4MiniflareOptions({
@@ -90,7 +95,7 @@ export async function startStore() {
           compatibilityDate: storefront.compatibilityDate,
           serviceBindings: { STORE: 'store', MCP: 'store-mcp' },
         },
-        storefront,
+        { ...storefront, outboundService: (request) => answer(request) },
         { ...mcp, name: 'store-mcp' },
       ],
     }),
@@ -171,7 +176,8 @@ export async function startStore() {
   };
 
   let adminCookie;
-  const adminPage = async (path) => {
+  /** A request from the signed-in merchant. */
+  const admin = async (path, init = {}) => {
     if (!adminCookie) {
       // Set a password through the setup form, which also signs in.
       const response = await fetch(`${storeUrl}/admin/setup`, {
@@ -183,8 +189,11 @@ export async function startStore() {
       adminCookie = response.headers.get('set-cookie').split(';')[0];
       await sql("DELETE FROM settings WHERE key = 'time_zone'");
     }
-    const response = await fetch(new URL(path, storeUrl), { headers: { cookie: adminCookie } });
-    return response.text();
+    return fetch(new URL(path, storeUrl), {
+      redirect: 'manual',
+      ...init,
+      headers: { cookie: adminCookie, origin: storeUrl },
+    });
   };
 
   return {
@@ -209,7 +218,14 @@ export async function startStore() {
       return text;
     },
     /** An Admin page as the signed-in merchant gets it. */
-    adminPage,
+    adminPage: async (path) => (await admin(path)).text(),
+    /** Submit an Admin form, as the signed-in merchant does. */
+    async adminForm(path, fields) {
+      const response = await admin(path, { method: 'POST', body: new URLSearchParams(fields) });
+      assert.ok([302, 303].includes(response.status), `${path} answered ${response.status}`);
+    },
+    /** Answer the storefront's outgoing requests. Without a handler they fail again. */
+    onRequest: (handler) => (answer = handler ?? refuseRequest),
     /** A storefront page as a shopper gets it. */
     async page(path) {
       const response = await fetch(new URL(path, storeUrl), { redirect: 'manual' });

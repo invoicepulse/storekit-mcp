@@ -8,7 +8,15 @@ const SHOPPING = [
   'payment_methods',
 ];
 
-export default async function access({ token, rpc, open, call, check }) {
+/** The places in an input schema where an unknown field would be dropped without a word. */
+const loose = (schema, path = 'input') =>
+  Object.entries(schema && typeof schema === 'object' ? schema : {}).flatMap(([key, value]) =>
+    key === 'type' && value === 'object' && schema.additionalProperties !== false
+      ? [path]
+      : loose(value, `${path}.${key}`),
+  );
+
+export default async function access({ token, rpc, open, call, refuse, check }) {
   const visitor = await open();
   const operator = await open(token);
   const list = async (options) => (await rpc('tools/list', {}, options)).result.tools;
@@ -51,6 +59,15 @@ export default async function access({ token, rpc, open, call, check }) {
 
   await check("a visitor's session does not gain tools when a token turns up later", async () => {
     assert.equal((await rpc('tools/list', {}, { token, session: visitor })).status, 404);
+  });
+
+  await check('an operator tool refuses a field it does not have, and changes nothing', async () => {
+    for (const { name, inputSchema } of operatorTools) {
+      assert.deepEqual(loose(inputSchema), [], `${name} would drop an unknown field and report success`);
+    }
+    const before = await call('get_store_settings');
+    assert.match(await refuse('update_store_settings', { store_name: 'X', currency: 'JPY' }), /currency/);
+    assert.deepEqual(await call('get_store_settings'), before);
   });
 
   await check('every tool says whether it reads, writes or destroys', async () => {

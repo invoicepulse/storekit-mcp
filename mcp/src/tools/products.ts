@@ -42,7 +42,7 @@ const fields = {
     .number()
     .int()
     .nonnegative()
-    .describe(`${PRICE_UNIT} A product with variants sells at their prices instead`),
+    .describe(`Price ${PRICE_UNIT}. A product with variants sells at their prices instead`),
   description: z
     .string()
     .nullable()
@@ -57,7 +57,7 @@ const fields = {
     .nonnegative()
     .max(MAX_WEIGHT_GRAMS)
     .nullable()
-    .describe('Packed weight. Needed when every shipping zone prices by weight; null means unknown'),
+    .describe('Packed weight. Needed when a shipping zone has only rates priced by weight; null means unknown'),
   requires_shipping: z.boolean().describe('false for digital goods and services'),
   category_ids: z
     .array(z.string().min(1))
@@ -72,10 +72,10 @@ export function registerProductTools(server: McpServer, env: Env): void {
       description:
         'List products (admin view: includes inactive + units sold), one page at a time. ' +
         'Each product id is its prod_… public ID.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         limit: z.number().int().min(1).max(200).default(50),
         offset: z.number().int().nonnegative().default(0),
-      },
+      }),
       annotations: READ,
     },
     async ({ limit, offset }) => {
@@ -95,7 +95,7 @@ export function registerProductTools(server: McpServer, env: Env): void {
       description:
         'Get one product with its categories, images and variants, hidden or not. Variants are ' +
         'read-only here; they are edited in Admin.',
-      inputSchema: { id },
+      inputSchema: z.strictObject({ id }),
       annotations: READ,
     },
     (args) => runInStorefront(env, 'get_product', args),
@@ -109,7 +109,7 @@ export function registerProductTools(server: McpServer, env: Env): void {
         'active is false. Check that the price returned is the one you meant. Add photos ' +
         'afterwards with add_product_image. Variants such as sizes, and files for digital ' +
         'products, are added in Admin.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         name: fields.name,
         price_cents: fields.price_cents,
         description: fields.description.optional(),
@@ -120,7 +120,7 @@ export function registerProductTools(server: McpServer, env: Env): void {
         weight_grams: fields.weight_grams.optional(),
         requires_shipping: fields.requires_shipping.optional(),
         category_ids: fields.category_ids.optional(),
-      },
+      }),
       annotations: CREATE,
     },
     (args) => runInStorefront(env, 'create_product', args),
@@ -133,7 +133,7 @@ export function registerProductTools(server: McpServer, env: Env): void {
         'Change a product. Only the fields you pass change; check that the price returned is the ' +
         'one you meant. To hide it from shoppers without ' +
         'losing it, set active to false; true puts it back.',
-      inputSchema: {
+      inputSchema: z.strictObject({
         id,
         name: fields.name.optional(),
         price_cents: fields.price_cents.optional(),
@@ -145,7 +145,7 @@ export function registerProductTools(server: McpServer, env: Env): void {
         weight_grams: fields.weight_grams.optional(),
         requires_shipping: fields.requires_shipping.optional(),
         category_ids: fields.category_ids.optional(),
-      },
+      }),
       annotations: UPDATE,
     },
     (args) => runInStorefront(env, 'update_product', args),
@@ -158,7 +158,7 @@ export function registerProductTools(server: McpServer, env: Env): void {
         'Permanently delete one product. Its images stay in the library and past orders keep ' +
         'their details. This cannot be undone. To take a product off sale but keep it, use ' +
         'update_product with active false instead.',
-      inputSchema: { id },
+      inputSchema: z.strictObject({ id }),
       annotations: DELETE,
     },
     (args) => runInStorefront(env, 'delete_product', args),
