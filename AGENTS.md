@@ -46,7 +46,7 @@ For the next chats:
 - **How switching works** is in `docs/adr/0001-every-build-carries-all-designs.md`. How to change or add a design is in `CUSTOMIZING.md`.
 - **For Task 5's MCP tools:** `src/features/design/designs.ts` holds the list, the default and the check for a valid id. It is plain data, so the MCP Worker can import it. Save the `design` setting, then clear the `shell` and `catalog` cache tags, as `save_design` in `src/pages/admin/settings.astro` does.
 - **Add `?design=<id>` to any address in `npm run dev`** to see a design without saving it. Stop the dev server before you run tests or a build in the same folder: they clear its package cache, and it starts returning errors.
-- **Not tested yet:** that a switch clears the cached pages on real Cloudflare. Local Wrangler cannot do it, so Task 4's deployment is the first chance to check.
+- **A switch clears cached pages on real Cloudflare.** Task 4 tested it with page caching on: the new design showed on the next page load. Local Wrangler cannot do this.
 - **The demo products have no photos**, so every design looks plain until a merchant adds some.
 - **GitHub's checks never start in this repo**: every run so far, Dependabot's included, failed at startup. Until that is solved, run `npm run verify` yourself before you merge.
 
