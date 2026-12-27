@@ -132,22 +132,28 @@ function checkPricing(pricing: ShippingPricing, currency: string): void {
   for (const { amount_cents } of amounts) checkAmount(amount_cents, currency, 'amount_cents');
 }
 
-/** The way back, in the shape the tools accept, with each amount as people write it. */
-const fromPricing = (pricing: RatePricing, currency: string) =>
+/** The way back, in the shape the tools accept, so it can be changed and sent again. */
+const fromPricing = (pricing: RatePricing): ShippingPricing =>
   pricing.type === 'weight'
     ? {
         type: 'weight',
         bands: pricing.bands.map((band) => ({
           up_to_grams: band.upToGrams,
           amount_cents: band.amountCents,
-          amount: formatMoney(band.amountCents, currency),
         })),
       }
-    : {
-        type: pricing.type,
-        amount_cents: pricing.amountCents,
-        amount: formatMoney(pricing.amountCents, currency),
-      };
+    : { type: pricing.type, amount_cents: pricing.amountCents };
+
+/** What a rate costs, as people write it: "$5.00", or "up to 500 g: $4.00, no limit: $8.00". */
+const priceText = (pricing: RatePricing, currency: string): string =>
+  pricing.type === 'weight'
+    ? pricing.bands
+        .map(({ upToGrams, amountCents }) => {
+          const limit = upToGrams === null ? 'no limit' : `up to ${upToGrams} g`;
+          return `${limit}: ${formatMoney(amountCents, currency)}`;
+        })
+        .join(', ')
+    : formatMoney(pricing.amountCents, currency);
 
 const describeZone = (zone: RuntimeShippingZone, currency: string) => ({
   name: zone.name,
@@ -156,7 +162,8 @@ const describeZone = (zone: RuntimeShippingZone, currency: string) => ({
   free_over: zone.freeOverCents === null ? null : formatMoney(zone.freeOverCents, currency),
   rates: zone.rates.map((rate) => ({
     label: rate.label,
-    pricing: fromPricing(rate.pricing, currency),
+    price: priceText(rate.pricing, currency),
+    pricing: fromPricing(rate.pricing),
   })),
 });
 

@@ -657,7 +657,7 @@ npm run mcp:deploy
 
 **Guard the token like the admin password.** Whoever has it can change prices, delete products and read customers' addresses. To lock everyone out, set a new one the same way.
 
-To try it on your machine, copy `mcp/.dev.vars.example` to `mcp/.dev.vars`, use `DB` as the database id if your `wrangler.jsonc` has none, then run `npm run preview` and `npm run mcp:dev` in two terminals. They find each other and share the local database.
+To try it on your machine, copy `mcp/.dev.vars.example` to `mcp/.dev.vars` and put a token in it, and use `DB` as the database id if your `wrangler.jsonc` has none. Start `npm run preview`, and once the store answers, `npm run mcp:dev` in a second terminal. They find each other and share the local database.
 
 **What is tested:** `npm run verify` builds both Workers, runs a store through these tools, and checks the pages a shopper gets. That is on your own machine and downloads nothing from the web, so we checked adding an image by its web address by hand. We have not yet run these tools on Cloudflare, connected an assistant app, or sent a real email.
 

@@ -157,7 +157,7 @@ export default async function prices({ call: callRaw, refuse: refuseRaw, rpc, op
     assert.match(await refuse('create_shipping_zone', wrong), /1504.*amount_cents must be a multiple of 10/);
     assert.match(await refuse('create_shipping_zone', { ...zone, free_over_cents: 20001 }), /20001.*free_over_cents/);
     const saved = await call('create_shipping_zone', { ...zone, free_over_cents: 20000 });
-    assert.deepEqual([saved.zone.rates[0].pricing.amount, saved.zone.free_over], ['KWD 1.500', 'KWD 20.000']);
+    assert.deepEqual([saved.zone.rates[0].price, saved.zone.free_over], ['KWD 1.500', 'KWD 20.000']);
     await db.prepare("DELETE FROM settings WHERE key = 'shipping_config'").run();
   });
 

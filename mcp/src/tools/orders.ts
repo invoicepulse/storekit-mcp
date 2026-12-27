@@ -193,8 +193,9 @@ export function registerOrderTools(server: McpServer, env: Env): void {
         'also accepted), with optional carrier + tracking number. The customer is emailed that ' +
         'it is on its way, once per order. customer_email says what happened: sent; sent_before, ' +
         'so a tracking number added now was saved but not emailed; queued, to be tried again; or ' +
-        'not_sent, because email is off in Admin, the order has no address or it is a demo ' +
-        'order. Refused while a shipping label for the order is being bought.',
+        'not_sent, because email is off in Admin or was when the order first shipped, the order ' +
+        'has no address, it is a demo order, or sending failed too often. Refused while a ' +
+        'shipping label for the order is being bought.',
       inputSchema: z.strictObject({
         id: z.string().min(1).describe('ord_… public ID (or legacy public ID)'),
         carrier: z.string().optional(),

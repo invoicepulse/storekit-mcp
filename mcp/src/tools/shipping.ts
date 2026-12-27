@@ -6,7 +6,7 @@ import { CREATE, DELETE, READ, UPDATE } from '../annotations';
 import { AMOUNT_UNIT, PRICE_UNIT } from '../money';
 import { runInStorefront } from '../storefront';
 
-const CHECK_AMOUNTS = 'Check that the amounts returned are the ones you meant.';
+const CHECK_AMOUNTS = 'Check that the price returned is the one you meant.';
 
 const zoneName = z.string().min(1).describe('Name of the zone, from get_shipping. Case does not matter');
 const rateLabel = z.string().min(1).describe('Label of the rate, from get_shipping. Case does not matter');

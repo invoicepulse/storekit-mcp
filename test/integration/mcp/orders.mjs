@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Response } from 'miniflare';
 
-export default async function orders({ call, refuse, sql, adminForm, onRequest, storeUrl, check }) {
+export default async function orders({ call, refuse, sql, adminPage, adminForm, onRequest, storeUrl, check }) {
   const add = async (n, extra = {}) => {
     const row = { public_id: `ord_shp000000${n}`, amount_total_cents: 1500, currency: 'usd', status: 'paid', email: 'ana@example.com', payment_method: 'demo', ...extra };
     await sql(`INSERT INTO orders (${Object.keys(row).join(', ')}) VALUES (${Object.values(row).map((v) => (typeof v === 'number' ? v : `'${v}'`)).join(', ')})`);
@@ -21,6 +21,7 @@ export default async function orders({ call, refuse, sql, adminForm, onRequest, 
   });
 
   await check('the answer says what really happened to the email', async () => {
+    await adminPage('/admin'); // The first visit sets the admin password, which has to be kept.
     const before = await sql('SELECT key, value FROM settings');
     const ship = async (id, tracking_number) => (await call('fulfill_order', { id, tracking_number })).customer_email;
     // Email as a merchant sets it up, with a key made up here.
@@ -53,7 +54,13 @@ export default async function orders({ call, refuse, sql, adminForm, onRequest, 
       assert.equal(await ship(await add(4, { payment_method: 'stripe' })), 'queued');
 
       await adminForm('/admin/settings', { ...email, email_enabled: '0' });
-      assert.equal(await ship(await add(5, { payment_method: 'stripe' })), 'not_sent');
+      const missed = await add(5, { payment_method: 'stripe' });
+      assert.equal(await ship(missed), 'not_sent');
+      // Turning email on later does not bring that one back.
+      working = true;
+      await adminForm('/admin/settings', { ...email, email_enabled: '1' });
+      assert.equal(await ship(missed, 'PT5'), 'not_sent');
+      assert.equal(emails.length, 1);
     } finally {
       onRequest(null);
       await sql('DELETE FROM settings');

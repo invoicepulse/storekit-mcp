@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
 const flat = (amount_cents) => ({ type: 'flat', amount_cents });
-/** The same price as the tools show it, with the amount written out. */
-const shown = (amount_cents) => ({ ...flat(amount_cents), amount: `$${(amount_cents / 100).toFixed(2)}` });
+/** A rate at that price, as the tools show it. */
+const shown = (label, amount_cents) => ({ label, price: `$${(amount_cents / 100).toFixed(2)}`, pricing: flat(amount_cents) });
 const BROKEN = "INSERT INTO settings (key, value) VALUES ('shipping_config', '{bad') ON CONFLICT(key) DO UPDATE SET value = excluded.value";
 
 export default async function shipping({ call, refuse, sql, storeUrl, check }) {
@@ -45,8 +45,8 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
           free_over_cents: 5000,
           free_over: '$50.00',
           rates: [
-            { label: 'Standard', pricing: shown(500) },
-            { label: 'Express', pricing: shown(1500) },
+            shown('Standard', 500),
+            shown('Express', 1500),
           ],
         },
       ]);
@@ -96,7 +96,7 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
         countries: ['DE', 'AT'],
         free_over_cents: null,
         free_over: null,
-        rates: [{ label: 'DHL', pricing: shown(700) }],
+        rates: [shown('DHL', 700)],
       });
       assert.deepEqual(await charged('AT'), ['DHL', 700, 1700]);
       assert.match(await refuse('update_shipping_zone', { name: 'Germany', new_name: 'X' }), /No shipping zone is called "Germany"/);
@@ -104,7 +104,7 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
 
     await check('saving a rate adds it, and saving the same label again changes its price', async () => {
       const added = await call('save_shipping_rate', { zone: 'DACH', label: 'Fast', pricing: flat(1900) });
-      assert.deepEqual(added.zone.rates[1], { label: 'Fast', pricing: shown(1900) });
+      assert.deepEqual(added.zone.rates[1], shown('Fast', 1900));
       const { zone } = await call('save_shipping_rate', { zone: 'dach', label: 'fast', pricing: flat(1500) });
       assert.deepEqual(zone.rates.map((rate) => rate.label), ['DHL', 'Fast']);
       await call('save_shipping_rate', { zone: 'DACH', label: 'Fast', new_label: 'Overnight', pricing: flat(1600) });
@@ -114,11 +114,12 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
     });
 
     await check('a rate priced by weight charges for the band the order falls in, packaging included', async () => {
-      await call('save_shipping_rate', {
+      const { zone } = await call('save_shipping_rate', {
         zone: 'DACH',
         label: 'Parcel',
         pricing: { type: 'weight', bands: [{ up_to_grams: 500, amount_cents: 400 }, { up_to_grams: 1000, amount_cents: 800 }] },
       });
+      assert.equal(zone.rates[1].price, 'up to 500 g: $4.00, up to 1000 g: $8.00');
       const label = 'Parcel';
       assert.deepEqual(await charged('DE', { label }), ['Parcel', 400, 1400]);
       assert.deepEqual(await charged('DE', { label, quantity: 2 }), ['Parcel', 800, 2800]);
@@ -128,6 +129,14 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
       assert.deepEqual(packed, { enabled, package_weight_grams, zones });
       assert.deepEqual([enabled, package_weight_grams], [true, 150]);
       assert.deepEqual(await charged('DE', { label }), ['Parcel', 800, 1800]);
+    });
+
+    await check('a rate can be read, changed and sent back as it came', async () => {
+      const zone = (await call('get_shipping')).zones.find(({ name }) => name === 'DACH');
+      for (const { label, pricing } of zone.rates) {
+        const saved = await call('save_shipping_rate', { zone: zone.name, label, pricing });
+        assert.deepEqual(saved.zone, zone);
+      }
     });
 
     await check('a change that breaks a rule is refused with the reason, and changes nothing', async () => {
@@ -157,7 +166,7 @@ export default async function shipping({ call, refuse, sql, storeUrl, check }) {
       const reason = await refuse('save_shipping_rate', { zone: 'DACH', label: 'DHL', pricing });
       assert.match(reason, /Anvil.*no shipping weight/);
       await sql("UPDATE products SET weight_grams = 400 WHERE slug = 'ship-anvil'");
-      assert.deepEqual((await call('get_shipping')).zones[0].rates, [{ label: 'DHL', pricing: shown(700) }]);
+      assert.deepEqual((await call('get_shipping')).zones[0].rates, [shown('DHL', 700)]);
     });
 
     await check('with shipping off, the same order costs nothing extra', async () => {
