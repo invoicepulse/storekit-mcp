@@ -11,6 +11,7 @@ cache-control: private, no-store
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/_astro/default.<hash>.css">
 <title>Checkout — My Shop</title>
 <meta name="description" content="Express checkout.">
 <link rel="canonical" href="https://canonical.example/express">
@@ -33,18 +34,17 @@ cache-control: private, no-store
       document.addEventListener('load', finishImageFade, true);
       document.addEventListener('error', finishImageFade, true);
     </script>
-<link rel="stylesheet" href="/_astro/Layout.<hash>.css">
 </head>
 <body class="flex min-h-screen flex-col bg-paper text-ink antialiased">
 <header class="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
-<div class="mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
-<a href="/" aria-label="My Shop" class="font-serif text-2xl tracking-tight">
+<div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-5 sm:flex-nowrap">
+<a href="/" aria-label="My Shop" class="min-w-0 font-serif text-2xl tracking-tight wrap-anywhere">
 <span>My Shop</span>
 </a>
 <form method="GET" action="/search" class="ml-auto hidden flex-1 justify-end sm:flex" role="search">
 <input type="search" name="q" value placeholder="Search" aria-label="Search products" class="w-40 border-0 border-b border-line bg-transparent px-1 py-1 text-sm transition-all focus:w-56 focus:border-brand focus:outline-none">
 </form>
-<nav aria-label="Primary" class="ml-auto flex min-w-0 items-center gap-4 text-xs uppercase tracking-widest text-muted sm:gap-6">
+<nav aria-label="Primary" class="ml-auto flex min-w-0 items-center gap-4 text-xs uppercase tracking-widest text-muted max-sm:[&amp;&gt;a]:-my-3 max-sm:[&amp;&gt;a]:py-3 max-sm:[&amp;&gt;details&gt;summary]:-m-3 max-sm:[&amp;&gt;details&gt;summary]:p-3 sm:gap-6">
 <div class="hidden min-w-0 items-center gap-4 xl:flex xl:gap-6">
 <a href="/" title="Shop" class="min-w-0 truncate hover:text-brand">Shop</a>
 <a href="/categories/apparel" title="Apparel" class="min-w-0 truncate hover:text-brand">Apparel</a>
@@ -97,7 +97,7 @@ cache-control: private, no-store
 <button type="submit" class="flex w-full items-center justify-between gap-3 rounded-lg px-5 py-3 text-left transition bg-brand text-on-brand hover:bg-brand-hover">
 <span>
 <span class="block text-sm font-medium">Demo checkout</span>
-<span class="block text-xs text-on-brand/70">Simulated — places a real test order, no charge</span>
+<span class="block text-xs text-on-brand">Simulated — places a real test order, no charge</span>
 </span>
 <span aria-hidden="true" class="text-on-brand/80">&rarr;</span>
 </button>
