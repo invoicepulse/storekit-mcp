@@ -38,13 +38,13 @@ const previews = import.meta.glob<string>('../../themes/*/preview.svg', {
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {
         DESIGNS.map((design) => (
-          <label class="flex cursor-pointer flex-col overflow-hidden rounded-md border border-gray-200 transition hover:border-gray-400 has-checked:border-brand has-checked:ring-1 has-checked:ring-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
+          <label class="flex cursor-pointer overflow-hidden rounded-md border border-gray-200 transition hover:border-gray-400 sm:flex-col has-checked:border-brand has-checked:ring-1 has-checked:ring-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
             <img
               src={previews[`../../themes/${design.id}/preview.svg`]}
               alt=""
               width="320"
               height="200"
-              class="aspect-[8/5] w-full border-b border-gray-200 object-cover"
+              class="w-28 shrink-0 border-r border-gray-200 object-cover object-left-top sm:aspect-[8/5] sm:w-full sm:border-b sm:border-r-0"
             />
             <span class="flex items-start gap-3 p-3">
               <input

@@ -13,3 +13,9 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-paper);
 }
+
+/* A product or category name can be one very long word. Break it, or it widens the
+   whole page on a phone. */
+:where(.page-shell) :where(h1, h2, h3) {
+  overflow-wrap: anywhere;
+}

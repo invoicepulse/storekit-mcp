@@ -19,6 +19,10 @@ interface Props {
 }
 
 const { model } = Astro.props;
+// More links than fit beside the store name stay behind the menu button at every
+// width, instead of being cut to "Sho…". Counted in characters, name included.
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 3, model.storeName.length) <= 70;
 ---
 
 {/* Announcement bar. Deliberately NOT fixed: the header below is sticky, so a
@@ -42,8 +46,9 @@ const { model } = Astro.props;
 }
 
 <header class="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
-  <div class="mx-auto flex max-w-6xl items-center gap-6 px-6 py-5">
-    <a href="/" aria-label={model.storeName} class="font-serif text-2xl tracking-tight">
+  {/* Wraps on phones only, so a long store name takes a row of its own. */}
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-5 sm:flex-nowrap">
+    <a href="/" aria-label={model.storeName} class="min-w-0 font-serif text-2xl tracking-tight wrap-anywhere">
       {
         model.logo ? (
           /* Not lazy: the header logo is above the fold on every page. The
@@ -65,12 +70,18 @@ const { model } = Astro.props;
         min-w-0 is what lets long labels ellipsize instead of overflowing the
         page: flex items default to min-width:auto, and without it here the
         shrink stops at this level and the row grows past the viewport —
-        putting min-w-0 only on the links themselves is not enough. */}
+        putting min-w-0 only on the links themselves is not enough.
+        On phones the links and the menu button take a finger-sized area; the
+        negative margins keep the row as tall as its text. */}
     <nav
       aria-label="Primary"
-      class="ml-auto flex min-w-0 items-center gap-4 text-xs uppercase tracking-widest text-muted sm:gap-6"
+      class="ml-auto flex min-w-0 items-center gap-4 text-xs uppercase tracking-widest text-muted max-sm:[&>a]:-my-3 max-sm:[&>a]:py-3 max-sm:[&>details>summary]:-m-3 max-sm:[&>details>summary]:p-3 sm:gap-6"
     >
-      <StoreNav links={model.headerLinks} />
+      <StoreNav
+        links={model.headerLinks}
+        class={roomForLinks ? 'hidden min-w-0 items-center gap-4 xl:flex xl:gap-6' : 'hidden'}
+        disclosureClass={roomForLinks ? 'relative order-last xl:hidden' : 'relative order-last'}
+      />
       {/* Search input is desktop-only; give mobile a link to the search page. */}
       <a href={model.search.action} class="hover:text-brand sm:hidden">Search</a>
       {model.cart.enabled && <StoreCartControl href={model.cart.href} />}

@@ -450,6 +450,11 @@ main h1.font-serif:is(.text-3xl, .text-4xl, .text-5xl) {
 .runway-buy button:not(.bg-brand) {
   color: var(--color-ink);
 }
+.runway-buy span.cursor-not-allowed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* ── Lists of pages ─────────────────────────────────────────────────────── */
 nav[aria-label='Pagination'] a {

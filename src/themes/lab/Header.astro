@@ -17,6 +17,10 @@ interface Props {
 }
 
 const { model } = Astro.props;
+// More links than fit beside the store name stay behind the menu button at every
+// width, instead of being cut to "Sho…". Counted in characters, name included.
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 3, model.storeName.length) <= 95;
 ---
 
 {
@@ -52,11 +56,17 @@ const { model } = Astro.props;
         menu button, moved to the end of the bar. */}
     {
       model.headerLinks.length > 0 && (
-        <nav aria-label="Primary" class="order-last flex min-w-0 items-center max-xl:shrink-0 xl:order-none">
+        <nav
+          aria-label="Primary"
+          class:list={[
+            'order-last flex min-w-0 items-center',
+            roomForLinks ? 'max-xl:shrink-0 xl:order-none' : 'shrink-0',
+          ]}
+        >
           <StoreNav
             links={model.headerLinks}
-            class="lab-links hidden min-w-0 items-center xl:flex"
-            disclosureClass="lab-menu relative xl:hidden"
+            class={roomForLinks ? 'lab-links hidden min-w-0 items-center xl:flex' : 'hidden'}
+            disclosureClass={roomForLinks ? 'lab-menu relative xl:hidden' : 'lab-menu relative'}
           />
         </nav>
       )
