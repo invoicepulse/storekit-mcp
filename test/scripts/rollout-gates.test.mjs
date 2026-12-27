@@ -168,7 +168,7 @@ describe('optional MCP advertisement', () => {
   it('gates the buyer tier behind a rate limiter keyed on the real client', () => {
     const mcp = source('mcp/src/index.ts');
     // Only this Worker sees the buyer's address; the storefront sees ours.
-    expect(mcp).toMatch(/if \(!operator && env\.MCP_RATE_LIMITER\)/);
+    expect(mcp).toMatch(/if \(!operator && \(await overLimit\(request, env\)\)\)/);
     expect(mcp).toMatch(/cf-connecting-ip/);
     expect(mcp).toMatch(/key: `mcp:\$\{client\}`/);
   });

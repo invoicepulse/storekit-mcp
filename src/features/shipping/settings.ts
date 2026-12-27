@@ -14,6 +14,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import {
   FREE_SHIPPING_LABEL,
+  normalizeRate,
   type RatePricing,
   type ShippingConfig,
   type WeightBand,
@@ -776,6 +777,29 @@ export function migrationCandidate(
   };
 }
 
+/**
+ * Build-time shipping as a document: what the first save outside the Admin form
+ * starts from, so changing one zone keeps the others. Zones get the names the form
+ * would give them. A copy, because the build-time values are shared by every request.
+ */
+export function buildTimeDocument(
+  buildTime: ShippingConfig,
+  legacyEnabled: boolean | null,
+): RuntimeShippingConfig {
+  return {
+    schema: SHIPPING_SCHEMA_VERSION,
+    revision: 0,
+    enabled: legacyEnabled ?? buildTime.enabled,
+    packageWeightGrams: buildTime.packageWeightGrams ?? 0,
+    zones: buildTime.zones.map((zone, index) => ({
+      name: zone.name ?? legacyZoneName(zone.countries, index),
+      countries: [...zone.countries],
+      rates: zone.rates.map((rate) => structuredClone(normalizeRate(rate))),
+      freeOverCents: zone.freeOverCents,
+    })),
+  };
+}
+
 /** Deterministic name for a legacy zone: the country for a single-country zone,
  *  "Rest of world" for a catch-all, and a positional fallback otherwise. */
 export function legacyZoneName(countries: string[], index: number): string {
@@ -978,4 +1002,22 @@ export function errorsFor(
     (e) =>
       e.zoneIndex === zoneIndex && e.rateIndex === rateIndex && e.bandIndex === bandIndex,
   );
+}
+
+/** The same errors as sentences that say where they are, for a caller with no form
+ *  to show them in. `zones` is the document that was checked. */
+export function errorSentences(
+  errors: ShippingValidationError[],
+  zones: RuntimeShippingZone[],
+): string[] {
+  return errors.map(({ zoneIndex, rateIndex, bandIndex, message }) => {
+    const zone = zoneIndex == null ? undefined : zones[zoneIndex];
+    const rate = rateIndex == null ? undefined : zone?.rates[rateIndex];
+    const where = [
+      zone && `zone "${zone.name}"`,
+      rate && `rate "${rate.label}"`,
+      bandIndex != null && `band ${bandIndex + 1}`,
+    ].filter(Boolean);
+    return where.length > 0 ? `In ${where.join(', ')}: ${message}` : message;
+  });
 }

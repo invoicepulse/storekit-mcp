@@ -1,7 +1,7 @@
 import { normalizePageLayout, type PageLayout } from './layouts.ts';
 
-const MAX_TITLE = 120;
-const MAX_BODY = 100_000;
+export const MAX_TITLE = 120;
+export const MAX_BODY = 100_000;
 
 export interface PageFields {
   title: string;
@@ -14,20 +14,27 @@ export interface PageFields {
 }
 
 /**
+ * What is wrong with a page's title or body, or null when both are fine. Shared
+ * by the Admin form and the MCP tools. Pass the title already trimmed.
+ */
+export function pageTextError(title: string, body: string): string | null {
+  if (!title) return 'Title is required.';
+  if (title.length > MAX_TITLE) return `Title must be ${MAX_TITLE} characters or fewer.`;
+  if (body.length > MAX_BODY) {
+    return `Page content must be ${MAX_BODY.toLocaleString()} characters or fewer.`;
+  }
+  return null;
+}
+
+/**
  * Parse and validate the page form. Returns either the fields or a single
  * user-facing message, matching parseProductForm's shape.
  */
 export function parsePageForm(form: FormData): { data: PageFields } | { error: string } {
   const title = String(form.get('title') ?? '').trim();
-  if (!title) return { error: 'Title is required.' };
-  if (title.length > MAX_TITLE) {
-    return { error: `Title must be ${MAX_TITLE} characters or fewer.` };
-  }
-
   const body = String(form.get('body_markdown') ?? '');
-  if (body.length > MAX_BODY) {
-    return { error: `Page content must be ${MAX_BODY.toLocaleString()} characters or fewer.` };
-  }
+  const error = pageTextError(title, body);
+  if (error) return { error };
 
   return {
     data: {

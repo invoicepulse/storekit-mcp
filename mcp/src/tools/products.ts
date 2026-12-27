@@ -1,24 +1,16 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
-import { CREATE, READ, UPDATE } from '../annotations';
 import {
   listAllProducts,
   countAllProducts,
-  getProduct,
-  getProductByPublicId,
-  getProductBySlug,
-  createProduct,
-  updateProduct,
-  type Product,
   type AdminProduct,
-  type ProductInput,
 } from '../../../src/features/products/db';
-import { slugify, uniqueSlug } from '../../../src/features/products/slug';
-import { parsePublicId } from '../../../src/features/ids/publicId';
+import { MAX_WEIGHT_GRAMS } from '../../../src/features/shipping/weight';
+import { CREATE, DELETE, READ, UPDATE } from '../annotations';
 import { requirePublicId, result } from '../results';
+import { runInStorefront } from '../storefront';
 
-function productDto(p: Product) {
+function adminProductDto(p: AdminProduct) {
   return {
     id: requirePublicId(p.public_id, p.id, 'product'),
     slug: p.slug,
@@ -32,28 +24,45 @@ function productDto(p: Product) {
     weight_grams: p.weight_grams,
     requires_shipping: p.requires_shipping === 1,
     created_at: p.created_at,
+    sold: p.sold,
   };
 }
 
-function adminProductDto(p: AdminProduct) {
-  return { ...productDto(p), sold: p.sold };
-}
+const id = z.string().min(1).describe('prod_… public ID, or a slug');
 
-/** Resolve a `prod_…` public ID or slug (convenience) to a product row. */
-async function resolveProduct(db: D1Database, id: string): Promise<Product | null | 'numeric'> {
-  const trimmed = id.trim();
-  if (/^\d+$/.test(trimmed)) return 'numeric';
-  const publicId = parsePublicId(trimmed, 'product');
-  if (publicId) return getProductByPublicId(db, publicId);
-  return getProductBySlug(db, trimmed);
-}
-
-const NUMERIC_PRODUCT_ERROR =
-  'Numeric row IDs are not accepted. Pass the prod_… public ID (or the slug).';
+/** Fields that create and update share. All optional here; create requires two of them. */
+const fields = {
+  name: z.string().min(1),
+  price_cents: z
+    .number()
+    .int()
+    .nonnegative()
+    .describe('Whole minor units of the store currency: 1250 is 12.50 in USD, and 1,250 yen in JPY. A product with variants sells at their prices instead'),
+  description: z
+    .string()
+    .nullable()
+    .describe('Plain text or Markdown. Images are ![alt](/images/…) with a path from list_media'),
+  stock: z.number().int().nonnegative().describe('How many are left. A product with variants sells their stock instead'),
+  currency: z
+    .string()
+    .describe('Leave out. Only the store currency is accepted, so naming another one is refused'),
+  active: z.boolean().describe('false hides the product from shoppers and keeps it in the store'),
+  slug: z.string().min(1).describe('Web address part'),
+  weight_grams: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(MAX_WEIGHT_GRAMS)
+    .nullable()
+    .describe('Packed weight. Needed when every shipping zone prices by weight; null means unknown'),
+  requires_shipping: z.boolean().describe('false for digital goods and services'),
+  category_ids: z
+    .array(z.string().min(1))
+    .max(20)
+    .describe('cat_… public IDs or slugs. Replaces the whole set; an empty list removes them all'),
+};
 
 export function registerProductTools(server: McpServer, env: Env): void {
-  const db = env.DB;
-
   server.registerTool(
     'list_products',
     {
@@ -68,8 +77,8 @@ export function registerProductTools(server: McpServer, env: Env): void {
     },
     async ({ limit, offset }) =>
       result({
-        products: (await listAllProducts(db, limit, offset)).map(adminProductDto),
-        total: await countAllProducts(db),
+        products: (await listAllProducts(env.DB, limit, offset)).map(adminProductDto),
+        total: await countAllProducts(env.DB),
         limit,
         offset,
       }),
@@ -78,93 +87,73 @@ export function registerProductTools(server: McpServer, env: Env): void {
   server.registerTool(
     'get_product',
     {
-      description: 'Get one product by its prod_… public ID, or by slug as a convenience.',
-      inputSchema: { id: z.string().min(1).describe('prod_… public ID, or a slug') },
+      description:
+        'Get one product with its categories, images and variants, hidden or not. Variants are ' +
+        'read-only here; they are edited in Admin.',
+      inputSchema: { id },
       annotations: READ,
     },
-    async ({ id }) => {
-      const p = await resolveProduct(db, id);
-      if (p === 'numeric') return result(NUMERIC_PRODUCT_ERROR);
-      return p ? result(productDto(p)) : result(`No product with id ${id}.`);
-    },
+    (args) => runInStorefront(env, 'get_product', args),
   );
 
   server.registerTool(
     'create_product',
     {
       description:
-        'Create a product. price_cents is integer cents; slug is auto-generated from the ' +
-        'name. Returns the new prod_… public ID and slug.',
+        'Create a product. It goes on sale straight away unless active is false. Add photos ' +
+        'afterwards with add_product_image. Variants such as sizes, and files for digital ' +
+        'products, are added in Admin.',
       inputSchema: {
-        name: z.string().min(1),
-        price_cents: z.number().int().nonnegative(),
-        description: z.string().optional(),
-        stock: z.number().int().nonnegative().default(0),
-        currency: z.string().default('usd'),
-        active: z.boolean().default(true),
+        name: fields.name,
+        price_cents: fields.price_cents,
+        description: fields.description.optional(),
+        stock: fields.stock.optional().describe('How many you have; 0 (sold out) if omitted'),
+        currency: fields.currency.optional(),
+        active: fields.active.optional(),
+        slug: fields.slug.optional().describe('Web address part; made from the name if omitted'),
+        weight_grams: fields.weight_grams.optional(),
+        requires_shipping: fields.requires_shipping.optional(),
+        category_ids: fields.category_ids.optional(),
       },
       annotations: CREATE,
     },
-    async ({ name, price_cents, description, stock, currency, active }) => {
-      const slug = await uniqueSlug(db, slugify(name));
-      const input: ProductInput = {
-        name,
-        slug,
-        description: description ?? null,
-        price_cents,
-        currency,
-        image_key: null,
-        stock,
-        active: active ? 1 : 0,
-        // Weight is set in Admin (it needs the store's display unit); a new
-        // product starts shippable with an unknown weight, which is harmless
-        // until a weight-priced rate exists.
-        weight_grams: null,
-        requires_shipping: 1,
-      };
-      const rowId = await createProduct(db, input);
-      const created = await getProduct(db, rowId);
-      return result({ id: requirePublicId(created?.public_id ?? null, rowId, 'product'), slug });
-    },
+    (args) => runInStorefront(env, 'create_product', args),
   );
 
   server.registerTool(
     'update_product',
     {
       description:
-        'Update an existing product by its prod_… public ID (or slug). Only the fields you ' +
-        'pass change; the rest are kept.',
+        'Change a product. Only the fields you pass change. To hide it from shoppers without ' +
+        'losing it, set active to false; true puts it back.',
       inputSchema: {
-        id: z.string().min(1).describe('prod_… public ID, or a slug'),
-        name: z.string().min(1).optional(),
-        price_cents: z.number().int().nonnegative().optional(),
-        description: z.string().nullable().optional(),
-        stock: z.number().int().nonnegative().optional(),
-        currency: z.string().optional(),
-        active: z.boolean().optional(),
+        id,
+        name: fields.name.optional(),
+        price_cents: fields.price_cents.optional(),
+        description: fields.description.optional(),
+        stock: fields.stock.optional(),
+        currency: fields.currency.optional(),
+        active: fields.active.optional(),
+        slug: fields.slug.optional().describe('Changing it breaks existing links to the product'),
+        weight_grams: fields.weight_grams.optional(),
+        requires_shipping: fields.requires_shipping.optional(),
+        category_ids: fields.category_ids.optional(),
       },
       annotations: UPDATE,
     },
-    async ({ id, name, price_cents, description, stock, currency, active }) => {
-      const cur = await resolveProduct(db, id);
-      if (cur === 'numeric') return result(NUMERIC_PRODUCT_ERROR);
-      if (!cur) return result(`No product with id ${id}.`);
-      const input: ProductInput = {
-        name: name ?? cur.name,
-        slug: cur.slug,
-        description: description !== undefined ? description : cur.description,
-        price_cents: price_cents ?? cur.price_cents,
-        currency: currency ?? cur.currency,
-        image_key: cur.image_key,
-        stock: stock ?? cur.stock,
-        active: active !== undefined ? (active ? 1 : 0) : cur.active,
-        // Not editable here, but must be carried: updateProduct writes every
-        // column, so omitting these would silently clear them.
-        weight_grams: cur.weight_grams,
-        requires_shipping: cur.requires_shipping,
-      };
-      await updateProduct(db, cur.id, input);
-      return result({ id: requirePublicId(cur.public_id, cur.id, 'product'), slug: cur.slug });
+    (args) => runInStorefront(env, 'update_product', args),
+  );
+
+  server.registerTool(
+    'delete_product',
+    {
+      description:
+        'Permanently delete one product. Its images stay in the library and past orders keep ' +
+        'their details. This cannot be undone. To take a product off sale but keep it, use ' +
+        'update_product with active false instead.',
+      inputSchema: { id },
+      annotations: DELETE,
     },
+    (args) => runInStorefront(env, 'delete_product', args),
   );
 }

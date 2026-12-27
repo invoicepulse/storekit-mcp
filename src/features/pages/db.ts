@@ -14,6 +14,9 @@ export interface Page {
   updated_at: string;
 }
 
+/** A page without its text, for lists. A body can be 100,000 characters. */
+export type PageSummary = Omit<Page, 'body_markdown'>;
+
 export interface PageLink {
   title: string;
   slug: string;
@@ -57,10 +60,13 @@ export async function getPublishedPageBySlug(
 }
 
 /** Admin listing: drafts included, newest activity first. */
-export async function listPages(db: D1Database): Promise<Page[]> {
+export async function listPages(db: D1Database): Promise<PageSummary[]> {
   const { results } = await db
-    .prepare('SELECT * FROM pages ORDER BY updated_at DESC, id DESC')
-    .all<Page>();
+    .prepare(
+      `SELECT id, title, slug, published, layout, public_id, created_at, updated_at
+         FROM pages ORDER BY updated_at DESC, id DESC`,
+    )
+    .all<PageSummary>();
   return results ?? [];
 }
 

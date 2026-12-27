@@ -28,7 +28,9 @@ try {
       }
     };
     const scenario = (await import(`./mcp/${name}.mjs`)).default;
+    const started = performance.now();
     await scenario({ ...store, check });
+    console.log(`  ${((performance.now() - started) / 1000).toFixed(1)} s`);
   }
   if (failures > 0) console.error(`\n--- wrangler log\n${store.log().slice(-5000)}`);
 } finally {

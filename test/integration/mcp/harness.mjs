@@ -38,6 +38,8 @@ export async function startStore() {
   // The storefront's own names, whatever this checkout's wrangler.jsonc calls them.
   const storefront = JSON.parse(readFileSync(join(root, 'dist/server/wrangler.json'), 'utf8'));
   const database = storefront.d1_databases.find((d) => d.binding === 'DB');
+  // Local D1 goes by database_id, or by the binding's name when there is none.
+  const databaseId = database.database_id ?? 'DB';
   const mcpConfig = join(dir, 'mcp.jsonc');
   writeFileSync(
     mcpConfig,
@@ -45,8 +47,7 @@ export async function startStore() {
       .replace('"main": "src/index.ts"', `"main": ${JSON.stringify(join(root, 'mcp/src/index.ts'))}`)
       .replaceAll('__NAME__', storefront.name)
       .replaceAll('__DB_NAME__', database.database_name)
-      // Local D1 files are keyed by database_id, or by the binding when there is none.
-      .replaceAll('__DB_ID__', database.database_id ?? 'DB')
+      .replaceAll('__DB_ID__', databaseId)
       // Every request here comes from one address, so leave room for a whole run.
       .replace('"limit": 30', '"limit": 150')
       .replace(/"vars": \{[^}]*\}/, `"vars": ${JSON.stringify({ STOREFRONT_URL: storeUrl, MCP_TOKEN: TOKEN })}`),
@@ -102,7 +103,7 @@ export async function startStore() {
 
   /** Run SQL against the store's database, for fixtures and for checking what was saved. */
   const sql = async (statement) => {
-    const response = await fetch(`${storeUrl}/cdn-cgi/explorer/api/d1/database/DB/raw`, {
+    const response = await fetch(`${storeUrl}/cdn-cgi/explorer/api/d1/database/${databaseId}/raw`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ sql: statement }),
@@ -181,6 +182,23 @@ export async function startStore() {
     return { failed: result.isError === true, text: result.content[0].text };
   };
 
+  let adminCookie;
+  const adminPage = async (path) => {
+    if (!adminCookie) {
+      // Set a password through the setup form, which also signs in.
+      const response = await fetch(`${storeUrl}/admin/setup`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', origin: storeUrl },
+        body: 'time_zone=UTC&admin_password=integration-password',
+      });
+      adminCookie = response.headers.get('set-cookie').split(';')[0];
+      await sql("DELETE FROM settings WHERE key = 'time_zone'");
+    }
+    const response = await fetch(new URL(path, storeUrl), { headers: { cookie: adminCookie } });
+    return response.text();
+  };
+
   return {
     token: TOKEN,
     storeUrl,
@@ -201,6 +219,8 @@ export async function startStore() {
       assert.equal(failed, true, `${name} should have been refused but returned: ${text}`);
       return text;
     },
+    /** An Admin page as the signed-in merchant gets it. */
+    adminPage,
     /** A storefront page as a shopper gets it. */
     async page(path) {
       const response = await fetch(new URL(path, storeUrl), { redirect: 'manual' });

@@ -1,7 +1,9 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { findMediaByKeys, pageMediaClaimStatements } from '../media/db.ts';
 import { extractMediaKeys } from './markdown.ts';
-import { type Page } from './db.ts';
+import { createDraft, getPage, type Page } from './db.ts';
+import type { PageFields } from './form.ts';
+import { uniquePageSlug } from './slug.ts';
 
 export interface SaveResult {
   /** Keys the body references that are not in the media library. */
@@ -10,6 +12,33 @@ export interface SaveResult {
   publishRefused: boolean;
   /** The publication state actually stored. */
   published: number;
+}
+
+/**
+ * Start a page, always as an unpublished draft: images can only be linked to a
+ * page that already has an id. A blank slug is made from the title.
+ */
+export async function startPage(db: D1Database, title: string, slug: string): Promise<Page> {
+  const id = await createDraft(db, title, await uniquePageSlug(db, slug || title));
+  return (await getPage(db, id))!;
+}
+
+/**
+ * Save a page's fields. A blank slug keeps the current address, so a rename does
+ * not break links to the page.
+ */
+export async function savePage(
+  db: D1Database,
+  existing: Page,
+  fields: PageFields,
+  options: { baseUrl?: string } = {},
+): Promise<SaveResult> {
+  const slug = await uniquePageSlug(
+    db,
+    fields.slug || existing.slug || fields.title,
+    existing.id,
+  );
+  return savePageBody(db, existing, { ...fields, slug }, options);
 }
 
 /**

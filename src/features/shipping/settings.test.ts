@@ -3,8 +3,10 @@ import type { ShippingConfig } from './calculator';
 import { formatWeightValue } from './weight';
 import {
   SHIPPING_SCHEMA_VERSION,
+  buildTimeDocument,
   documentToForm,
   effectiveShippingConfig,
+  errorSentences,
   fingerprintRawConfig,
   legacyZoneName,
   migrationCandidate,
@@ -523,5 +525,73 @@ describe('fingerprintRawConfig', () => {
     expect(await fingerprintRawConfig('{ broken')).toBe(a);
     expect(await fingerprintRawConfig('{ broken ')).not.toBe(a);
     expect(a).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('buildTimeDocument', () => {
+  it('names the zones and gives a document that can be saved', () => {
+    const document = buildTimeDocument(buildTime, null);
+    expect(document).toEqual({
+      schema: SHIPPING_SCHEMA_VERSION,
+      revision: 0,
+      enabled: true,
+      packageWeightGrams: 0,
+      zones: [
+        {
+          name: 'United States',
+          countries: ['US'],
+          rates: [
+            { label: 'Standard', pricing: { type: 'flat', amountCents: 500 } },
+            { label: 'Express', pricing: { type: 'flat', amountCents: 1500 } },
+          ],
+          freeOverCents: 5000,
+        },
+      ],
+    });
+    expect(validateShippingDocument(document)).toEqual([]);
+  });
+
+  it('follows the older on/off setting when there is one', () => {
+    expect(buildTimeDocument(buildTime, false).enabled).toBe(false);
+    expect(buildTimeDocument({ ...buildTime, enabled: false }, true).enabled).toBe(true);
+  });
+
+  it('can be edited without changing the build-time values', () => {
+    const bands = [{ upToGrams: 500, amountCents: 400 }];
+    const shared: ShippingConfig = {
+      enabled: true,
+      zones: [
+        { countries: ['US'], rates: [{ label: 'Post', pricing: { type: 'weight', bands } }], freeOverCents: null },
+      ],
+    };
+    const before = structuredClone(shared);
+    const [zone] = buildTimeDocument(shared, null).zones;
+    zone!.countries.push('CA');
+    const pricing = zone!.rates[0]!.pricing;
+    if (pricing.type === 'weight') pricing.bands[0]!.amountCents = 1;
+    zone!.rates.pop();
+    expect(shared).toEqual(before);
+  });
+});
+
+describe('errorSentences', () => {
+  it('says which zone, rate and band each error is about', () => {
+    const { zones } = doc();
+    expect(
+      errorSentences(
+        [
+          { field: 'document', message: 'At most 50 zones.' },
+          { zoneIndex: 0, field: 'countries', message: 'ZZ is not a country code.' },
+          { zoneIndex: 0, rateIndex: 0, field: 'amount', message: 'Enter a price.' },
+          { zoneIndex: 0, rateIndex: 0, bandIndex: 1, field: 'upTo', message: 'Enter a weight above zero.' },
+        ],
+        zones,
+      ),
+    ).toEqual([
+      'At most 50 zones.',
+      'In zone "United States": ZZ is not a country code.',
+      'In zone "United States", rate "Standard": Enter a price.',
+      'In zone "United States", rate "Standard", band 2: Enter a weight above zero.',
+    ]);
   });
 });

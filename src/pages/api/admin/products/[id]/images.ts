@@ -3,14 +3,16 @@ import { env } from 'cloudflare:workers';
 import {
   getProductByPublicId,
   listProductImages,
-  deleteProductImageRow,
   setProductImageAlt,
   moveProductImage,
-  reorderProductImages,
   makeImagePrimary,
   syncPrimaryImage,
 } from '../../../../../features/products/db';
-import { clearVariantImage } from '../../../../../features/products/variants';
+import {
+  addToGallery,
+  removeFromGallery,
+  reorderGallery,
+} from '../../../../../features/products/gallery';
 import { validateImage } from '../../../../../features/products/image';
 import { optimizeUpload } from '../../../../../features/products/imageOptimize';
 import { uploadMedia } from '../../../../../features/media/upload';
@@ -75,9 +77,8 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
     const mediaPublicId = parsePublicId(form.get('media_id'), 'media');
     const media = mediaPublicId ? await getMediaByPublicId(env.DB, mediaPublicId) : null;
     if (!media) return back('Choose an image.');
-    const attached = await attachMediaToProduct(env.DB, id, media.id);
+    const attached = await addToGallery(env.DB, id, media.id);
     if (!attached.ok) return back(attached.error);
-    await syncPrimaryImage(env.DB, id);
     await purgeProduct();
     return back();
   }
@@ -94,8 +95,7 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
       .map((v) => parsePublicId(v, 'productImage'))
       .map((pid) => (pid ? byPublicId.get(pid)?.id : undefined))
       .filter((n): n is number => n !== undefined);
-    await reorderProductImages(env.DB, id, ids);
-    await syncPrimaryImage(env.DB, id); // new first image becomes primary
+    await reorderGallery(env.DB, id, ids); // new first image becomes primary
     await purgeProduct();
     return new Response(null, { status: 204 });
   }
@@ -126,13 +126,7 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
   }
 
   if (action === 'delete') {
-    // Drops the ASSOCIATION only. The file stays in the media library, where it
-    // may still be used by another product, a page, or the logo — and where it
-    // is deleted explicitly. Removing an image from one product must never
-    // break it somewhere else.
-    await deleteProductImageRow(env.DB, imageId);
-    await clearVariantImage(env.DB, imageId); // drop dangling variant references
-    await syncPrimaryImage(env.DB, id); // promotes the new first image (or null)
+    await removeFromGallery(env.DB, id, imageId);
     await purgeProduct();
     return back();
   }

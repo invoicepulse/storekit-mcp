@@ -3,11 +3,11 @@ import { env } from 'cloudflare:workers';
 import {
   getOrder,
   getOrderByPublicId,
-  fulfillOrder,
   unfulfillOrder,
   type ShippingAddress,
   resolveInventoryException,
 } from '../../../../features/orders/db';
+import { shipOrder } from '../../../../features/orders/ship';
 import { getSecret } from '../../../../features/secrets/store';
 import { setSetting } from '../../../../features/settings/db';
 import {
@@ -31,7 +31,6 @@ import {
   recordQuote,
   recordRefundedAttempt,
 } from '../../../../features/shipping/labelStore';
-import { queueNotification } from '../../../../features/email/outboxStore';
 import {
   recordExternalRefund,
   syncProviderRefund,
@@ -596,21 +595,13 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
   // Fulfill
   const carrier = String(form.get('carrier') ?? '').trim() || null;
   const trackingNumber = String(form.get('tracking_number') ?? '').trim() || null;
-  if (!(await fulfillOrder(env.DB, id, carrier, trackingNumber))) {
-    return fail(
-      'This order has a label purchase in progress or awaiting reconciliation — finish or discard that first.',
-    );
-  }
-
-  // Durable shipped notice: queue + attempt now; a failed send is retried by
-  // the outbox sweep instead of vanishing into a log line. Demo orders and
-  // orders without an email are marked skipped by the deliverer itself.
-  await queueNotification(env.DB, id, 'order-shipped');
-  try {
-    await deliverOrderNotifications(env.DB, id, new URL(request.url).origin);
-  } catch (err) {
-    console.error('Shipped-notification delivery failed:', err);
-  }
+  const result = await shipOrder(
+    env.DB,
+    id,
+    { carrier, trackingNumber },
+    new URL(request.url).origin,
+  );
+  if ('error' in result) return fail(result.error);
 
   return back;
 };

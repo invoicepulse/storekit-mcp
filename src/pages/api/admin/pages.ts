@@ -1,7 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { createDraft, getPage } from '../../../features/pages/db';
-import { uniquePageSlug } from '../../../features/pages/slug';
+import { startPage } from '../../../features/pages/save';
 
 export const prerender = false;
 
@@ -15,10 +14,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     return redirect(`/admin/pages/new?error=${encodeURIComponent('Title is required.')}`, 303);
   }
 
-  const slugBase = String(form.get('slug') ?? '').trim() || title;
-  const slug = await uniquePageSlug(env.DB, slugBase);
-  // The editor URL uses the page_ public ID — one read-back after the insert.
-  const id = await createDraft(env.DB, title, slug);
-  const created = await getPage(env.DB, id);
-  return redirect(`/admin/pages/${created?.public_id}/edit`, 303);
+  const created = await startPage(env.DB, title, String(form.get('slug') ?? '').trim());
+  // The editor URL uses the page_ public ID.
+  return redirect(`/admin/pages/${created.public_id}/edit`, 303);
 };

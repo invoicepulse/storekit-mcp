@@ -10,7 +10,7 @@ import { operations } from './operations';
  *
  * It has no address of its own. Only a Worker in the same Cloudflare account can
  * reach it, through a service binding, so the check that matters is the MCP
- * Worker's: it calls this only for sessions opened with a valid MCP_TOKEN.
+ * Worker's: it calls this only for requests that carry a valid MCP_TOKEN.
  */
 export class OperatorService extends WorkerEntrypoint<Cloudflare.Env> implements OperatorApi {
   async run<Name extends OperationName>(

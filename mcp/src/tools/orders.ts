@@ -1,5 +1,4 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { D1Database } from '@cloudflare/workers-types';
 import { z } from 'zod';
 import { READ, UPDATE } from '../annotations';
 import {
@@ -8,7 +7,6 @@ import {
   getOrderByPublicId,
   orderStats,
   dailyOrderTotals,
-  fulfillOrder,
   listOrderItems,
   type Order,
   type OrderItem,
@@ -17,6 +15,7 @@ import {
 import { listRefunds, type Refund } from '../../../src/features/refunds/db';
 import { parseOrderOrLegacyPublicId, publicIdToken } from '../../../src/features/ids/publicId';
 import { requirePublicId, result } from '../results';
+import { runInStorefront } from '../storefront';
 
 /**
  * The displayed order reference: the token portion of `ord_<token>`. Legacy
@@ -80,7 +79,9 @@ function refundDto(r: Refund) {
 const NUMERIC_ORDER_ERROR =
   'Numeric row IDs are not accepted. Pass the ord_… public ID (or a legacy order public ID).';
 
-export function registerOrderTools(server: McpServer, db: D1Database): void {
+export function registerOrderTools(server: McpServer, env: Env): void {
+  const db = env.DB;
+
   server.registerTool(
     'list_orders',
     {
@@ -154,7 +155,9 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
     {
       description:
         'Mark an order fulfilled (shipped) by its ord_… public ID (legacy public IDs are ' +
-        'also accepted), with optional carrier + tracking number.',
+        'also accepted), with optional carrier + tracking number. The customer is emailed that ' +
+        'it is on its way when email is set up in Admin; customer_emailed says whether. Refused ' +
+        'while a shipping label for the order is being bought.',
       inputSchema: {
         id: z.string().min(1).describe('ord_… public ID (or legacy public ID)'),
         carrier: z.string().optional(),
@@ -162,14 +165,6 @@ export function registerOrderTools(server: McpServer, db: D1Database): void {
       },
       annotations: UPDATE,
     },
-    async ({ id, carrier, tracking_number }) => {
-      if (/^\d+$/.test(id.trim())) return result(NUMERIC_ORDER_ERROR);
-      const publicId = parseOrderOrLegacyPublicId(id, 'order');
-      if (!publicId) return result(`Invalid order id ${id} — expected an ord_… public ID.`);
-      const order = await getOrderByPublicId(db, publicId);
-      if (!order) return result(`No order with id ${id}.`);
-      await fulfillOrder(db, order.id, carrier ?? null, tracking_number ?? null);
-      return result({ fulfilled: publicId, reference: orderReference(publicId) });
-    },
+    (args) => runInStorefront(env, 'fulfill_order', args),
   );
 }

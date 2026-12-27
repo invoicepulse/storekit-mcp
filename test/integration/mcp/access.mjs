@@ -21,12 +21,14 @@ export default async function access({ token, rpc, open, call, check }) {
   });
 
   await check('a visitor who knows an operator tool by name still cannot call it', async () => {
-    for (const { name } of operatorTools) {
-      const { result, error } = await rpc('tools/call', { name, arguments: {} }, { session: visitor });
-      const reply = error?.message ?? result.content[0].text;
-      assert.ok(error || result.isError, `${name} ran for a visitor`);
-      assert.match(reply, new RegExp(`Tool ${name} not found`));
-    }
+    await Promise.all(
+      operatorTools.map(async ({ name }) => {
+        const { result, error } = await rpc('tools/call', { name, arguments: {} }, { session: visitor });
+        const reply = error?.message ?? result.content[0].text;
+        assert.ok(error || result.isError, `${name} ran for a visitor`);
+        assert.match(reply, new RegExp(`Tool ${name} not found`));
+      }),
+    );
   });
 
   await check('a wrong token is refused, never downgraded', async () => {
@@ -75,10 +77,11 @@ export default async function access({ token, rpc, open, call, check }) {
 
   await check('guessing the token is slowed down', async () => {
     let throttled = false;
-    for (let guess = 0; guess < 200 && !throttled; guess++) {
-      throttled = (await rpc('initialize', {}, { token: `guess-${guess}` })).status === 429;
+    for (let round = 0; round < 8 && !throttled; round++) {
+      const guesses = Array.from({ length: 25 }, (_, n) => rpc('initialize', {}, { token: `guess-${round}-${n}` }));
+      throttled = (await Promise.all(guesses)).some(({ status }) => status === 429);
     }
-    assert.ok(throttled, '200 wrong tokens in a row were all answered');
+    assert.ok(throttled, '200 wrong tokens were all answered');
     // The merchant, with the right token, is not held up by it.
     assert.equal((await rpc('tools/list', {}, { token, session: operator })).status, 200);
   });

@@ -138,6 +138,8 @@ export interface OperatorInputs {
     pricing: ShippingPricing;
   };
   delete_shipping_rate: { zone: string; label: string };
+
+  fulfill_order: { id: string; carrier?: string; tracking_number?: string };
 }
 
 export type OperationName = keyof OperatorInputs;

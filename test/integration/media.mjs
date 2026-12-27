@@ -99,6 +99,7 @@ try {
        public_id TEXT UNIQUE,
        name TEXT NOT NULL,
        slug TEXT,
+       description TEXT,
        active INTEGER NOT NULL DEFAULT 1,
        image_key TEXT)`,
     `CREATE TABLE product_images (
@@ -263,6 +264,17 @@ try {
       .bind(m.image_key)
       .run();
     assert.equal(await deleteMediaRecord(db, m.id), null, 'primary-only reference was ignored');
+  });
+
+  await check('media shown only in the text of a product cannot be deleted', async () => {
+    const m = await newMedia('media/size-chart.png');
+    await db
+      .prepare("INSERT INTO products (name, description) VALUES ('Shirt', '![sizes](/images/media/size-chart.png)')")
+      .run();
+    assert.equal(await deleteMediaRecord(db, m.id), null);
+    assert.deepEqual((await mediaUsage(db, m.id)).products.map((p) => p.name), ['Shirt']);
+    await db.prepare("DELETE FROM products WHERE name = 'Shirt'").run();
+    assert.equal(await deleteMediaRecord(db, m.id), 'media/size-chart.png');
   });
 
   await check('media used by a page cannot be deleted', async () => {

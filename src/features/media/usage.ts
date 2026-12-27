@@ -37,6 +37,21 @@ const PRODUCT_USAGE_SQL = `
    WHERE m.id IN (%IDS%)
    ORDER BY p.name`;
 
+/**
+ * Products whose text shows the image. Every key starts with media/ or, on older
+ * stores, products/, so the first step leaves only the few products worth comparing.
+ */
+const PRODUCT_TEXT_USAGE_SQL = `
+  WITH described AS MATERIALIZED (
+    SELECT id, public_id, name, description FROM products
+     WHERE description LIKE '%media/%' OR description LIKE '%products/%'
+  )
+  SELECT m.id AS media_id, d.id AS product_id, d.public_id AS product_public_id, d.name AS product_name
+    FROM described d
+    JOIN media m ON instr(d.description, m.image_key) > 0
+   WHERE m.id IN (%IDS%)
+   ORDER BY d.name`;
+
 const PAGE_USAGE_SQL = `
   SELECT pm.media_id AS media_id, pg.id AS page_id, pg.public_id AS page_public_id, pg.title AS page_title
     FROM page_media pm
@@ -58,21 +73,23 @@ export async function mediaUsageForIds(
   if (ids.length === 0) return usage;
 
   const placeholders = ids.map(() => '?').join(', ');
-  const [products, pages, logo] = await db.batch<Record<string, unknown>>([
+  const [products, productTexts, pages, logo] = await db.batch<Record<string, unknown>>([
     db.prepare(PRODUCT_USAGE_SQL.replace('%IDS%', placeholders)).bind(...ids),
+    db.prepare(PRODUCT_TEXT_USAGE_SQL.replace('%IDS%', placeholders)).bind(...ids),
     db.prepare(PAGE_USAGE_SQL.replace('%IDS%', placeholders)).bind(...ids),
     db.prepare("SELECT value FROM settings WHERE key = 'logo_image_key'"),
   ]);
 
-  for (const row of (products.results ?? []) as Array<{
+  for (const row of [...(products.results ?? []), ...(productTexts.results ?? [])] as Array<{
     media_id: number;
     product_id: number;
     product_public_id: string | null;
     product_name: string;
   }>) {
-    usage
-      .get(row.media_id)
-      ?.products.push({ id: row.product_id, public_id: row.product_public_id, name: row.product_name });
+    const list = usage.get(row.media_id)?.products;
+    // One product can show an image in both its gallery and its text.
+    if (!list || list.some((p) => p.id === row.product_id)) continue;
+    list.push({ id: row.product_id, public_id: row.product_public_id, name: row.product_name });
   }
   for (const row of (pages.results ?? []) as Array<{
     media_id: number;

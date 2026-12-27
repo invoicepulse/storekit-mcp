@@ -48,7 +48,7 @@ export class OperatorMcp extends McpAgent<Env> {
     registerMenuTools(this.server, this.env);
     registerSettingsTools(this.server, this.env);
     registerShippingTools(this.server, this.env);
-    registerOrderTools(this.server, this.env.DB);
+    registerOrderTools(this.server, this.env);
   }
 }
 
