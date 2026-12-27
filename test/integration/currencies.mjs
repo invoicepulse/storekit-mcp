@@ -360,6 +360,45 @@ async function runStore(store) {
   }
 }
 
+/** A stranger can place demo orders for free, so they must not decide the currency. */
+async function runDemoOrderStore() {
+  const { mf, db } = await startBuiltWorker({ outbound: fakeStripe().outbound });
+  let cookie = '';
+  const send = (path, init = {}) =>
+    mf.dispatchFetch(ORIGIN + path, { redirect: 'manual', ...init, headers: { origin: ORIGIN, ...(cookie && { cookie }), ...init.headers } });
+  const post = (path, fields) => send(path, { method: 'POST', body: new URLSearchParams(fields) });
+  try {
+    await check('a visitor\'s demo order does not lock the currency for good', async () => {
+      const setup = await post('/admin/setup', {
+        store_name: 'Test Store', time_zone: 'UTC', admin_password: 'throwaway-password', currency: 'usd', seed_demo: 'on',
+      });
+      const checkout = await send('/api/checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method: 'demo', items: [{ slug: 'canvas-tote-bag', quantity: 1 }], ship_to: BUYER }),
+      });
+      const paid = await post(new URL((await checkout.json()).checkout_url).pathname, { outcome: 'approve', email: BUYER.email });
+
+      cookie = (setup.headers.get('set-cookie') ?? '').split(';')[0];
+      const { results } = await db.prepare('SELECT public_id FROM products').all();
+      for (const { public_id } of results) {
+        const deleted = await post(`/api/admin/products/${public_id}`, { _action: 'delete' });
+        assert.equal(deleted.status, 303, `deleting ${public_id}: ${(await deleted.text()).slice(0, 120)}`);
+      }
+      assert.equal((await post('/admin/settings', { _action: 'save_currency', currency: 'jpy' })).status, 303);
+      assert.equal(await db.prepare("SELECT value FROM settings WHERE key = 'currency'").first('value'), 'jpy');
+      // The order keeps its line and its own currency.
+      const order = visibleText(await (await send(paid.headers.get('location'))).text());
+      assert.ok(order.includes('Canvas Tote Bag'));
+      assertPrices(order, ['$24.00'], '$');
+    });
+  } finally {
+    await mf.dispose();
+  }
+}
+
+console.log('\nDemo store, built Worker:');
+await runDemoOrderStore();
 for (const store of STORES) {
   console.log(`\n${store.code.toUpperCase()} store, built Worker:`);
   await runStore(store);

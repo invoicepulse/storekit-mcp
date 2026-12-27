@@ -17,7 +17,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 1 | Bring minshop in and get it running | First | Done |
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Waiting |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Waiting |
-| 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
+| 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
@@ -60,6 +60,13 @@ Done when a store can be filled and set up over MCP and the changes show in the 
 - Deploy the store and MCP server with demo data to the maintainer's free Cloudflare account. The maintainer signs in; stop and ask if anything needs a payment card. Measure CPU time against the free plan's 10 ms limit (notes in `docs/research/cf-deploy.md`).
 
 Done when USD, JPY and KWD stores show correct prices and send correct amounts to checkout, covered by tests, and the pull request says what worked and what failed on free Cloudflare.
+
+For the next chats:
+
+- **There is no default currency to fall back on.** `getConfig().currency` is gone and `formatPrice` needs a currency. Use `requestCurrency(locals)` for live prices and the order's own currency for anything paid. `docs/adr/0002-*.md` has the reasons.
+- **Tools that save prices or shipping** pass the store currency along: `createProduct` and `saveRuntimeShippingConfig` refuse when it has just changed. `mcp/src/money.ts` checks prices and explains the unit to an assistant.
+- **Task 5's currency tool** should call `setStoreCurrency()` and pass on its message. It returns why a change was refused.
+- **Free Cloudflare works**, measured in `docs/research/free-plan-deploy.md`. Still open for Task 5: an account that has never switched R2 on, where photo uploads would fail with a bare error page.
 
 ### Task 5: Finish and get v0.1 ready to publish
 
