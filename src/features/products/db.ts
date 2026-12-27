@@ -403,7 +403,7 @@ export async function createProduct(db: D1Database, p: ProductInput): Promise<nu
       .prepare(
         `INSERT INTO products (name, slug, description, price_cents, currency, image_key, stock, active, weight_grams, requires_shipping, public_id)
          SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11
-          WHERE COALESCE((SELECT value FROM settings WHERE key = 'currency'), ?12) = ?5
+          WHERE lower(COALESCE((SELECT value FROM settings WHERE key = 'currency'), ?12)) = ?5
          RETURNING id`,
       )
       .bind(p.name, p.slug, p.description, p.price_cents, p.currency, p.image_key, p.stock, p.active, p.weight_grams, p.requires_shipping, publicId, DEFAULT_CURRENCY)

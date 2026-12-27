@@ -1,6 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { normalizeTimeZone } from './timeZone';
-import { DEFAULT_CURRENCY, normalizeCurrency } from '../currency/currencies';
+import { savedCurrency } from '../currency/currencies';
 import {
   parseRuntimeShippingConfig,
   type ParsedRuntimeShippingConfig,
@@ -185,7 +185,7 @@ export function parseStoreSettings(
     setupComplete: map.get('setup_complete') === '1',
     storeName: map.get('store_name') ?? null,
     timeZone: normalizeTimeZone(map.get('time_zone')),
-    currency: normalizeCurrency(map.get('currency')) ?? DEFAULT_CURRENCY,
+    currency: savedCurrency(map.get('currency')),
     stripeWebhookSecret: map.get('stripe_webhook_secret') ?? null,
     disabledPaymentMethods: (map.get('payment_methods_disabled') ?? '')
       .split(',')

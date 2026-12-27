@@ -30,6 +30,15 @@ export function normalizeCurrency(value: unknown): string | null {
   return CODE_SET.has(code) ? code : null;
 }
 
+/**
+ * The currency a saved setting stands for; a store that never chose sells in dollars.
+ * A code we no longer list stays what it is: reading it as dollars would turn 20 lev
+ * into $20, while Stripe simply refuses a currency it has dropped.
+ */
+export function savedCurrency(value: string | null | undefined): string {
+  return value?.toLowerCase() || DEFAULT_CURRENCY;
+}
+
 let displayNames: Intl.DisplayNames | null | undefined;
 
 /** English name for a code, or the code itself if ICU has none. */
@@ -65,7 +74,7 @@ export const UAE_ONLY_NOTE =
 const SAMPLE_SCALE: ReadonlyArray<[number, string]> = [
   [10, 'aed bob brl bwp byn cny czk dkk gtq hkd hnl ils lsl mad mdl mop mvr mxn myr nad nok pen pgk pln qar ron sar sbd scr sek sle szl tjs ttd twd zar zmw thb'],
   [100, 'afn all bdt cve djf dop dzd egp etb gmd gyd htg inr isk jmd jpy kes kgs lkr lrd mkd mur mzn nio npr php pkr rsd rub srd try uah uyu vuv xpf yer'],
-  [1000, 'amd aoa ars bif cdf clp cop crc kmf krw kzt mmk mwk ngn rwf sos tzs ugx xaf xof mga mnt khr'],
+  [1000, 'amd aoa ars bif cdf clp cop crc huf kmf krw kzt mmk mwk ngn rwf sos tzs ugx xaf xof mga mnt khr'],
   [10_000, 'gnf idr lak pyg std uzs vnd'],
   [100_000, 'lbp'],
 ];

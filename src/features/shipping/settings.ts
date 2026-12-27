@@ -22,6 +22,7 @@ import {
 import { CATCH_ALL, countryName, isCountryCode } from './countries.ts';
 import { toGrams, type WeightUnit } from './weight.ts';
 import { priceInputValue, toMinorUnits } from '../../money.ts';
+import { DEFAULT_CURRENCY } from '../currency/currencies.ts';
 
 export const SHIPPING_CONFIG_KEY = 'shipping_config';
 
@@ -550,6 +551,9 @@ export async function fingerprintRawConfig(raw: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const STILL_IN_CURRENCY =
+  "lower(COALESCE((SELECT value FROM settings WHERE key = 'currency'), ?4)) = ?3";
+
 export type ShippingSaveResult =
   | { ok: true; config: RuntimeShippingConfig }
   | { ok: false; reason: 'conflict' | 'too_large' | 'invalid'; errors?: ShippingValidationError[] };
@@ -561,11 +565,15 @@ export type ShippingSaveResult =
  * `excluded.value` is the row we proposed — so the guard reads the stored revision.
  * A failed guard makes the statement a no-op and `RETURNING` comes back empty,
  * which is the 409 signal. The first save has no row, so the plain insert wins.
+ *
+ * `currency` is the one the amounts were read in. A first save has no revision to
+ * compare, so without it rates typed in dollars could land just after a switch to yen.
  */
 export async function saveRuntimeShippingConfig(
   db: D1Database,
   expectedRevision: number,
   config: Omit<RuntimeShippingConfig, 'schema' | 'revision'>,
+  currency: string,
 ): Promise<ShippingSaveResult> {
   const next: RuntimeShippingConfig = {
     schema: SHIPPING_SCHEMA_VERSION,
@@ -583,15 +591,15 @@ export async function saveRuntimeShippingConfig(
   const row = await db
     .prepare(
       `INSERT INTO settings (key, value)
-       VALUES (?, ?)
+       SELECT ?1, ?2 WHERE ${STILL_IN_CURRENCY}
        ON CONFLICT(key) DO UPDATE SET
          value = excluded.value,
          updated_at = datetime('now')
        WHERE json_valid(settings.value)
-         AND CAST(json_extract(settings.value, '$.revision') AS INTEGER) = ?
+         AND CAST(json_extract(settings.value, '$.revision') AS INTEGER) = ?5
        RETURNING value`,
     )
-    .bind(SHIPPING_CONFIG_KEY, value, expectedRevision)
+    .bind(SHIPPING_CONFIG_KEY, value, currency, DEFAULT_CURRENCY, expectedRevision)
     .first<{ value: string }>();
 
   return row ? { ok: true, config: next } : { ok: false, reason: 'conflict' };
@@ -609,6 +617,7 @@ export async function replaceInvalidShippingConfig(
   db: D1Database,
   expectedFingerprint: string,
   config: Omit<RuntimeShippingConfig, 'schema' | 'revision'>,
+  currency: string,
 ): Promise<ShippingSaveResult> {
   const current = await db
     .prepare('SELECT value FROM settings WHERE key = ?')
@@ -630,11 +639,11 @@ export async function replaceInvalidShippingConfig(
 
   const row = await db
     .prepare(
-      `UPDATE settings SET value = ?, updated_at = datetime('now')
-        WHERE key = ? AND value = ?
+      `UPDATE settings SET value = ?2, updated_at = datetime('now')
+        WHERE key = ?1 AND value = ?5 AND ${STILL_IN_CURRENCY}
         RETURNING value`,
     )
-    .bind(value, SHIPPING_CONFIG_KEY, current.value)
+    .bind(SHIPPING_CONFIG_KEY, value, currency, DEFAULT_CURRENCY, current.value)
     .first<{ value: string }>();
 
   return row ? { ok: true, config: next } : { ok: false, reason: 'conflict' };

@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { isPriceAmount } from '../../money';
+import { isPriceAmount, toMajorUnits } from '../../money';
 import {
   CURRENCY_CODES,
   currencyName,
   currencyOptions,
   normalizeCurrency,
   sampleAmount,
+  savedCurrency,
 } from './currencies';
 
 describe('supported currencies', () => {
@@ -24,6 +25,12 @@ describe('supported currencies', () => {
     }
   });
 
+  it('reads a saved code as it is, and only a missing one as dollars', () => {
+    expect(savedCurrency(undefined)).toBe('usd');
+    expect(savedCurrency('JPY')).toBe('jpy');
+    expect(savedCurrency('bgn')).toBe('bgn');
+  });
+
   it('names every currency for the picker', () => {
     expect(currencyName('kwd')).toBe('Kuwaiti Dinar');
     expect(currencyOptions().find((o) => o.code === 'jpy')?.label).toBe('JPY – Japanese Yen');
@@ -38,6 +45,18 @@ describe('sampleAmount', () => {
     expect(sampleAmount(2400, 'jpy')).toBe(2400); // ¥2,400
     expect(sampleAmount(2400, 'kwd')).toBe(24_000); // KWD 24.000
     expect(sampleAmount(2400, 'idr')).toBe(24_000_000); // IDR 240,000
+  });
+
+  it('is never a handful of units in a currency too small for decimals', () => {
+    for (const code of CURRENCY_CODES) {
+      const { maximumFractionDigits } = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: code,
+      }).resolvedOptions();
+      if (maximumFractionDigits === 0) {
+        expect(toMajorUnits(sampleAmount(500, code), code), code).toBeGreaterThanOrEqual(100);
+      }
+    }
   });
 
   it('is chargeable and never zero in every currency', () => {

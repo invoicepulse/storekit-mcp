@@ -14,6 +14,7 @@ import {
   SHIPPING_CONFIG_KEY,
   SHIPPING_SCHEMA_VERSION,
   parseRuntimeShippingConfig,
+  saveRuntimeShippingConfig,
 } from '../../src/features/shipping/settings.ts';
 
 // Changing the store currency against a real D1. The properties here are the ones a
@@ -56,7 +57,8 @@ const TABLES = {
              stock INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1,
              weight_grams INTEGER, requires_shipping INTEGER NOT NULL DEFAULT 1`,
   orders: `id INTEGER PRIMARY KEY AUTOINCREMENT, currency TEXT NOT NULL DEFAULT 'usd'`,
-  checkout_reservations: `public_id TEXT PRIMARY KEY, status TEXT NOT NULL DEFAULT 'active',
+  checkout_reservations: `public_id TEXT PRIMARY KEY, payment_method TEXT NOT NULL DEFAULT 'stripe',
+                          status TEXT NOT NULL DEFAULT 'active',
                           expires_at TEXT NOT NULL DEFAULT (datetime('now', '+30 minutes'))`,
   categories: `id INTEGER PRIMARY KEY AUTOINCREMENT, public_id TEXT UNIQUE, name TEXT NOT NULL,
                slug TEXT NOT NULL UNIQUE`,
@@ -159,7 +161,7 @@ for (const [what, insert, message] of LOCKS) {
   });
 }
 
-await check('finished checkouts do not lock the currency', async () => {
+await check('finished, expired and demo checkouts do not lock the currency', async () => {
   const db = await freshDb();
   for (const status of ['expired', 'released', 'failed']) {
     await db.prepare('INSERT INTO checkout_reservations (public_id, status) VALUES (?1, ?1)').bind(status).run();
@@ -168,6 +170,7 @@ await check('finished checkouts do not lock the currency', async () => {
   await db
     .prepare("INSERT INTO checkout_reservations (public_id, expires_at) VALUES ('lost', datetime('now', '-1 minute'))")
     .run();
+  await db.prepare("INSERT INTO checkout_reservations (public_id, payment_method) VALUES ('try-out', 'demo')").run();
   assert.equal(await currencyLock(db), null);
   assert.equal((await setStoreCurrency(db, 'jpy')).changed, true);
 });
@@ -192,6 +195,56 @@ await check('saved shipping rates keep their numbers', async () => {
     assert.equal(zone.freeOverCents, amounts.freeOver);
     assert.equal(formatMoney(zone.rates[0].pricing.amountCents, code).replace(/[^\d.]/g, ''), amounts.shown);
   }
+});
+
+/** The same database, except that `between` runs right after its first read answers. */
+function interruptedAfterFirstRead(db, between) {
+  let pending = between;
+  const answer = (statement, method) => async () => {
+    const result = await statement[method]();
+    const run = pending;
+    pending = null;
+    await run?.();
+    return result;
+  };
+  const watch = (statement) => ({
+    bind: (...values) => watch(statement.bind(...values)),
+    first: answer(statement, 'first'),
+    all: answer(statement, 'all'),
+  });
+  return {
+    prepare: (sql) => (sql.startsWith('SELECT') ? watch(db.prepare(sql)) : db.prepare(sql)),
+    batch: (statements) => db.batch(statements),
+  };
+}
+
+await check('a double click converts the shipping rates once', async () => {
+  const db = await freshDb();
+  await saveShipping(db, SHIPPING);
+  const second = await setStoreCurrency(
+    interruptedAfterFirstRead(db, () => setStoreCurrency(db, 'kwd')),
+    'kwd',
+  );
+  assert.equal(second.reason, 'conflict');
+  const { config } = parseRuntimeShippingConfig(await readShipping(db));
+  assert.equal(config.zones[0].freeOverCents, 50_000); // 50.00 became 50.000, not 500.000
+});
+
+await check('rates typed in the old currency are not saved after a change', async () => {
+  const db = await freshDb();
+  await setStoreCurrency(db, 'jpy');
+  const { enabled, packageWeightGrams, zones } = JSON.parse(SHIPPING);
+  const typed = { enabled, packageWeightGrams, zones };
+  assert.deepEqual(await saveRuntimeShippingConfig(db, 0, typed, 'usd'), { ok: false, reason: 'conflict' });
+  assert.deepEqual((await settingRows(db)).map((row) => row.key), ['currency']);
+  assert.equal((await saveRuntimeShippingConfig(db, 0, typed, 'jpy')).ok, true);
+});
+
+await check('a saved code we no longer list is not read as dollars', async () => {
+  const db = await freshDb();
+  await db.prepare("INSERT INTO settings (key, value) VALUES ('currency', 'BGN')").run();
+  assert.equal(await getStoreCurrency(db), 'bgn');
+  assert.equal((await setStoreCurrency(db, 'eur')).changed, true);
 });
 
 await check('a shipping document that cannot be read is left as it is', async () => {

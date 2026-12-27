@@ -13,7 +13,7 @@ import {
   serializeRuntimeShippingConfig,
   SHIPPING_CONFIG_KEY,
 } from '../shipping/settings.ts';
-import { currencyName, DEFAULT_CURRENCY, normalizeCurrency } from './currencies.ts';
+import { currencyName, normalizeCurrency, savedCurrency } from './currencies.ts';
 
 /** Reads D1 every time and throws if it cannot. A yen store must show an error page
  *  rather than fall back to dollar prices. */
@@ -21,7 +21,7 @@ export async function getStoreCurrency(db: D1Database): Promise<string> {
   const row = await db
     .prepare("SELECT value FROM settings WHERE key = 'currency'")
     .first<{ value: string }>();
-  return normalizeCurrency(row?.value) ?? DEFAULT_CURRENCY;
+  return savedCurrency(row?.value);
 }
 
 /** What stops the currency from changing. */
@@ -33,9 +33,10 @@ export interface CurrencyLock {
 }
 
 // Expiry counts, not only status: nothing sweeps a card checkout whose expiry webhook
-// never came, and that row must not lock the currency forever.
-const OPEN_CHECKOUT =
-  "(status = 'payment_pending' OR (status = 'active' AND expires_at > datetime('now')))";
+// never came, and that row must not lock the currency forever. Demo checkouts take no
+// money and stay open for a day, so a merchant trying the store out is not held up.
+const OPEN_CHECKOUT = `payment_method <> 'demo'
+  AND (status = 'payment_pending' OR (status = 'active' AND expires_at > datetime('now')))`;
 
 /** Null when the currency can still change. */
 export async function currencyLock(db: D1Database): Promise<CurrencyLock | null> {
@@ -82,14 +83,17 @@ export async function setStoreCurrency(db: D1Database, value: unknown): Promise<
   if (!next) {
     return { ok: false, reason: 'unsupported', message: 'Choose a currency from the list.' };
   }
-  const current = await getStoreCurrency(db);
+  // One read for both. Read apart, a second save could pair the old currency with rates
+  // the first had already converted, and convert them again.
+  const { results } = await db
+    .prepare("SELECT key, value FROM settings WHERE key IN ('currency', ?)")
+    .bind(SHIPPING_CONFIG_KEY)
+    .all<{ key: string; value: string }>();
+  const saved = new Map((results ?? []).map((row) => [row.key, row.value]));
+  const current = savedCurrency(saved.get('currency'));
   if (next === current) return { ok: true, currency: next, changed: false };
 
-  const shipping = await db
-    .prepare('SELECT value FROM settings WHERE key = ?')
-    .bind(SHIPPING_CONFIG_KEY)
-    .first<{ value: string }>();
-  const oldShipping = shipping?.value ?? '';
+  const oldShipping = saved.get(SHIPPING_CONFIG_KEY) ?? '';
   const parsed = parseRuntimeShippingConfig(oldShipping);
   const newShipping =
     parsed.status === 'valid'
