@@ -4,7 +4,7 @@
 
 **Built on [minshop](https://github.com/ddyy/minshop) by Daniel Yang** (MIT). The store, admin and MCP server here are minshop's code, imported at the commit recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project adds to it; the plan is in [docs/brief.md](docs/brief.md).
 
-> **Early work.** So far this repo is minshop with nothing added. We have run the store and admin locally with demo products and completed a demo checkout. We have not yet deployed it to Cloudflare, taken a real payment, or connected an AI assistant to its MCP server. Known problem: saving products, categories, navigation or settings in Admin, or finishing setup, can show an error page even though the change is saved. We see it every time locally, and [minshop issue 24](https://github.com/ddyy/minshop/issues/24) reports it on deployed stores with caching off, which is the default. The guide below is minshop's own, so where it describes deployment, payment providers or costs, that is minshop's description and not something we have tested.
+> **Early work.** So far this repo is minshop with nothing added. We have run the store and admin locally with demo products and completed a demo checkout. We have not yet deployed it to Cloudflare, taken a real payment, or connected an AI assistant to its MCP server. The guide below is minshop's own, so where it describes deployment, payment providers or costs, that is minshop's description and not something we have tested.
 
 Created in [T3 Code](https://t3.codes).
 
@@ -225,6 +225,7 @@ root-relative.
 Cacheable responses carry `shell`, `catalog`, and public
 `product:prod_…` tags. Low-frequency Admin changes purge the affected tags after
 their D1 write; a failed tag purge falls back to purging the entrypoint cache.
+If that fails too, the failure is logged and the save still completes.
 Checkout reservations and releases purge only when the customer-visible stock
 state changes: products cross `In stock` / `Low stock` / `Sold out`, or a variant
 crosses available / sold out. Exact stock counts appear only on private cart and

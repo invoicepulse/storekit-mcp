@@ -29,7 +29,7 @@ Details are in GitHub issue #1. A small side job, checking names for the project
 For the next chats:
 
 - **Start with `docs/codebase.md`.** Use Node 22; on this machine it is in `~/.local/share/node22/bin`, so put that first on your `PATH`. Run `npm ci` and `npm ci --prefix mcp` in your worktree.
-- **Admin saves that clear the cache return an error page locally, although the data is saved.** That covers products, categories, navigation, page edits, settings and finishing the setup wizard. Local Wrangler has no `cache.purge`, so `purgeCacheTags` in `src/features/cache/purge.ts` throws after the write. It is minshop's bug ([issue 24](https://github.com/ddyy/minshop/issues/24), with an unmerged fix in PR 25), and that report says deployed stores with caching off, our default, are affected too. We have not changed it.
+- **Clearing the cache always fails locally, and that is harmless.** Local Wrangler has no `cache.purge`, so each Admin save logs `workers_cache_purge_failed`. The save still works: `purgeCacheTags` in `src/features/cache/purge.ts` logs the failure and carries on, and cached pages expire within 10 minutes.
 - **`npm run verify` needs port 8791 free.** If the D1 test exits right after printing the Worker log, the port is taken: set `D1_TEST_PORT` to another one.
 
 ### Task 2: Store designs
