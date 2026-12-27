@@ -102,6 +102,7 @@ src/
     email/     provider (port) · resend · cloudflare · index (factory) · orderConfirmation
     auth/      access (CF Access JWT) · session (admin login cookie) · turnstile · Turnstile.astro
     catalog/   serialize · http  (public API shapes for /api/products)
+    operator/  contract · service (internal entrypoint for the MCP Worker) · one file per tool area
     cart/ categories/ customers/ media/ pages/
   pages/
     index, products/[slug], categories/[slug], pages/[slug], search, cart, checkout
@@ -165,7 +166,7 @@ To swap/add a provider, write one adapter file + wire the factory:
 
 10. **Media is the only owner of stored files.** Products, pages, and the logo
     record USAGE by `image_key`; removing an image from any of them deletes the
-    association only. Only `/api/admin/media/:id` deletes an R2 object, and it
+    association only. Only `deleteMedia()` deletes an R2 object, and it
     refuses while anything still references the row. Deletion and every
     association write are guarded in a single SQL statement so the two cannot
     race; never re-introduce a check-then-write.
@@ -180,8 +181,17 @@ To swap/add a provider, write one adapter file + wire the factory:
   update `Product`/`AdminProduct` + queries in `features/products/db.ts` → add to
   `ProductForm.astro` + `parseProductForm` in `features/products/form.ts`.
 - **A content page:** nothing to add — merchants create them at `/admin/pages`.
-  Published pages appear at `/pages/<slug>`, in the footer, sitemap, and
-  `llms.txt` automatically.
+  Published pages appear at `/pages/<slug>` and in the sitemap and `llms.txt`
+  automatically. They are linked from the header or footer only once someone adds
+  them in Admin → Navigation (since migration 0028).
+- **An operator tool:** describe its input in `features/operator/contract.ts`, write
+  the operation in `features/operator/<area>.ts`, and register the tool in
+  `mcp/src/tools/<area>.ts`. If Admin does the same thing, put the rule in the
+  feature's folder and call it from both (see `categories/save.ts`), and return the
+  cache tags Admin purges. Name a tool that destroys something `delete_…` or
+  `remove_…` and let it take one named item. Cover it in
+  `test/integration/mcp/<area>.mjs`, which runs against both built Workers:
+  `npx astro build && node test/integration/mcp.mjs <area>`.
 - **A page layout preset:** add ONE entry to `PAGE_LAYOUTS` in
   `features/pages/layouts.ts`. The editor dropdown, validation, the storefront,
   and the admin preview all derive from it, and `measure`/`titleAlign` are
@@ -244,6 +254,10 @@ These cost afternoons. Most are in the README "Gotchas" section too.
   (`features/products/search.ts`).
 - **`wrangler d1 export` fails with FTS5 virtual tables** — drop `products_fts`,
   export, recreate (re-run migration `0003`).
+- **A cache purge only clears the entrypoint that asks for it.** Shoppers' pages are
+  cached by the storefront's default entrypoint, so `OperatorService` hands its tags
+  to that one (`src/worker.ts`). Calling `purgeCacheTags` from an operation, or from
+  the MCP Worker, clears nothing a shopper sees.
 - **The `mcp/` Worker has its OWN `package.json` + `node_modules`.** Never add
   `agents` / `@modelcontextprotocol/sdk` to the ROOT package.json — the Agents SDK
   pulls in workerd/miniflare deps that silently break the storefront's Astro build

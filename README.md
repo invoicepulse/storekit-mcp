@@ -4,7 +4,7 @@
 
 **Built on [minshop](https://github.com/ddyy/minshop) by Daniel Yang** (MIT). The store, admin and MCP server here are minshop's code, imported at the commit recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project adds to it; the plan is in [docs/brief.md](docs/brief.md).
 
-> **Early work.** So far this repo is minshop with nothing added. We have run the store and admin locally with demo products and completed a demo checkout. We have not yet deployed it to Cloudflare, taken a real payment, or connected an AI assistant to its MCP server. The guide below is minshop's own, so where it describes deployment, payment providers or costs, that is minshop's description and not something we have tested.
+> **Early work.** This repo is minshop plus the start of our additions; so far, running the whole store over [MCP](#mcp-server-shop-it-or-operate-it-from-an-assistant). We have run the store and admin locally with demo products and completed a demo checkout. We have not yet deployed it to Cloudflare, taken a real payment, or connected an AI assistant app to its MCP server. The guide below is minshop's own, so where it describes deployment, payment providers or costs, that is minshop's description and not something we have tested.
 
 Created in [T3 Code](https://t3.codes).
 
@@ -575,7 +575,7 @@ In local dev the magic link is also logged to the server console, so you can tes
 | Tier | Auth | What it can do |
 |---|---|---|
 | **Buyer** | none | Browse the catalog and complete a purchase |
-| **Operator** | `Authorization: Bearer <MCP_TOKEN>` | The buyer tools, plus orders, revenue, and writes |
+| **Operator** | `Authorization: Bearer <MCP_TOKEN>` | The buyer tools, plus everything below that runs the store |
 
 **Connecting.** Both tiers are the same URL; the tier follows the header.
 
@@ -589,37 +589,62 @@ In local dev the magic link is also logged to the server console, so you can tes
 }
 ```
 
-minshop's live demo is `https://demo-mcp.minshop.dev/mcp` — the buyer tier is open, so an MCP client can browse and buy from it with no configuration beyond that URL.
-
 **Buyer tools:** `browse_products`, `get_product_details`, `payment_methods`, `create_checkout`, `check_order_status`. `create_checkout` returns an `order_status_url` and, on the Lightning rail, a payable BOLT11 invoice — so an agent with a wallet can complete a purchase and poll for its downloads with no human in the loop.
 
-**Operator tools** (added by a valid token): `list_products`, `get_product`, `list_orders`, `get_order`, `order_stats`, `daily_totals` (reads) + `create_product`, `update_product`, `fulfill_order` (writes).
+**Operator tools:**
 
-The tier is fixed when the session opens and carried into the Durable Object as props, so a session cannot escalate mid-flight. Unregistered tools are not merely refused — they are absent from `tools/list` and unreachable by name.
+| Area | Read | Change | Remove |
+|---|---|---|---|
+| Products | `list_products`, `get_product` | `create_product`, `update_product` (also hides one) | `delete_product` |
+| Images | `list_media` | `upload_media`, `add_product_image`, `update_product_image` | `remove_product_image`, `delete_media` |
+| Categories | `list_categories` | `create_category`, `update_category` | `delete_category` |
+| Pages | `list_pages`, `get_page` | `create_page`, `update_page` | `delete_page` |
+| Menus | `get_menus` | `add_menu_item`, `update_menu_item` | `remove_menu_item` |
+| Settings | `get_store_settings` | `update_store_settings` | |
+| Shipping | `get_shipping` | `update_shipping`, `create_shipping_zone`, `update_shipping_zone`, `save_shipping_rate` | `delete_shipping_zone`, `delete_shipping_rate` |
+| Orders | `list_orders`, `get_order`, `order_stats`, `daily_totals` | `fulfill_order` | |
+
+Every tool in the Remove column takes one named item at a time and is marked destructive, so your assistant can ask you first.
+
+**What stays in Admin.** The first-run setup and admin password, payment methods, email, bot protection, all keys, refunds, shipping labels, product variants and digital downloads. `get_store_settings` says which payment and email keys are set, never what they are.
+
+**The same rules as Admin.** Operator tools that change the store run inside the storefront Worker, through a service binding, with the code Admin uses. They clear the storefront's cached pages too. The reasons are in [docs/adr/0002](docs/adr/0002-operator-tools-run-inside-the-storefront.md).
+
+**Images from the web.** `upload_media` and `add_product_image` can take an image address. The MCP Worker downloads it, accepts only public HTTPS addresses, and refuses private or internal ones, anything over 5 MB, and anything that is not a JPEG, PNG, WebP or GIF. They also take the image itself as base64, up to 2.5 MB.
+
+**Access.** The token is checked on every request, and each tier keeps its own sessions, so an operator's session is no use to someone without the token. Operator tools are not merely refused to buyers: they are absent from `tools/list` and unreachable by name. An invalid token is a 401, never a silent downgrade to buyer tools. With `MCP_TOKEN` unset the operator tier is unavailable (503 if a header is presented) while the buyer tier keeps working — a store with no token can still sell to agents. (Cloudflare's Workers OAuth Provider is the upgrade for scoped/multi-user operator access.)
 
 **Why a separate Worker** (own `mcp/package.json`, own `node_modules`): the Astro adapter owns the storefront Worker's entry, and the Agents SDK pulls in workerd/miniflare deps that perturb Astro's build if hoisted into the root tree. Keeping it a sibling Worker isolates both.
 
 **Why buyer tools proxy the public JSON API** rather than querying D1: checkout needs reservations, provider adapters, and the secret vault, none of which this Worker has. Routing every buyer tool through the public API also bounds the tier by construction — it can only reach public URLs, so it cannot expose admin data even by mistake. Set `STOREFRONT_URL` to the storefront's origin.
 
-**Rate limiting lives here, not downstream.** The buyer tier is unauthenticated, and this Worker is the only component that sees the real caller — buyer tools reach the storefront over public HTTPS without forwarding `cf-connecting-ip`, so the storefront's per-IP limiter would collapse every MCP buyer into a single bucket: no per-caller throttle, and one busy client 429ing all the others. The `MCP_RATE_LIMITER` binding (30 requests/60s by default) keys on the address this Worker actually sees. Operator sessions hold a secret and are not throttled.
+**Rate limiting lives here, not downstream.** The buyer tier is unauthenticated, and this Worker is the only component that sees the real caller — buyer tools reach the storefront over public HTTPS without forwarding `cf-connecting-ip`, so the storefront's per-IP limiter would collapse every MCP buyer into a single bucket: no per-caller throttle, and one busy client 429ing all the others. The `MCP_RATE_LIMITER` binding (30 requests/60s by default) keys on the address this Worker actually sees. Wrong tokens count against it too, so a token cannot be guessed at speed. Requests with the right token are not throttled.
 
 **Discovery:** set `MCP_URL` on the *storefront* to this endpoint and it is advertised in `llms.txt`, so an agent that finds the store also finds the MCP server. Unset, nothing is advertised — the storefront cannot derive a separate Worker's hostname, and many instances never deploy one.
 
-**Identifiers are prefixed public IDs** (server version 2.0.0, a breaking change from 1.x): every tool takes and returns public IDs, never database row IDs. `get_product`/`update_product` take a `prod_…` ID (a slug also works as a convenience); `get_order`/`fulfill_order` take an `ord_…` ID (legacy hex/UUID order public IDs are still accepted). Numeric IDs are rejected with a clear error. Results are projected DTOs: `id` is the public ID (refunds keep their preserved legacy UUIDs), orders carry a customer-facing `reference` (the token part of `ord_<token>`), and `create_product`/`update_product` return `{ id, slug }`.
+**Identifiers are prefixed public IDs**, never database row IDs. Products, categories and pages also accept a slug, and orders accept legacy hex/UUID public IDs. Numeric IDs are rejected with a clear error. Amounts are whole minor units of the store currency (`1250` is 12.50 in USD) and weights are grams.
 
-The two list tools accept `limit` and `offset` and return the page alongside `total`, `limit`, and `offset`, so clients can walk large catalogs and order histories without one oversized response.
+The list tools for products, orders and images accept `limit` and `offset` and return the page alongside `total`, so clients can walk large catalogs without one oversized response.
 
-**Auth:** a bearer token gates the *operator* tier only. Set `MCP_TOKEN`; operator clients send `Authorization: Bearer <token>`. An invalid token is a 401, never a silent downgrade to buyer tools. With `MCP_TOKEN` unset the operator tier is unavailable (503 if a header is presented) while the buyer tier keeps working — a store with no token can still sell to agents. (Cloudflare's Workers OAuth Provider is the upgrade for scoped/multi-user operator access.)
+### Setting it up
+
+Deploy the storefront first: the MCP Worker links to it by name. Both must be in the same Cloudflare account.
 
 ```sh
-cd mcp && npm install && cd ..
-cp mcp/.dev.vars.example mcp/.dev.vars      # set MCP_TOKEN
-npm run mcp:dev                              # local, shares the storefront's local D1
-npm run mcp:check                            # dry-run build
-# deploy: wrangler secret put MCP_TOKEN --config mcp/wrangler.jsonc ; npm run mcp:deploy
+npm ci --prefix mcp
+# Use your storefront's own name, database name and database id from its wrangler.jsonc.
+sed -e "s/__NAME__/<name>/g" -e "s/__DB_NAME__/<name>-db/g" -e "s/__DB_ID__/<database-id>/g" \
+    mcp/wrangler.template.jsonc > mcp/wrangler.jsonc
+# Then set STOREFRONT_URL in mcp/wrangler.jsonc to your store's address.
+npx wrangler secret put MCP_TOKEN --config mcp/wrangler.jsonc   # e.g. from: openssl rand -hex 32
+npm run mcp:deploy
 ```
 
-In production both Workers bind the same D1 (by `database_id`), so the MCP server operates the **real** store automatically. Connect any MCP client to `https://<your-mcp-host>/mcp` (streamable HTTP) with the bearer header. Note: write tools (create/fulfill) change live data — guard the token like a password.
+**Guard the token like the admin password.** Whoever has it can change prices, delete products and read customers' addresses. To lock everyone out, set a new one the same way.
+
+To try it on your machine, copy `mcp/.dev.vars.example` to `mcp/.dev.vars`, use `DB` as the database id if your `wrangler.jsonc` has none, then run `npm run preview` and `npm run mcp:dev` in two terminals. They find each other and share the local database.
+
+**What is tested:** `npm run verify` builds both Workers, runs a store through these tools, and checks the pages a shopper gets. That is on local Wrangler. We have not yet run it on Cloudflare, or connected an assistant app to it.
 
 ## Agent API (catalog + checkout)
 

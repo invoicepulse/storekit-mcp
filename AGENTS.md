@@ -16,7 +16,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | --- | --- | --- | --- |
 | 1 | Bring minshop in and get it running | First | Done |
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Waiting |
-| 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Waiting |
+| 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Waiting |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
 
@@ -52,6 +52,13 @@ minshop's MCP server (`mcp/src/index.ts`) covers products and orders only.
 - If images can be fetched from a URL, limit type and size, and block private and internal addresses.
 
 Done when a store can be filled and set up over MCP and the changes show in the storefront, visitors without the token cannot see or call these tools, and the checks and `/security-review` pass.
+
+For the next chats:
+
+- **Operator tools run inside the storefront Worker**, not in `mcp/`. The reasons are in `docs/adr/0002-operator-tools-run-inside-the-storefront.md`, and `docs/codebase.md` has the recipe for adding one ("An operator tool").
+- **Currency (Tasks 4 and 5):** MCP reads the store currency with `getConfig().currency` in `src/features/operator/products.ts`, `settings.ts` and `shipping.ts`. Naming any other currency is refused.
+- **Design and currency tools (Task 5):** add them to `update_store_settings`. Its rules live in `src/features/settings/update.ts`, shared with Admin.
+- **Deploying (Task 4):** deploy the storefront before the MCP Worker, which now links to it by name. Nothing here has run on real Cloudflare yet. Look first at whether a change clears cached pages, whether `upload_media` with a `url` works, and how much CPU a 2.5 MB base64 image takes.
 
 ### Task 4: Currencies, and a test on free Cloudflare
 
