@@ -8,6 +8,7 @@
   // Render it (matching your storefront's DB), then deploy:
   //   sed -e "s/__NAME__/<slug>/g" -e "s/__DB_NAME__/<slug>-db/g" \
   //       -e "s/__DB_ID__/<your-database-id>/g" \
+  //       -e "s#__STORE_URL__#https://<slug>.<your-subdomain>.workers.dev#g" \
   //       mcp/wrangler.template.jsonc > mcp/wrangler.jsonc
   //   wrangler secret put MCP_TOKEN --config mcp/wrangler.jsonc
   //   npm run mcp:deploy
@@ -18,7 +19,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   // Buyer tools proxy the storefront's public JSON API; point this at the store.
-  "vars": { "STOREFRONT_URL": "https://__NAME__.workers.dev" },
+  "vars": { "STOREFRONT_URL": "__STORE_URL__" },
   // The buyer tier is unauthenticated, and this Worker is the only place the
   // real client IP is visible (buyer tools proxy the storefront server-side).
   "unsafe": {

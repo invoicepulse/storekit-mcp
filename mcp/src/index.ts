@@ -31,12 +31,15 @@ import {
   type ShippingAddress,
 } from '../../src/features/orders/db';
 import { listRefunds, type Refund } from '../../src/features/refunds/db';
+import { getStoreCurrency } from '../../src/features/currency/store';
 import {
   parsePublicId,
   parseOrderOrLegacyPublicId,
   publicIdToken,
 } from '../../src/features/ids/publicId';
 import type { D1Database } from '@cloudflare/workers-types';
+import { formatMoney } from '../../src/money';
+import { CURRENCY_CHECK, PRICE_UNIT, priceProblem } from './money';
 
 async function secureEqual(provided: string, expected: string): Promise<boolean> {
   const encoder = new TextEncoder();
@@ -76,14 +79,16 @@ function requirePublicId(publicId: string | null, rowId: number, kind: string): 
   return publicId;
 }
 
-function productDto(p: Product) {
+/** `currency` is the store's: the row's own column is only a record. */
+function productDto(p: Product, currency: string) {
   return {
     id: requirePublicId(p.public_id, p.id, 'product'),
     slug: p.slug,
     name: p.name,
     description: p.description,
     price_cents: p.price_cents,
-    currency: p.currency,
+    price: formatMoney(p.price_cents, currency),
+    currency,
     stock: p.stock,
     active: p.active === 1,
     variant_label: p.variant_label,
@@ -93,8 +98,8 @@ function productDto(p: Product) {
   };
 }
 
-function adminProductDto(p: AdminProduct) {
-  return { ...productDto(p), sold: p.sold };
+function adminProductDto(p: AdminProduct, currency: string) {
+  return { ...productDto(p, currency), sold: p.sold };
 }
 
 /**
@@ -120,6 +125,7 @@ function orderDto(o: Order) {
     reference: orderReference(id),
     email: o.email,
     amount_total_cents: o.amount_total_cents,
+    amount_total: formatMoney(o.amount_total_cents, o.currency),
     shipping_cents: o.shipping_cents,
     shipping_label: o.shipping_label,
     discount_cents: o.discount_cents,
@@ -130,6 +136,7 @@ function orderDto(o: Order) {
     provider_refunded_cents: o.provider_refunded_cents,
     external_refunded_cents: o.external_refunded_cents,
     refunded_cents: o.refunded_cents,
+    refunded: formatMoney(o.refunded_cents, o.currency),
     refund_review_reason: o.refund_review_reason,
     fulfillment_status: o.fulfillment_status,
     tracking_carrier: o.tracking_carrier,
@@ -140,14 +147,20 @@ function orderDto(o: Order) {
   };
 }
 
-function orderItemDto(i: OrderItem) {
-  return { name: i.name, quantity: i.quantity, price_cents: i.price_cents };
+function orderItemDto(i: OrderItem, currency: string) {
+  return {
+    name: i.name,
+    quantity: i.quantity,
+    price_cents: i.price_cents,
+    price: formatMoney(i.price_cents, currency),
+  };
 }
 
-function refundDto(r: Refund) {
+function refundDto(r: Refund, currency: string) {
   return {
     id: r.public_id, // preserved legacy UUID or rfnd_… — never the row ID
     amount_cents: r.amount_cents,
+    amount: formatMoney(r.amount_cents, currency),
     status: r.status,
     kind: r.kind,
     reason: r.reason,
@@ -320,13 +333,15 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
           offset: z.number().int().nonnegative().default(0),
         },
       },
-      async ({ limit, offset }) =>
-        result({
-          products: (await listAllProducts(db, limit, offset)).map(adminProductDto),
+      async ({ limit, offset }) => {
+        const currency = await getStoreCurrency(db);
+        return result({
+          products: (await listAllProducts(db, limit, offset)).map((p) => adminProductDto(p, currency)),
           total: await countAllProducts(db),
           limit,
           offset,
-        }),
+        });
+      },
     );
 
     this.server.registerTool(
@@ -338,7 +353,9 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
       async ({ id }) => {
         const p = await resolveProduct(db, id);
         if (p === 'numeric') return result(NUMERIC_PRODUCT_ERROR);
-        return p ? result(productDto(p)) : result(`No product with id ${id}.`);
+        return p
+          ? result(productDto(p, await getStoreCurrency(db)))
+          : result(`No product with id ${id}.`);
       },
     );
 
@@ -382,25 +399,48 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
         if (!order) return result(`No order with id ${id}.`);
         return result({
           order: orderDto(order),
-          items: (await listOrderItems(db, order.id)).map(orderItemDto),
-          refunds: (await listRefunds(db, order.id)).map(refundDto),
+          items: (await listOrderItems(db, order.id)).map((i) => orderItemDto(i, order.currency)),
+          refunds: (await listRefunds(db, order.id)).map((r) => refundDto(r, order.currency)),
         });
       },
     );
 
     this.server.registerTool(
       'order_stats',
-      { description: 'Store totals: order count, net revenue (cents), refunded (cents).', inputSchema: {} },
-      async () => result(await orderStats(db)),
+      {
+        description:
+          'Store totals: number of orders, net revenue and refunds. The money covers only ' +
+          'orders paid in the store currency.',
+        inputSchema: {},
+      },
+      async () => {
+        const currency = await getStoreCurrency(db);
+        const stats = await orderStats(db, currency);
+        return result({
+          ...stats,
+          currency,
+          revenue: formatMoney(stats.revenue_cents, currency),
+          refunded: formatMoney(stats.refunded_cents, currency),
+        });
+      },
     );
 
     this.server.registerTool(
       'daily_totals',
       {
-        description: 'Orders + net revenue per day for the last N days (UTC).',
+        description:
+          'Orders + net revenue per day for the last N days (UTC). The money covers only ' +
+          'orders paid in the store currency.',
         inputSchema: { days: z.number().int().min(1).max(90).default(14) },
       },
-      async ({ days }) => result(await dailyOrderTotals(db, days)),
+      async ({ days }) => {
+        const currency = await getStoreCurrency(db);
+        const totals = await dailyOrderTotals(db, days, currency);
+        return result({
+          currency,
+          days: totals.map((day) => ({ ...day, total: formatMoney(day.total_cents, currency) })),
+        });
+      },
     );
 
     // --- writes (gated by the bearer auth in the fetch handler) ---
@@ -408,18 +448,22 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
       'create_product',
       {
         description:
-          'Create a product. price_cents is integer cents; slug is auto-generated from the ' +
-          'name. Returns the new prod_… public ID and slug.',
+          `Create a product, priced in the store currency. ${PRICE_UNIT} slug is ` +
+          'auto-generated from the name. Returns the new prod_… public ID, the slug and the ' +
+          'formatted price: check that it is the price you meant.',
         inputSchema: {
           name: z.string().min(1),
           price_cents: z.number().int().nonnegative(),
           description: z.string().optional(),
           stock: z.number().int().nonnegative().default(0),
-          currency: z.string().default('usd'),
+          currency: z.string().optional().describe(CURRENCY_CHECK),
           active: z.boolean().default(true),
         },
       },
-      async ({ name, price_cents, description, stock, currency, active }) => {
+      async ({ name, price_cents, description, stock, currency: expected, active }) => {
+        const currency = await getStoreCurrency(db);
+        const problem = priceProblem(currency, { price_cents, currency: expected });
+        if (problem) return { ...result(problem), isError: true };
         const slug = await uniqueSlug(db, slugify(name));
         const input: ProductInput = {
           name,
@@ -438,7 +482,11 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
         };
         const rowId = await createProduct(db, input);
         const created = await getProduct(db, rowId);
-        return result({ id: requirePublicId(created?.public_id ?? null, rowId, 'product'), slug });
+        return result({
+          id: requirePublicId(created?.public_id ?? null, rowId, 'product'),
+          slug,
+          price: formatMoney(price_cents, currency),
+        });
       },
     );
 
@@ -447,27 +495,31 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
       {
         description:
           'Update an existing product by its prod_… public ID (or slug). Only the fields you ' +
-          'pass change; the rest are kept.',
+          `pass change; the rest are kept. ${PRICE_UNIT} Returns the formatted price: check ` +
+          'that it is the price you meant.',
         inputSchema: {
           id: z.string().min(1).describe('prod_… public ID, or a slug'),
           name: z.string().min(1).optional(),
           price_cents: z.number().int().nonnegative().optional(),
           description: z.string().nullable().optional(),
           stock: z.number().int().nonnegative().optional(),
-          currency: z.string().optional(),
+          currency: z.string().optional().describe(CURRENCY_CHECK),
           active: z.boolean().optional(),
         },
       },
-      async ({ id, name, price_cents, description, stock, currency, active }) => {
+      async ({ id, name, price_cents, description, stock, currency: expected, active }) => {
         const cur = await resolveProduct(db, id);
         if (cur === 'numeric') return result(NUMERIC_PRODUCT_ERROR);
         if (!cur) return result(`No product with id ${id}.`);
+        const currency = await getStoreCurrency(db);
+        const problem = priceProblem(currency, { price_cents, currency: expected });
+        if (problem) return { ...result(problem), isError: true };
         const input: ProductInput = {
           name: name ?? cur.name,
           slug: cur.slug,
           description: description !== undefined ? description : cur.description,
           price_cents: price_cents ?? cur.price_cents,
-          currency: currency ?? cur.currency,
+          currency,
           image_key: cur.image_key,
           stock: stock ?? cur.stock,
           active: active !== undefined ? (active ? 1 : 0) : cur.active,
@@ -477,7 +529,11 @@ export class StoreMcp extends McpAgent<Env, Record<string, never>, SessionProps>
           requires_shipping: cur.requires_shipping,
         };
         await updateProduct(db, cur.id, input);
-        return result({ id: requirePublicId(cur.public_id, cur.id, 'product'), slug: cur.slug });
+        return result({
+          id: requirePublicId(cur.public_id, cur.id, 'product'),
+          slug: cur.slug,
+          price: formatMoney(input.price_cents, currency),
+        });
       },
     );
 
