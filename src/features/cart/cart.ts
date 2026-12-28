@@ -3,7 +3,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import { getProductsByPublicIds, type Product } from '../products/db';
 import {
   getActiveExtrasByPublicIds,
-  getActiveVariantsByPublicIds,
+  getActiveVariantsByProductPublicIds,
   type ProductVariant,
   type ProductExtra,
 } from '../products/variants';
@@ -106,14 +106,12 @@ export async function resolveCart(
   });
   if (requested.length === 0) return { lines: [], subtotalCents: 0 };
 
+  const productPublicIds = [...new Set(requested.map((line) => line.parsed.productPublicId))];
   const [products, variants, extras] = await Promise.all([
-    getProductsByPublicIds(db, [...new Set(requested.map((line) => line.parsed.productPublicId))]),
-    getActiveVariantsByPublicIds(
-      db,
-      requested.flatMap((line) =>
-        line.parsed.variantPublicId == null ? [] : [line.parsed.variantPublicId],
-      ),
-    ),
+    getProductsByPublicIds(db, productPublicIds),
+    // Read every active variant, not only IDs named by the cookie. Otherwise a
+    // crafted key with no variant silently falls back to base price and stock.
+    getActiveVariantsByProductPublicIds(db, productPublicIds),
     getActiveExtrasByPublicIds(
       db,
       requested.flatMap((line) => line.parsed.extraPublicIds),
@@ -121,6 +119,7 @@ export async function resolveCart(
   ]);
   const productsByPid = new Map(products.map((product) => [product.public_id, product]));
   const variantsByPid = new Map(variants.map((variant) => [variant.public_id, variant]));
+  const variantProductIds = new Set(variants.map((variant) => variant.product_id));
   const extrasByPid = new Map(extras.map((extra) => [extra.public_id, extra]));
 
   const lines: CartLine[] = [];
@@ -128,7 +127,9 @@ export async function resolveCart(
     const product = productsByPid.get(parsed.productPublicId);
     if (!product) continue;
 
-    // Variant (if the key names one) must exist, be active, and belong here.
+    // A product with active variants never has a base-SKU cart line. Missing,
+    // inactive, foreign, and omitted variant selectors all drop the line.
+    if (variantProductIds.has(product.id) && !parsed.variantPublicId) continue;
     let variant: ProductVariant | null = null;
     if (parsed.variantPublicId) {
       variant = variantsByPid.get(parsed.variantPublicId) ?? null;

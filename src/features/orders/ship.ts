@@ -1,7 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { deliverOrderNotifications } from '../email/outbox';
 import { notificationState, queueNotification } from '../email/outboxStore';
-import { fulfillOrder } from './db';
+import { fulfillOrder, getOrder } from './db';
 
 /**
  * What became of the email that says the order is on its way. An order gets one, so
@@ -21,6 +21,10 @@ export async function shipOrder(
   origin: string | null,
 ): Promise<{ email: ShippedEmail } | { error: string }> {
   if (!(await fulfillOrder(db, orderId, tracking.carrier, tracking.trackingNumber))) {
+    const order = await getOrder(db, orderId);
+    if (order?.status !== 'paid') {
+      return { error: 'This order is unpaid or fully refunded, so it cannot be fulfilled.' };
+    }
     return {
       error:
         'This order has a label purchase in progress or awaiting reconciliation — finish or discard that first.',

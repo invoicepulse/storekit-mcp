@@ -4,6 +4,7 @@ import {
   formatMoney,
   isPriceAmount,
   minorUnitsPerMajor,
+  parseMajorAmount,
   priceInputStep,
   priceInputValue,
   toMajorUnits,
@@ -28,6 +29,28 @@ describe('currency scale', () => {
     }
     // Charged as 500 rupiah if the scale ever came from Intl again.
     expect(toMinorUnits(50_000, 'idr')).toBe(5_000_000);
+  });
+});
+
+describe('parseMajorAmount', () => {
+  it('parses exact minor units without floating-point rounding', () => {
+    expect(parseMajorAmount('19.99', 'usd')).toBe(1999);
+    expect(parseMajorAmount('1000', 'jpy')).toBe(1000);
+    expect(parseMajorAmount('1.001', 'kwd')).toBe(1001);
+    expect(parseMajorAmount('5.120', 'kwd')).toBe(5120);
+    expect(parseMajorAmount('1.2300', 'usd')).toBe(123);
+    expect(parseMajorAmount('.50', 'usd')).toBe(50);
+    expect(parseMajorAmount('-1.00', 'usd')).toBe(-100);
+  });
+
+  it('refuses finer non-zero digits, malformed input and unsafe amounts', () => {
+    for (const [raw, code] of [
+      ['0.005', 'usd'], ['0.5', 'jpy'], ['0.0005', 'kwd'],
+      ['1e2', 'usd'], ['not-a-number', 'usd'], ['', 'usd'],
+      ['9007199254740993', 'usd'],
+    ] as const) {
+      expect(parseMajorAmount(raw, code), `${raw} ${code}`).toBeNull();
+    }
   });
 });
 

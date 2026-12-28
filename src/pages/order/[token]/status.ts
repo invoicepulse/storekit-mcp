@@ -2,14 +2,9 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { isAccessToken } from '../../../features/ids/token.ts';
 import { resolveAccessToken } from '../../../features/orders/guestAccess.ts';
-import { getOrderByPublicId, listOrderItems } from '../../../features/orders/db.ts';
-import {
-  expireSelfRenderedReservation,
-  getReservationStatusSnapshot,
-} from '../../../features/orders/reservations.ts';
-import { purgeStockProductCache } from '../../../features/cache/purge.ts';
+import { getOrderByPublicId, isFullyRefunded, listOrderItems } from '../../../features/orders/db.ts';
+import { resolveCheckoutState } from '../../../features/orders/checkoutState.ts';
 import { getStoreCurrency } from '../../../features/currency/store.ts';
-import { getPendingByPublicId } from '../../../features/payments/lightning/pending.ts';
 
 export const prerender = false;
 
@@ -39,7 +34,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   const order = await getOrderByPublicId(env.DB, access.order_public_id);
   if (order) {
     const items = await listOrderItems(env.DB, order.id);
-    const fullyRefunded = order.refunded_cents >= order.amount_total_cents;
+    const fullyRefunded = isFullyRefunded(order);
     const base = new URL(request.url).origin;
     return new Response(
       JSON.stringify({
@@ -66,8 +61,7 @@ export const GET: APIRoute = async ({ params, request }) => {
       headers,
     });
   }
-  await expireSelfRenderedReservation(env.DB, access.order_public_id, purgeStockProductCache);
-  const reservation = await getReservationStatusSnapshot(env.DB, access.order_public_id);
+  const { reservation, pending, expired } = await resolveCheckoutState(env.DB, access.order_public_id);
   if (!reservation || reservation.status === 'settled') {
     return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers });
   }
@@ -78,9 +72,8 @@ export const GET: APIRoute = async ({ params, request }) => {
     });
   }
   // Stripe keeps no pending row here, but a card checkout locks the store currency.
-  const pending = await getPendingByPublicId(env.DB, access.order_public_id);
   const currency = pending?.currency ?? (await getStoreCurrency(env.DB));
-  const status = reservation.status === 'expired' || reservation.status === 'failed' ? 'expired' : 'confirming';
+  const status = expired ? 'expired' : 'confirming';
   return new Response(
     JSON.stringify({
       status,

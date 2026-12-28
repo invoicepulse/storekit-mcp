@@ -96,6 +96,10 @@ export async function applyRefundEvent(
   const selectOrder = `SELECT id, currency, payment_method, amount_total_cents,
               provider_refunded_cents, external_refunded_cents
          FROM orders`;
+  const previousEvent = await db
+    .prepare('SELECT status FROM refund_sync_events WHERE provider_event_id = ?')
+    .bind(input.eventId)
+    .first<{ status: string }>();
   type OrderRow = {
     id: number;
     currency: string;
@@ -145,6 +149,13 @@ export async function applyRefundEvent(
     return { status: 'unmatched' };
   }
 
+  // A terminal conflict is a human reconciliation decision, not a transient
+  // failure. Provider redelivery must not reopen the review or undo dismissal.
+  // 'unmatched' deliberately remains retryable after a payment id is backfilled.
+  if (previousEvent?.status === 'failed' || previousEvent?.status === 'dismissed') {
+    return { status: 'no_change', orderId: order.id };
+  }
+
   // A refund in a different currency than the order was taken in means the
   // event and the order disagree about what was actually charged. Adding the
   // number anyway would silently corrupt the total, so flag it and touch nothing.
@@ -177,10 +188,13 @@ export async function applyRefundEvent(
 
   await markEvent(db, input.eventId, 'processed');
 
+  // No money moved, so there is no new conflict to reopen. This is the normal
+  // provider-redelivery path after an earlier event was acknowledged.
+  if (!result.advanced) return { status: 'no_change', orderId: order.id };
+
   const conflict = await openReviewIfOverRefunded(db, order.id);
   if (conflict) return { status: 'review', orderId: order.id, reason: conflict };
 
-  if (!result.advanced) return { status: 'no_change', orderId: order.id };
   return {
     status: 'processed',
     orderId: order.id,

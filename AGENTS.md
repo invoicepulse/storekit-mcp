@@ -20,7 +20,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Done |
 | 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Ready |
-| 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Ready |
+| 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Done |
 | 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Waiting |
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Waiting |
 
@@ -102,7 +102,7 @@ Done when a new store has been deployed by following only the README. Making the
 For the next chats:
 
 - **Task 5 evidence is in `docs/research/task5-release-rehearsal.md` and `docs/research/task5-review.md`; the draft release notes are `docs/releases/v0.1.0.md`.** The new store was deployed from the README and then removed with the maintainer's approval. `npm run verify` passed. Task 8 still needs to repeat this after Tasks 6 and 7 with real AI clients.
-- **Task 7 must close the shared-cart variant gap.** The whole-repo review confirmed that every product with active variants needs a valid selected variant in shared cart resolution, not only direct buy-now. Details are in the maintainer's Task 5 security report.
+- **Task 7 closed the shared-cart variant gap.** Every product with active variants needs a valid selected variant in shared cart resolution, not only direct buy-now. The crafted-cookie rejection and valid-cart checkout are covered in `test/integration/demo-checkout.mjs`.
 - **Tasks 8 and 9 have launch gates from Task 5.** First-run setup needs a merchant-only bootstrap credential or verified Access; Admin-access changes wait for the maintainer. GitHub still serves the three old merge objects containing personal email, so purge them or use an approved fresh repository before publication. Both production dependency audits also need triage and compatible updates with permission; details and SHAs are in `docs/research/task5-review.md`.
 - **Large base64 uploads work but are expensive on the free plan.** One 2.5 MiB upload measured 60 ms CPU. URL upload and MCP cache invalidation worked on Cloudflare.
 
@@ -117,6 +117,11 @@ Done when a fresh demo shows the images and descriptions across all six designs 
 Independently test checkout, shipping, inventory, order management and refunds, including USD, JPY and KWD. Use isolated test data, demo checkout and Stripe test mode only. Never charge real cards, contact customers or commit credentials. If Stripe access is missing, continue local tests and report the gap.
 
 Own regression tests and focused fixes for confirmed checkout and order bugs. Coordinate changes to shared files with Task 5. Leave demo seeds and README alone. Use D1_TEST_PORT=8797. Record tested flows, failures, fixes and untested cases in the PR.
+
+For the next chats:
+
+- `test/integration/demo-checkout.mjs` and `test/integration/order-management.mjs` cover the built-Worker checkout, guest order, Admin fulfillment and USD/JPY/KWD refund boundaries; the refund and MCP suites cover replay and operator fulfillment. `D1_TEST_PORT=8797 npm run verify` passed on 29 December 2026.
+- No Stripe test-mode credentials were available, so no real Stripe API calls ran. Task 8 should test a partial Stripe refund followed by Admin's remaining-refund action and deployed webhook redelivery; local tests use a fake Stripe adapter and signed test events only.
 
 ### Task 8: Fresh deployment and AI assistant testing
 

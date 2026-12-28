@@ -48,6 +48,13 @@ export interface Order {
   created_at: string;
 }
 
+/** Zero-total paid orders have refunded_cents = total = 0, but are not refunds. */
+export function isFullyRefunded(
+  order: Pick<Order, 'refunded_cents' | 'amount_total_cents'>,
+): boolean {
+  return order.refunded_cents > 0 && order.refunded_cents >= order.amount_total_cents;
+}
+
 export interface OrderItemInput {
   productId: number | null;
   variantId?: number | null; // which variant sold (stock target); null = no variant
@@ -371,6 +378,7 @@ export async function fulfillOrder(
          SET fulfillment_status = 'fulfilled', tracking_carrier = ?, tracking_number = ?,
              fulfilled_at = datetime('now')
        WHERE id = ?
+         AND status = 'paid'
          AND NOT EXISTS (
            SELECT 1 FROM shipping_labels
             WHERE order_id = orders.id AND status IN ('purchasing', 'uncertain')

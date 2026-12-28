@@ -92,6 +92,14 @@ if (productPublicId) {
       variants.length > 0 && buyNowVariantId
         ? (variants.find((v) => v.public_id === buyNowVariantId) ?? null)
         : null;
+    // Match the API's buy-now guard: a varianted product can never fall back
+    // to its base price or base stock because a selector is absent or stale.
+    if (variants.length > 0 && !variant) {
+      return Astro.redirect(
+        `/products/${product.slug}?error=${encodeURIComponent(`Please choose a ${product.variant_label || 'option'}.`)}`,
+        303,
+      );
+    }
     const extras = buyNowExtraIds.length
       ? await getExtrasByPublicIds(env.DB, product.id, buyNowExtraIds)
       : [];
@@ -166,12 +174,10 @@ const RAIL_LABEL: Record<InAppRail, string> = {
 };
 
 /**
- * Demo orders don't ship anywhere, so the demo rail skips this page entirely:
- * the first GET is treated as a submission of this hard-coded sample address
- * with the first quoted rate, and the shopper lands straight on /pay — one
- * click (Approve) end to end, with the demo banner as the first thing they
- * see. The form only renders for demo in the error fallback (e.g. shipping
- * cannot be quoted). The real-money rails (Lightning/OpenNode) always type.
+ * Demo uses a sample address to keep the normal form handoff short: the API
+ * preserves that POST with a 307, so the shopper lands straight on /pay. A
+ * direct GET only renders the editable sample — prefetching or refreshing it
+ * must never reserve stock. The real-money rails always type their address.
  */
 const DEMO_ADDRESS = {
   email: 'demo@example.com',
@@ -183,7 +189,7 @@ const DEMO_ADDRESS = {
   postal: '12345',
   country: (geoDefault || knownCountries[0] || 'US').toUpperCase(),
 };
-const prefill = rail === 'demo' && !isPost ? DEMO_ADDRESS : null;
+const prefill = rail === 'demo' ? DEMO_ADDRESS : null;
 const addr = {
   email: fld('email') || (prefill?.email ?? ''),
   name: fld('name') || (prefill?.name ?? ''),
@@ -196,12 +202,123 @@ const addr = {
 };
 
 let stage: 'address' | 'shipping' = 'address';
-let options: { label: string; amountCents: number; pickup?: boolean }[] = [];
+type ShippingOption = { label: string; amountCents: number; pickup?: boolean };
+let options: ShippingOption[] = [];
 const errors: string[] = [];
+const shippingApplies = effectiveShipping.enabled && shipment.shippingRequired;
 
-// Demo submits itself: the sample address on the first GET, no typing.
-const submitted = isPost || rail === 'demo';
-if (submitted) {
+/** Reserve once, then hand the same subtotal and optional delivery choice to the rail. */
+const startPaymentCheckout = async (
+  selection: { option: ShippingOption; quote: ReturnType<typeof quoteShipping> } | null,
+): Promise<Response | null> => {
+  const { publicId, accessToken } = await claimOrderIdentity(env.DB);
+  const reservationTtl =
+    rail === 'demo'
+      ? DEMO_CHECKOUT_TTL_SECONDS
+      : cfg.payments.lightning.invoiceExpiryMinutes * 60 + 5 * 60;
+  const reserved = await reserveInventory(
+    env.DB,
+    publicId,
+    reservationItems(lines),
+    reservationTtl,
+    rail,
+    purgeStockProductCache,
+  );
+  if (!reserved) {
+    await deleteGuestAccessIfUnsettled(env.DB, publicId);
+    errors.push('Some inventory just sold out — please review your cart.');
+    return null;
+  }
+
+  const shippingAddress = selection
+    ? {
+        name: addr.name,
+        line1: addr.line1,
+        line2: addr.line2 || null,
+        city: addr.city,
+        state: addr.state || null,
+        postal: addr.postal,
+        country: addr.country,
+      }
+    : null;
+  const itemsJson = JSON.stringify(
+    lines.map((l) => ({ id: l.product.id, v: l.variantId, q: l.qty, n: l.name, p: l.unitPriceCents })),
+  );
+  try {
+    if (rail !== 'lightning') {
+      const provider = await getPaymentProvider(rail);
+      const result = await provider.createCheckout({
+        lineItems: lines.map((l) => ({
+          name: l.name,
+          amountCents: l.unitPriceCents,
+          currency,
+          quantity: l.qty,
+        })),
+        successUrl: `${Astro.url.origin}/order/${accessToken}`,
+        cancelUrl: `${Astro.url.origin}/cart`,
+        orderItemsJson: itemsJson,
+        // Provider metadata NEVER carries the access token.
+        metadata: { public_id: publicId, reservation_id: publicId },
+        accessToken,
+        ...(selection && {
+          selectedShipping: {
+            label: selection.option.label,
+            amountCents: selection.option.amountCents,
+            weightGrams: selection.quote.shipmentWeightGrams,
+            deliveryMethod: selection.option.pickup ? 'pickup' as const : 'shipping' as const,
+            address: shippingAddress!,
+            email: addr.email,
+          },
+        }),
+      });
+      return Astro.redirect(result.url, 303);
+    }
+    const minted = await mintLightningOrder(env.DB, await getLightningBackend(), {
+      origin: Astro.url.origin,
+      publicId,
+      accessToken,
+      currency,
+      subtotalCents,
+      shippingCents: selection?.option.amountCents ?? 0,
+      shippingLabel: selection?.option.label ?? null,
+      shippingWeightGrams: selection?.quote.shipmentWeightGrams ?? null,
+      deliveryMethod: selection ? (selection.option.pickup ? 'pickup' : 'shipping') : null,
+      itemsJson,
+      email: selection ? addr.email : null,
+      shippingAddress,
+      reservationId: publicId,
+    });
+    if (!minted.payUrl) throw new Error('Lightning backend did not return a payment URL.');
+    return Astro.redirect(minted.payUrl, 303);
+  } catch (error) {
+    // Provider setup is not a terminal payment result: return the entire hold
+    // and guest credential so a retry starts cleanly.
+    await releaseInventoryReservation(env.DB, publicId, purgeStockProductCache);
+    await deleteGuestAccessIfUnsettled(env.DB, publicId);
+    console.error(
+      JSON.stringify({
+        event: rail === 'lightning' ? 'lightning_invoice_failed' : 'checkout_create_failed',
+        rail,
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+    errors.push(
+      rail === 'lightning'
+        ? 'Lightning is temporarily unavailable. Please try again in a moment, or choose another payment method.'
+        : 'That payment method is temporarily unavailable. Please try again in a moment, or choose another.',
+    );
+    return null;
+  }
+};
+
+// Only a rate-limited POST can create a reservation or pending payment. A
+// digital basket or a shipping-disabled store skips both address and rate.
+if (isPost && !shippingApplies) {
+  const response = await startPaymentCheckout(null);
+  if (response) return response;
+}
+
+if (isPost && shippingApplies) {
   if (!/.+@.+\..+/.test(addr.email)) errors.push('A valid email is required.');
   if (!addr.name) errors.push('Name is required.');
   if (!addr.line1) errors.push('Address is required.');
@@ -218,8 +335,6 @@ if (submitted) {
     });
     options = quote.options;
     if (options.length === 0) {
-      // Distinguish "we don't ship there" from "we can't price this basket", so the
-      // shopper is told something they can act on.
       const missing = quote.omitted.some((o) => o.reason === 'missing_weight');
       const overweight = quote.omitted.some((o) => o.reason === 'overweight');
       if (missing) {
@@ -250,109 +365,8 @@ if (submitted) {
         if (!chosen) {
           errors.push('Please choose a shipping option.');
         } else {
-          // Finalize: mint the invoice for subtotal + the chosen shipping.
-          // Claim the order's public identity + guest credential BEFORE the
-          // provider handoff: the ord_ id ties reservation → pending payment →
-          // settled order, and the access token is the only thing guest URLs
-          // carry. Reservations keep using the ord_ public id.
-          const { publicId, accessToken } = await claimOrderIdentity(env.DB);
-          const reservedItems = reservationItems(lines);
-          const reservationTtl =
-            rail === 'demo'
-              ? DEMO_CHECKOUT_TTL_SECONDS
-              : cfg.payments.lightning.invoiceExpiryMinutes * 60 + 5 * 60;
-          const reserved = await reserveInventory(
-            env.DB,
-            publicId,
-            reservedItems,
-            reservationTtl,
-            rail,
-            purgeStockProductCache,
-          );
-          if (!reserved) {
-            await deleteGuestAccessIfUnsettled(env.DB, publicId);
-            errors.push('Some inventory just sold out — please review your cart.');
-          } else {
-            const shippingAddress = {
-              name: addr.name,
-              line1: addr.line1,
-              line2: addr.line2 || null,
-              city: addr.city,
-              state: addr.state || null,
-              postal: addr.postal,
-              country: addr.country,
-            };
-            const itemsJson = JSON.stringify(
-              lines.map((l) => ({ id: l.product.id, v: l.variantId, q: l.qty, n: l.name, p: l.unitPriceCents })),
-            );
-            try {
-              // OpenNode and Demo reach their adapters with the rate ALREADY chosen,
-              // so they charge and snapshot the merchant's real configuration
-              // instead of ignoring shipping or guessing at the first option.
-              if (rail !== 'lightning') {
-                const provider = await getPaymentProvider(rail);
-                const result = await provider.createCheckout({
-                  lineItems: lines.map((l) => ({
-                    name: l.name,
-                    amountCents: l.unitPriceCents,
-                    currency,
-                    quantity: l.qty,
-                  })),
-                  successUrl: `${Astro.url.origin}/order/${accessToken}`,
-                  cancelUrl: `${Astro.url.origin}/cart`,
-                  orderItemsJson: itemsJson,
-                  // Provider metadata NEVER carries the access token.
-                  metadata: { public_id: publicId, reservation_id: publicId },
-                  accessToken,
-                  selectedShipping: {
-                    label: chosen.label,
-                    amountCents: chosen.amountCents,
-                    weightGrams: quote.shipmentWeightGrams,
-                    deliveryMethod: chosen.pickup ? 'pickup' : 'shipping',
-                    address: shippingAddress,
-                    email: addr.email,
-                  },
-                });
-                return Astro.redirect(result.url, 303);
-              }
-              const minted = await mintLightningOrder(env.DB, await getLightningBackend(), {
-                origin: Astro.url.origin,
-                publicId,
-                accessToken,
-                currency,
-                subtotalCents,
-                shippingCents: chosen.amountCents,
-                shippingLabel: chosen.label,
-                shippingWeightGrams: quote.shipmentWeightGrams,
-                deliveryMethod: chosen.pickup ? 'pickup' : 'shipping',
-                itemsJson,
-                email: addr.email,
-                shippingAddress,
-                reservationId: publicId,
-              });
-              if (!minted.payUrl) throw new Error('Lightning backend did not return a payment URL.');
-              return Astro.redirect(minted.payUrl, 303);
-            } catch (error) {
-              // The Lightning node (e.g. LNbits) can be briefly unreachable. Free
-              // the whole claim — held stock AND the guest credential — and show
-              // a retryable message instead of a 500, so the shopper can try
-              // again or pick another method.
-              await releaseInventoryReservation(env.DB, publicId, purgeStockProductCache);
-              await deleteGuestAccessIfUnsettled(env.DB, publicId);
-              console.error(
-                JSON.stringify({
-                  event: rail === 'lightning' ? 'lightning_invoice_failed' : 'checkout_create_failed',
-                  rail,
-                  message: error instanceof Error ? error.message : String(error),
-                }),
-              );
-              errors.push(
-                rail === 'lightning'
-                  ? 'Lightning is temporarily unavailable. Please try again in a moment, or choose another payment method.'
-                  : 'That payment method is temporarily unavailable. Please try again in a moment, or choose another.',
-              );
-            }
-          }
+          const response = await startPaymentCheckout({ option: chosen, quote });
+          if (response) return response;
         }
       }
     }
@@ -392,7 +406,25 @@ const hasErrors = errors.length > 0;
     }
 
     {
-      showShipping ? (
+      !shippingApplies ? (
+        <form method="POST" action="/checkout" class="space-y-4">
+          <input type="hidden" name="method" value={rail} />
+          <input type="hidden" name="product_id" value={carry} />
+          {carryVariantId && <input type="hidden" name="variant_id" value={carryVariantId} />}
+          {carryExtraIds.map((id) => (
+            <input type="hidden" name="extra" value={id} />
+          ))}
+          <p class="rounded-lg border border-line bg-surface p-4 text-sm text-muted">
+            No shipping is needed for this order. Continue to payment for {formatPrice(subtotalCents, currency)}.
+          </p>
+          <button
+            type="submit"
+            class="w-full rounded-md bg-brand px-4 py-2.5 font-medium text-on-brand hover:bg-brand-hover"
+          >
+            {RAIL_LABEL[rail]} →
+          </button>
+        </form>
+      ) : showShipping ? (
         <form method="POST" action="/checkout" class="space-y-4">
           <input type="hidden" name="method" value={rail} />
           <input type="hidden" name="product_id" value={carry} />
