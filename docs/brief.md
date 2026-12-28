@@ -13,7 +13,7 @@ An open-source online store that anyone can deploy to their own Cloudflare accou
 - **WhatsApp checkout and cash on delivery are out.** Checkout is what minshop provides, with Stripe as the main method.
 - **Several designs.** The first new one uses HyperUI components (MIT); more follow.
 - **One store per deployment**, tried out with a demo store.
-- **Working name is StoreKit MCP.** Confirm it before launch given Apple’s StoreKit framework.
+- **Working name is StoreKit MCP for v0.1.** The maintainer deferred renaming on 29 December 2026; confirm it before launch given Apple’s StoreKit framework.
 
 ## What minshop already gives us
 

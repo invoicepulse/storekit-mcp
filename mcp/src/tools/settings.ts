@@ -2,6 +2,9 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { READ, UPDATE } from '../annotations';
 import { runInStorefront } from '../storefront';
+import { DESIGNS } from '../../../src/features/design/designs';
+
+const DESIGN_IDS = DESIGNS.map((design) => design.id) as [string, ...string[]];
 
 export function registerSettingsTools(server: McpServer, env: Env): void {
   server.registerTool(
@@ -18,13 +21,30 @@ export function registerSettingsTools(server: McpServer, env: Env): void {
   );
 
   server.registerTool(
+    'set_store_currency',
+    {
+      description:
+        'Set the store currency to a Stripe-supported ISO 4217 code such as USD, JPY or KWD. ' +
+        'The current currency is in get_store_settings. Like Admin, this refuses once products, ' +
+        'real orders or open checkouts exist. Prices are never exchange-rate converted. Saved ' +
+        'shipping rates keep the number the merchant wrote, so 5.00 USD becomes 5 JPY; check ' +
+        'them afterwards with get_shipping.',
+      inputSchema: z.strictObject({
+        currency: z.string().length(3).describe('Three-letter currency code; uppercase or lowercase'),
+      }),
+      annotations: UPDATE,
+    },
+    (args) => runInStorefront(env, 'set_store_currency', args),
+  );
+
+  server.registerTool(
     'update_store_settings',
     {
       description:
         'Change store settings. Only what you pass changes, and if one value is not allowed ' +
-        'nothing is saved. Shoppers see the result straight away. The currency, the design, ' +
-        'payments, email, bot protection, keys and the admin password can only be set in Admin; ' +
-        'shipping has its own tools.',
+        'nothing is saved. Shoppers see the result straight away. Switching design needs no rebuild. ' +
+        'The currency has its own tool; payments, email, bot protection, keys and the admin password ' +
+        'can only be set in Admin; shipping has its own tools.',
       inputSchema: z.strictObject({
         store_name: z.string().nullable().optional().describe('null goes back to the default name'),
         time_zone: z.string().optional().describe('IANA name such as Europe/Lisbon, for dates in Admin and in customers’ order history'),
@@ -32,6 +52,10 @@ export function registerSettingsTools(server: McpServer, env: Env): void {
           .enum(['g', 'kg', 'oz', 'lb'])
           .optional()
           .describe('What Admin shows and accepts. These tools always use grams'),
+        design: z
+          .enum(DESIGN_IDS)
+          .optional()
+          .describe('The design shoppers see. get_store_settings lists every id, name and description'),
         logo_media_id: z
           .string()
           .min(1)

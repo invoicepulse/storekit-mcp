@@ -1,7 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { getConfig } from '../../config';
+import { DESIGNS, resolveDesignId } from '../design/designs';
 import { CACHE_TAG } from '../cache/tags';
 import { getMediaByKey, setLogoFromMedia } from '../media/db';
+import { getStoreCurrency, setStoreCurrency } from '../currency/store';
 import { mediaUrl } from '../media/url';
 import { catalogIsOrphaned } from '../navigation/db';
 import { getPage } from '../pages/db';
@@ -9,6 +11,7 @@ import { defaultMethod, enabledMethods, isMethodAvailable, type PaymentMethod } 
 import { getProduct } from '../products/db';
 import { onDemandImageDeliveryAvailable } from '../products/image';
 import { SECRET_NAMES } from '../secrets/store';
+import { shippingRatesNeedReview } from '../shipping/settings';
 import {
   emailConfigured,
   featureAvailability,
@@ -92,12 +95,14 @@ async function describe(context: OperationContext) {
   return {
     url: context.storeUrl,
     currency: settings.currency,
+    designs: DESIGNS.map(({ id, name, description }) => ({ id, name, description })),
     setup_complete: settings.setupComplete,
     // The names update_store_settings takes.
     settings: {
       store_name: settings.storeName ?? cfg.storeName,
       time_zone: settings.timeZone ?? cfg.timeZone,
       weight_unit: settings.weightUnit,
+      design: resolveDesignId(settings.design),
       logo_media_id: logo ? publicIdOf(logo) : null,
       home_page: home?.choice ?? 'catalog',
       announcement: settings.announcement,
@@ -134,9 +139,37 @@ async function describe(context: OperationContext) {
   };
 }
 
-export const settingsOperations: Operations<'get_store_settings' | 'update_store_settings'> = {
+export const settingsOperations: Operations<
+  'get_store_settings' | 'set_store_currency' | 'update_store_settings'
+> = {
   async get_store_settings(_input, context) {
     return { data: await describe(context) };
+  },
+
+  async set_store_currency(input) {
+    const previous = await getStoreCurrency(env.DB);
+    const result = await setStoreCurrency(env.DB, input.currency);
+    if (!result.ok) throw new OperatorError(result.message);
+
+    let message = result.changed
+      ? `Currency changed from ${previous.toUpperCase()} to ${result.currency.toUpperCase()}.`
+      : `Store currency is already ${result.currency.toUpperCase()}; nothing changed.`;
+    if (result.changed) {
+      const { shippingConfig } = await getStoreSettings(env.DB);
+      if (shippingRatesNeedReview(shippingConfig)) {
+        message +=
+          ' Shipping rates kept the same numbers, not their converted value. Check them with get_shipping.';
+      }
+    }
+    return {
+      data: {
+        previous_currency: previous,
+        currency: result.currency,
+        changed: result.changed,
+        message,
+      },
+      purge: result.changed ? [CACHE_TAG.shell, CACHE_TAG.catalog] : undefined,
+    };
   },
 
   async update_store_settings(input, context) {
@@ -155,6 +188,7 @@ export const settingsOperations: Operations<'get_store_settings' | 'update_store
     if (input.store_name !== undefined) take('store_name', updates.storeName(input.store_name ?? ''));
     if (input.time_zone !== undefined) take('time_zone', updates.timeZone(input.time_zone));
     if (input.weight_unit !== undefined) take('weight_unit', updates.weightUnit(input.weight_unit));
+    if (input.design !== undefined) take('design', updates.design(input.design));
     if (input.home_page !== undefined) {
       // Admin's selector says which kind it is; here the ID's own prefix does.
       const choice = input.home_page.trim();
