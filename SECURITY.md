@@ -5,9 +5,11 @@ security reports get priority over everything else.
 
 ## Reporting a vulnerability
 
-Private reporting is not switched on yet, because this repository is not public.
-It has to be on before the first release. Reports will then go through this
-repository's **Security** tab on GitHub, under **Report a vulnerability**.
+Private reporting is not switched on yet, because this repository is private.
+Before the repository is made public or v0.1 is published, the maintainer must
+switch on GitHub private vulnerability reporting and check that **Security →
+Report a vulnerability** works. Until then, do not open a public issue or include
+exploit details in a pull request.
 
 Include a description, steps to reproduce, and the impact you believe it has.
 Please don't open a public issue for anything exploitable, and don't test
@@ -19,7 +21,7 @@ problem is in minshop too, please also
 
 ## Supported versions
 
-The `main` branch. There are no releases yet.
+The `main` branch and, once published, v0.1. There are no published releases yet.
 
 ## Scope notes
 

@@ -95,11 +95,13 @@ export interface OperatorInputs {
   remove_menu_item: { id: string };
 
   get_store_settings: Record<string, never>;
+  set_store_currency: { currency: string };
   /** Only the settings passed change. null clears the ones that can be cleared. */
   update_store_settings: {
     store_name?: string | null;
     time_zone?: string;
     weight_unit?: 'g' | 'kg' | 'oz' | 'lb';
+    design?: string;
     logo_media_id?: string | null;
     /** 'catalog', a page_… ID or a prod_… ID. */
     home_page?: string;

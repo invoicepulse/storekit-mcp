@@ -16,6 +16,61 @@ export default async function settings({ call, refuse, page, sql, check }) {
     assert.equal(info.set_in_admin.keys_saved.stripe_secret_key, false);
   });
 
+  await check('the assistant can list designs and switch the storefront without a rebuild', async () => {
+    const info = await call('get_store_settings');
+    assert.equal(info.settings.design, 'default');
+    assert.ok(info.designs.some((design) => design.id === 'lab' && design.name === 'Lab'));
+
+    const changed = await call('update_store_settings', { design: 'lab' });
+    assert.equal(changed.settings.design, 'lab');
+    assert.match((await page('/')).html, /href="[^"]*lab\.[^"]*\.css"/);
+
+    assert.match(await refuse('update_store_settings', { design: 'not-a-design' }), /design|Choose/i);
+    assert.equal((await call('get_store_settings')).settings.design, 'lab');
+    await call('update_store_settings', { design: 'default' });
+  });
+
+  await check('the currency changes only before anything is priced in it', async () => {
+    const changed = await call('set_store_currency', { currency: 'JPY' });
+    assert.deepEqual(
+      [changed.previous_currency, changed.currency, changed.changed],
+      ['usd', 'jpy', true],
+    );
+    assert.match(changed.message, /Currency changed/);
+    assert.equal((await call('get_store_settings')).currency, 'jpy');
+
+    const same = await call('set_store_currency', { currency: 'jpy' });
+    assert.equal(same.changed, false);
+    assert.match(same.message, /already JPY/);
+    assert.match(await refuse('set_store_currency', { currency: 'XYZ' }), /currency|Choose/i);
+
+    const priced = await call('create_product', { name: 'Yen Mug', price_cents: 1000, currency: 'jpy' });
+    assert.match(await refuse('set_store_currency', { currency: 'usd' }), /has products priced in .*JPY/);
+    assert.equal((await call('get_store_settings')).currency, 'jpy');
+    await call('delete_product', { id: priced.id });
+    await call('set_store_currency', { currency: 'usd' });
+  });
+
+  await check('a currency change warns that saved shipping rates keep their numbers', async () => {
+    await call('create_shipping_zone', {
+      name: 'Japan',
+      countries: ['JP'],
+      rates: [{ label: 'Standard', pricing: { type: 'flat', amount_cents: 500 } }],
+      free_over_cents: 5000,
+    });
+    const changed = await call('set_store_currency', { currency: 'jpy' });
+    assert.match(changed.message, /Shipping rates kept the same numbers/);
+    assert.match(changed.message, /get_shipping/);
+
+    const shipping = await call('get_shipping');
+    const japan = shipping.zones.find((zone) => zone.name === 'Japan');
+    assert.equal(japan.rates[0].pricing.amount_cents, 5);
+    assert.equal(japan.free_over_cents, 50);
+
+    await call('set_store_currency', { currency: 'usd' });
+    await call('delete_shipping_zone', { name: 'Japan' });
+  });
+
   await check('a new name and announcement show on the storefront straight away', async () => {
     const { settings } = await call('update_store_settings', {
       store_name: 'Fern & Clay', announcement: 'Open day on Saturday', announcement_link: '/pages/open-day',

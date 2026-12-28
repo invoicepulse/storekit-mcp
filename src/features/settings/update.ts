@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
 import { getConfig } from '../../config';
 import { getEmailProvider } from '../email';
+import { isDesignId } from '../design/designs';
 import { parsePublicId } from '../ids/publicId';
 import { getPageByPublicId } from '../pages/db';
 import { getProductByPublicId } from '../products/db';
@@ -45,6 +46,11 @@ export function timeZone(value: string): SettingCheck {
  */
 export const weightUnit = (unit: string): SettingCheck =>
   store(['weight_unit', isWeightUnit(unit) ? unit : '']);
+
+/** Store every explicit choice, even today's default, so a later default cannot restyle it. */
+export function design(value: unknown): SettingCheck {
+  return isDesignId(value) ? store(['design', value]) : { error: 'Choose one of the listed designs.' };
+}
 
 /**
  * `choice` is '' for the product list, or `page:page_…` / `product:prod_…`. It is
