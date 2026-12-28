@@ -287,6 +287,40 @@ await check('a hosted pending payment keeps confirming instead of looping to /pa
   }
 });
 
+await check('an expired Lightning invoice is expired in HTML and JSON during the reservation grace window', async () => {
+  const store = await testStore();
+  try {
+    const token = 'otk_Aa12Aa12Aa12Aa12Aa12AA';
+    const orderId = 'ord_0123456789';
+    await store.db.batch([
+      store.db.prepare('INSERT INTO order_guest_access (order_public_id, access_token) VALUES (?, ?)').bind(orderId, token),
+      store.db.prepare(
+        `INSERT INTO checkout_reservations (public_id, items, payment_method, status, expires_at)
+         VALUES (?, ?, 'lightning', 'active', datetime('now', '+5 minutes'))`,
+      ).bind(orderId, JSON.stringify([{ productId: 1, name: 'Lightning item', priceCents: 1000, quantity: 1 }])),
+      store.db.prepare(
+        `INSERT INTO pending_payments
+           (public_id, payment_hash, backend, amount_total_cents, currency, status, expires_at)
+         VALUES (?, 'lnbits_invoice_test', 'lnbits', 1000, 'usd', 'pending', datetime('now', '-1 second'))`,
+      ).bind(orderId),
+    ]);
+    const page = await store.send(`/order/${token}`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Checkout expired/);
+
+    const status = await store.send(`/order/${token}/status`);
+    assert.equal(status.status, 200);
+    assert.equal((await status.json()).status, 'expired');
+    assert.equal(
+      (await store.db.prepare('SELECT status FROM checkout_reservations WHERE public_id = ?').bind(orderId).first()).status,
+      'active',
+      'the separate reservation grace window is not the invoice clock',
+    );
+  } finally {
+    await store.mf.dispose();
+  }
+});
+
 await check('demo decline, approval and replay create one order and one stock decrement', async () => {
   const store = await testStore();
   try {

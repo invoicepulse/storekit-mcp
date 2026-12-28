@@ -61,7 +61,7 @@ export const GET: APIRoute = async ({ params, request }) => {
       headers,
     });
   }
-  const { reservation, pending } = await resolveCheckoutState(env.DB, access.order_public_id);
+  const { reservation, pending, expired } = await resolveCheckoutState(env.DB, access.order_public_id);
   if (!reservation || reservation.status === 'settled') {
     return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers });
   }
@@ -73,7 +73,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   }
   // Stripe keeps no pending row here, but a card checkout locks the store currency.
   const currency = pending?.currency ?? (await getStoreCurrency(env.DB));
-  const status = reservation.status === 'expired' || reservation.status === 'failed' ? 'expired' : 'confirming';
+  const status = expired ? 'expired' : 'confirming';
   return new Response(
     JSON.stringify({
       status,
