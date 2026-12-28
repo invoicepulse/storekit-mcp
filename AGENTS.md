@@ -1,6 +1,6 @@
 # Storefront MCP toolkit
 
-An open-source online store that a merchant runs by talking to an AI assistant. Each merchant deploys their own copy into their own Cloudflare account and sells worldwide. It is built on [minshop](https://github.com/ddyy/minshop) (MIT) and goes further: more designs, switchable without a rebuild, and full store management over MCP. The name "StoreKit MCP" is being replaced.
+An open-source online store that a merchant runs by talking to an AI assistant. Each merchant deploys their own copy into their own Cloudflare account and sells worldwide. It is built on [minshop](https://github.com/ddyy/minshop) (MIT) and goes further: more designs, switchable without a rebuild, and full store management over MCP. StoreKit MCP is the working name pending launch review.
 
 ## One orchestrator, one chat per task
 
@@ -18,7 +18,11 @@ Say "task" and use these numbers when talking to the maintainer.
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Done |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
-| 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
+| 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | In progress |
+| 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Ready |
+| 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Ready |
+| 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Waiting |
+| 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Waiting |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -87,13 +91,33 @@ For the next chats:
 ### Task 5: Finish and get v0.1 ready to publish
 
 - Add MCP tools to switch design and to read and set the currency, following Admin's rules.
-- Rename the project to the name the maintainer chose. Keep the credit to minshop.
+- Keep StoreKit MCP unless the maintainer chooses another name. Keep the credit to minshop.
 - Rewrite the README: what it is, screenshots, the shortest setup path, connecting an AI assistant, and what is untested.
 - Follow that setup path from scratch on a free Cloudflare account and fix what breaks.
-- Switch on GitHub private vulnerability reporting when the repo goes public, and update `SECURITY.md`.
+- Leave enabling private vulnerability reporting to Task 9. Update `SECURITY.md`.
 - Run `/code-review` against `docs/brief.md`, `/security-review` on the whole repo, and check Git history for secrets and personal details. Draft the release notes.
 
 Done when a new store has been deployed by following only the README. Making the repo public and publishing the release wait for the maintainer's yes.
+
+### Task 6: Demo photos and descriptions
+
+Give all 30 demo products realistic descriptions and matching, optimized images licensed for redistribution. Record sources and licences. Own demo seeds, assets and their tests. Leave Task 5’s README and Task 7’s checkout work alone. Preserve existing product identifiers, prices and merchant data.
+
+Done when a fresh demo shows the images and descriptions across all six designs on phone and desktop, and empty setup still works. Share screenshots for Task 5. Use D1_TEST_PORT=8796.
+
+### Task 7: Checkout and order testing
+
+Independently test checkout, shipping, inventory, order management and refunds, including USD, JPY and KWD. Use isolated test data, demo checkout and Stripe test mode only. Never charge real cards, contact customers or commit credentials. If Stripe access is missing, continue local tests and report the gap.
+
+Own regression tests and focused fixes for confirmed checkout and order bugs. Coordinate changes to shared files with Task 5. Leave demo seeds and README alone. Use D1_TEST_PORT=8797. Record tested flows, failures, fixes and untested cases in the PR.
+
+### Task 8: Fresh deployment and AI assistant testing
+
+After Tasks 5–7 merge, follow the final README from scratch on free Cloudflare. Stop if a card is required. Connect real AI clients and verify authenticated store management, design and currency changes, product images, storefront updates and a demo order. Check Task 7’s outstanding gaps. Report clients tested and any blockers, fix release blockers and retest before signing off.
+
+### Task 9: Public launch and v0.1 release
+
+After Task 8, confirm the name and review release notes, licences, security reporting and privacy. Resolve historical Gmail exposure including GitHub PR references before publication. Obtain explicit maintainer approval before making the repo public or publishing a release. Enable private vulnerability reporting once public, verify it and the public setup links, then publish the approved release.
 
 ## Keep the maintainer posted
 

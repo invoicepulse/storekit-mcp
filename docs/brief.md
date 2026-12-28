@@ -1,6 +1,6 @@
 # Product brief
 
-Updated 27 December 2026. This replaces the first brief, which planned a small WhatsApp store from scratch; that version is in Git history.
+Updated 29 December 2026. This replaces the first brief, which planned a small WhatsApp store from scratch; that version is in Git history.
 
 ## Goal
 
@@ -13,7 +13,7 @@ An open-source online store that anyone can deploy to their own Cloudflare accou
 - **WhatsApp checkout and cash on delivery are out.** Checkout is what minshop provides, with Stripe as the main method.
 - **Several designs.** The first new one uses HyperUI components (MIT); more follow.
 - **One store per deployment**, tried out with a demo store.
-- **The name is open.** "StoreKit" is Apple's in-app purchase framework, so it is being replaced.
+- **Working name is StoreKit MCP.** Confirm it before launch given Apple’s StoreKit framework.
 
 ## What minshop already gives us
 
@@ -26,6 +26,8 @@ Storefront, cart, search, categories, product variants, admin, orders, refunds, 
 3. Choose the store currency during setup. In minshop it is set in source code.
 4. MCP tools for the rest of the store: settings, design, categories, images, pages and shipping. minshop's cover products and orders only.
 5. A clear setup path, tested on a real free Cloudflare account.
+6. A photo and description for every demo product.
+7. Independent checkout and order testing, then a fresh deployment with real AI clients before an approved public launch.
 
 ## Later
 
