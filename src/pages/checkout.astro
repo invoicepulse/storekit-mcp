@@ -208,7 +208,7 @@ const errors: string[] = [];
 const shippingApplies = effectiveShipping.enabled && shipment.shippingRequired;
 
 /** Reserve once, then hand the same subtotal and optional delivery choice to the rail. */
-const finalizePayment = async (
+const startPaymentCheckout = async (
   selection: { option: ShippingOption; quote: ReturnType<typeof quoteShipping> } | null,
 ): Promise<Response | null> => {
   const { publicId, accessToken } = await claimOrderIdentity(env.DB);
@@ -314,7 +314,7 @@ const finalizePayment = async (
 // Only a rate-limited POST can create a reservation or pending payment. A
 // digital basket or a shipping-disabled store skips both address and rate.
 if (isPost && !shippingApplies) {
-  const response = await finalizePayment(null);
+  const response = await startPaymentCheckout(null);
   if (response) return response;
 }
 
@@ -365,7 +365,7 @@ if (isPost && shippingApplies) {
         if (!chosen) {
           errors.push('Please choose a shipping option.');
         } else {
-          const response = await finalizePayment({ option: chosen, quote });
+          const response = await startPaymentCheckout({ option: chosen, quote });
           if (response) return response;
         }
       }

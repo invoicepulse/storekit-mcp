@@ -7,8 +7,7 @@ import { orderNumber } from '../../features/orders/number';
 import { isLegacyPublicId, publicIdToken } from '../../features/ids/publicId.ts';
 import { isAccessToken } from '../../features/ids/token.ts';
 import { resolveAccessToken } from '../../features/orders/guestAccess.ts';
-import { getReservationStatusSnapshot } from '../../features/orders/reservations.ts';
-import { getPendingByPublicId } from '../../features/payments/lightning/pending.ts';
+import { resolveCheckoutState } from '../../features/orders/checkoutState.ts';
 import { clearCart } from '../../features/cart/cart';
 import { catalogPath } from '../../features/settings/home';
 
@@ -39,17 +38,9 @@ Astro.response.headers.set('referrer-policy', 'no-referrer');
 // and the header badge can't survive the purchase.
 if (order) clearCart(Astro.cookies);
 const items = order ? await listOrderItems(env.DB, order.id) : [];
-const reservation = !order && access
-  ? await getReservationStatusSnapshot(env.DB, access.order_public_id)
-  : null;
-const pending = !order && access
-  ? await getPendingByPublicId(env.DB, access.order_public_id)
-  : null;
-const checkoutExpired = !order && (
-  ['expired', 'failed', 'released'].includes(reservation?.status ?? '') ||
-  pending?.status === 'expired' ||
-  (pending?.expires_at != null && Date.parse(pending.expires_at) <= Date.now())
-);
+const { pending, expired: checkoutExpired } = !order && access
+  ? await resolveCheckoutState(env.DB, access.order_public_id)
+  : { pending: null, expired: false };
 
 // Customer reference: the ord_ token portion for new orders; legacy orders keep
 // showing their previously communicated calculated number.

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { startBuiltWorker } from '../helpers/built-worker.mjs';
+import { startTestStore, TEST_ORIGIN } from '../helpers/integration-store.mjs';
 
 // Admin order mutations against the built Worker and an isolated D1 database.
 // Orders are fixtures, not customer records; outbound HTTP is always blocked.
 
-const ORIGIN = 'https://shop.test';
+const ORIGIN = TEST_ORIGIN;
 let failures = 0;
 const check = async (name, fn) => {
   try {
@@ -17,25 +17,8 @@ const check = async (name, fn) => {
 };
 
 async function testStore(currency = 'usd') {
-  const { mf, db } = await startBuiltWorker({
-    outbound: async (request) =>
-      new Response(`Blocked outbound request: ${request.method} ${request.url}`, { status: 502 }),
-  });
-  let cookie = '';
-  const send = (path, init = {}) =>
-    mf.dispatchFetch(ORIGIN + path, {
-      redirect: 'manual',
-      ...init,
-      headers: { origin: ORIGIN, ...(cookie && { cookie }), ...init.headers },
-    });
-  const post = (path, fields) =>
-    send(path, { method: 'POST', body: new URLSearchParams(fields) });
-  const setup = await post('/admin/setup', {
-    store_name: 'Task 7 Order Tests', time_zone: 'UTC',
-    admin_password: 'throwaway-password', currency,
-  });
-  assert.equal(setup.status, 303);
-  cookie = (setup.headers.get('set-cookie') ?? '').split(';')[0];
+  const store = await startTestStore({ currency, storeName: 'Task 7 Order Tests' });
+  const { db } = store;
 
   let sequence = 0;
   const addOrder = async ({ status = 'paid', externallyRefunded = 0 } = {}) => {
@@ -65,7 +48,7 @@ async function testStore(currency = 'usd') {
     db.prepare(
       `SELECT COUNT(*) AS n FROM refunds r JOIN orders o ON o.id = r.order_id WHERE o.public_id = ?`,
     ).bind(publicId).first('n');
-  return { mf, post, addOrder, fulfillment, notices, refundState, refundCount };
+  return { ...store, addOrder, fulfillment, notices, refundState, refundCount };
 }
 
 console.log('\nOrder management, built Worker:');

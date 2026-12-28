@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { startBuiltWorker } from '../helpers/built-worker.mjs';
+import { startTestStore, TEST_ORIGIN } from '../helpers/integration-store.mjs';
 
 // End-to-end checkout regressions against the built Worker. Each case gets an
 // empty, fully migrated D1 database; the outbound stub makes live payments and
 // customer email impossible. Fixtures contain no real customer data.
 
-const ORIGIN = 'https://shop.test';
+const ORIGIN = TEST_ORIGIN;
 const BUYER = {
   email: 'buyer@example.com',
   name: 'Test Buyer',
@@ -29,35 +29,8 @@ const check = async (name, fn) => {
 };
 
 async function testStore() {
-  const { mf, db } = await startBuiltWorker({
-    outbound: async (request) =>
-      new Response(`Blocked outbound request: ${request.method} ${request.url}`, { status: 502 }),
-  });
-  let cookie = '';
-  const send = (path, init = {}) =>
-    mf.dispatchFetch(ORIGIN + path, {
-      redirect: 'manual',
-      ...init,
-      headers: { origin: ORIGIN, ...(cookie && { cookie }), ...init.headers },
-    });
-  const post = (path, fields, headers) =>
-    send(path, { method: 'POST', body: new URLSearchParams(fields), headers });
-  const postJson = (path, body) =>
-    send(path, {
-      method: 'POST',
-      body: JSON.stringify(body),
-      headers: { 'content-type': 'application/json' },
-    });
-
-  const setup = await post('/admin/setup', {
-    store_name: 'Task 7 Test Store',
-    time_zone: 'UTC',
-    admin_password: 'throwaway-password',
-    currency: 'usd',
-  });
-  assert.equal(setup.status, 303, await setup.text());
-  cookie = (setup.headers.get('set-cookie') ?? '').split(';')[0];
-  assert.match(cookie, /^admin_session=./);
+  const store = await startTestStore();
+  const { db, post } = store;
 
   const addProduct = async ({ name = 'Test product', price = '10.00', stock = '5', shipping = true } = {}) => {
     const response = await post('/api/admin/products', {
@@ -74,7 +47,7 @@ async function testStore() {
     return db.prepare('SELECT * FROM products ORDER BY id DESC LIMIT 1').first();
   };
 
-  return { mf, db, send, post, postJson, addProduct };
+  return { ...store, addProduct };
 }
 
 console.log('\nDemo checkout, built Worker:');
@@ -249,6 +222,15 @@ await check('unpaid and expired demo pages are honest, and expiry restores stock
 
     await store.db.prepare("UPDATE pending_payments SET expires_at = datetime('now', '-1 minute')").run();
     await store.db.prepare("UPDATE checkout_reservations SET expires_at = datetime('now', '-1 minute')").run();
+    const expiredOrderPage = await store.send(orderPath);
+    assert.equal(expiredOrderPage.status, 200);
+    assert.match(await expiredOrderPage.text(), /Checkout expired/);
+    assert.equal(
+      (await store.db.prepare('SELECT stock FROM products WHERE id = ?').bind(product.id).first()).stock,
+      5,
+      'the HTML expiry path must release the hold too',
+    );
+
     const expiredStatus = await store.send(statusPath);
     assert.equal(expiredStatus.status, 200);
     assert.equal((await expiredStatus.json()).status, 'expired');
