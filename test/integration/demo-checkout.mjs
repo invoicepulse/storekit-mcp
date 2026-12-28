@@ -150,6 +150,49 @@ await check('direct buy-now requires a real variant and reserves its stock and p
   }
 });
 
+await check('shared cart resolution requires a variant before checkout', async () => {
+  const store = await testStore();
+  try {
+    const product = await store.addProduct({ name: 'Cart sized shirt', price: '10.00', stock: '5' });
+    await store.db.prepare("UPDATE products SET variant_label = 'Size' WHERE id = ?").bind(product.id).run();
+    await store.db.prepare(
+      `INSERT INTO product_variants
+         (product_id, public_id, label, price_cents, stock, active, position)
+       VALUES (?, 'var_0123456789', 'Large', 1500, 2, 1, 0)`,
+    ).bind(product.id).run();
+    const cartCookie = (key) => `cart=${encodeURIComponent(JSON.stringify({ v: 2, items: { [key]: 1 } }))}`;
+
+    const missing = await store.post(
+      '/api/checkout',
+      { method: 'demo' },
+      { cookie: cartCookie(product.public_id) },
+    );
+    assert.equal(missing.status, 303);
+    assert.equal(new URL(missing.headers.get('location'), ORIGIN).pathname, '/cart');
+    assert.equal(await store.db.prepare('SELECT COUNT(*) AS n FROM checkout_reservations').first('n'), 0);
+    assert.equal((await store.db.prepare('SELECT stock FROM products WHERE id = ?').bind(product.id).first()).stock, 5);
+    assert.equal((await store.db.prepare('SELECT stock FROM product_variants WHERE product_id = ?').bind(product.id).first()).stock, 2);
+
+    const fields = { method: 'demo' };
+    const cookie = cartCookie(`${product.public_id}:var_0123456789`);
+    const handoff = await store.post('/api/checkout', fields, { cookie });
+    assert.equal(handoff.status, 307);
+    const location = new URL(handoff.headers.get('location'), ORIGIN);
+    const payment = await store.post(location.pathname + location.search, fields, { cookie });
+    assert.equal(payment.status, 303);
+    assert.match(new URL(payment.headers.get('location'), ORIGIN).pathname, /^\/pay\/otk_/);
+    const pending = await store.db.prepare('SELECT items, amount_total_cents FROM pending_payments').first();
+    const [item] = JSON.parse(pending.items);
+    assert.equal(item.p, 1500);
+    assert.match(item.n, /— Large/);
+    assert.equal(pending.amount_total_cents, 2000);
+    assert.equal((await store.db.prepare('SELECT stock FROM products WHERE id = ?').bind(product.id).first()).stock, 5);
+    assert.equal((await store.db.prepare('SELECT stock FROM product_variants WHERE product_id = ?').bind(product.id).first()).stock, 1);
+  } finally {
+    await store.mf.dispose();
+  }
+});
+
 await check('disabled shipping and digital-only checkout charge only the subtotal', async () => {
   for (const mode of ['disabled', 'digital']) {
     const store = await testStore();

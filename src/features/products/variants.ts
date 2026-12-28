@@ -102,6 +102,26 @@ export async function getExtra(db: D1Database, id: number): Promise<ProductExtra
   return db.prepare('SELECT * FROM product_extras WHERE id = ?').bind(id).first<ProductExtra>();
 }
 
+/** Every active variant for the requested products, in one cart-resolution read. */
+export async function getActiveVariantsByProductPublicIds(
+  db: D1Database,
+  productPublicIds: string[],
+): Promise<ProductVariant[]> {
+  const unique = [...new Set(productPublicIds)];
+  if (unique.length === 0) return [];
+  const ph = unique.map(() => '?').join(',');
+  const { results } = await db
+    .prepare(
+      `SELECT v.* FROM product_variants v
+        JOIN products p ON p.id = v.product_id
+       WHERE v.active = 1 AND p.public_id IN (${ph})
+       ORDER BY v.product_id, v.position, v.id`,
+    )
+    .bind(...unique)
+    .all<ProductVariant>();
+  return results ?? [];
+}
+
 /** Active extras for many ids in one cart-resolution read. */
 export async function getActiveExtrasByIds(
   db: D1Database,

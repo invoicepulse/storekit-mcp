@@ -102,7 +102,7 @@ Done when a new store has been deployed by following only the README. Making the
 For the next chats:
 
 - **Task 5 evidence is in `docs/research/task5-release-rehearsal.md` and `docs/research/task5-review.md`; the draft release notes are `docs/releases/v0.1.0.md`.** The new store was deployed from the README and then removed with the maintainer's approval. `npm run verify` passed. Task 8 still needs to repeat this after Tasks 6 and 7 with real AI clients.
-- **Task 7 must close the shared-cart variant gap.** The whole-repo review confirmed that every product with active variants needs a valid selected variant in shared cart resolution, not only direct buy-now. Details are in the maintainer's Task 5 security report.
+- **Task 7 closed the shared-cart variant gap.** Every product with active variants needs a valid selected variant in shared cart resolution, not only direct buy-now. The crafted-cookie rejection and valid-cart checkout are covered in `test/integration/demo-checkout.mjs`.
 - **Tasks 8 and 9 have launch gates from Task 5.** First-run setup needs a merchant-only bootstrap credential or verified Access; Admin-access changes wait for the maintainer. GitHub still serves the three old merge objects containing personal email, so purge them or use an approved fresh repository before publication. Both production dependency audits also need triage and compatible updates with permission; details and SHAs are in `docs/research/task5-review.md`.
 - **Large base64 uploads work but are expensive on the free plan.** One 2.5 MiB upload measured 60 ms CPU. URL upload and MCP cache invalidation worked on Cloudflare.
 
