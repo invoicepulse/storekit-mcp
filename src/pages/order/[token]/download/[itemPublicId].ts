@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { isAccessToken } from '../../../../features/ids/token.ts';
 import { parsePublicId } from '../../../../features/ids/publicId.ts';
 import { resolveAccessToken } from '../../../../features/orders/guestAccess.ts';
-import { getOrderByPublicId } from '../../../../features/orders/db.ts';
+import { getOrderByPublicId, isFullyRefunded } from '../../../../features/orders/db.ts';
 import { getFileStorage } from '../../../../features/storage/index.ts';
 
 export const prerender = false;
@@ -35,7 +35,7 @@ export const GET: APIRoute = async ({ params }) => {
   if (!access) return new Response('Not found', { status: 404, headers: PRIVATE_HEADERS });
   const order = access ? await getOrderByPublicId(env.DB, access.order_public_id) : null;
   if (!order) return new Response('Payment is not settled.', { status: 403, headers: PRIVATE_HEADERS });
-  if (order.refunded_cents >= order.amount_total_cents) {
+  if (isFullyRefunded(order)) {
     return new Response('Downloads are unavailable for a fully refunded order.', { status: 403, headers: PRIVATE_HEADERS });
   }
   const item = await env.DB

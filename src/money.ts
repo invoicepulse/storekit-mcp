@@ -30,6 +30,24 @@ export function minorUnitsPerMajor(currency: string): number {
 }
 
 /**
+ * Parse an exact major-unit decimal into minor units without binary rounding.
+ * Extra fractional zeroes are harmless; any other digit finer than the currency
+ * supports is refused. Null means the input is not an exact, safe-integer amount.
+ */
+export function parseMajorAmount(value: string, currency: string): number | null {
+  const match = /^(-?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/.exec(value.trim());
+  if (!match) return null;
+  const decimals = currencyDecimals(currency);
+  const whole = match[2] ?? '0';
+  const fraction = match[3] ?? match[4] ?? '';
+  if (/[1-9]/.test(fraction.slice(decimals))) return null;
+  const minorFraction = fraction.slice(0, decimals).padEnd(decimals, '0');
+  const minor = Number(whole) * minorUnitsPerMajor(currency) + Number(minorFraction || 0);
+  if (!Number.isSafeInteger(minor)) return null;
+  return match[1] ? -minor : minor;
+}
+
+/**
  * The smallest step a price can move by, in minor units. Stripe refuses anything
  * finer: three-decimal amounts must end in 0, and ISK and UGX must be whole.
  */

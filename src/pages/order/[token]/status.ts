@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { isAccessToken } from '../../../features/ids/token.ts';
 import { resolveAccessToken } from '../../../features/orders/guestAccess.ts';
-import { getOrderByPublicId, listOrderItems } from '../../../features/orders/db.ts';
+import { getOrderByPublicId, isFullyRefunded, listOrderItems } from '../../../features/orders/db.ts';
 import {
   expireSelfRenderedReservation,
   getReservationStatusSnapshot,
@@ -39,7 +39,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   const order = await getOrderByPublicId(env.DB, access.order_public_id);
   if (order) {
     const items = await listOrderItems(env.DB, order.id);
-    const fullyRefunded = order.refunded_cents >= order.amount_total_cents;
+    const fullyRefunded = isFullyRefunded(order);
     const base = new URL(request.url).origin;
     return new Response(
       JSON.stringify({

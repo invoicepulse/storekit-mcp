@@ -255,7 +255,10 @@ export const POST: APIRoute = async ({ request, cookies, url, redirect }) => {
         if (xid) params.append('extra', xid);
       }
     }
-    return redirect(`/checkout?${params}`, 303);
+    // Demo uses a sample address and can finalize on this same POST. Preserve
+    // the method: a 303 would turn the handoff into a GET, and GET must never
+    // reserve stock (browser prefetch and refresh are safe to repeat).
+    return redirect(`/checkout?${params}`, selected === 'demo' ? 307 : 303);
   }
 
   const provider = await getPaymentProvider(selected);
@@ -496,6 +499,9 @@ async function handleJsonCheckout(request: Request, url: URL): Promise<Response>
   }
   const lines: AgentLine[] = [];
   for (const raw of rawItems) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return cjson({ error: 'Each checkout item must be an object.' }, 400);
+    }
     const r = raw as {
       product_id?: unknown;
       slug?: unknown;

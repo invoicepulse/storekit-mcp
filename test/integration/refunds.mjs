@@ -716,6 +716,43 @@ try {
     assert.equal(queued.order_id, null, 'no order → the banner offers Retry, not Dismiss');
   });
 
+  console.log('replay after reconciliation');
+
+  await check('an over-total replay does not reopen an acknowledged review', async () => {
+    const id = await withPi('pi_replay_over');
+    await recordExternalRefund(db, { orderId: id, amountCents: 6000, idempotencyKey: 'replay-over-manual' });
+    const input = evt({
+      eventId: 'ev_replay_over', providerPaymentId: 'pi_replay_over', cumulativeRefundedCents: 8000,
+    });
+    await persistRefundEvent(db, 'stripe', input);
+    assert.equal((await applyRefundEvent(db, 'stripe', input)).status, 'review');
+    await acknowledgeRefundReview(db, id, 'admin');
+    const before = await totals(id);
+    const out = await applyRefundEvent(db, 'stripe', input);
+    assert.equal(out.status, 'no_change');
+    assert.ok((await reviewOf(id)).ra, 'an exact replay must preserve the acknowledgement');
+    assert.deepEqual(await totals(id), before, 'an exact replay moves no totals');
+  });
+
+  await check('a dismissed currency conflict stays dismissed on redelivery', async () => {
+    const id = await withPi('pi_replay_currency');
+    const input = evt({
+      eventId: 'ev_replay_currency', providerPaymentId: 'pi_replay_currency',
+      cumulativeRefundedCents: 5000, currency: 'eur',
+    });
+    await persistRefundEvent(db, 'stripe', input);
+    assert.equal((await applyRefundEvent(db, 'stripe', input)).status, 'review');
+    await acknowledgeRefundReview(db, id, 'admin');
+    assert.equal(await dismissRefundEvent(db, 'ev_replay_currency', 'admin'), true);
+    const before = await totals(id);
+    const out = await applyRefundEvent(db, 'stripe', input);
+    assert.equal(out.status, 'no_change');
+    assert.equal((await eventStatus('ev_replay_currency')).status, 'dismissed');
+    assert.ok((await reviewOf(id)).ra, 'redelivery must not reopen the resolved review');
+    assert.deepEqual(await totals(id), before);
+    assert.ok(!(await listUnmatchedRefundEvents(db)).some((e) => e.provider_event_id === 'ev_replay_currency'));
+  });
+
   console.log('invariants');
 
   await check('no order ever drifted from its components', async () => {

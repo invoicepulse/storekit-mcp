@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { listOrders } from '../../../features/orders/db';
+import { isFullyRefunded, listOrders } from '../../../features/orders/db';
 import { parseOrderFilters, orderFilterClause } from '../../../features/orders/filter';
 import { getConfig, toMajorUnits, currencyDecimals } from '../../../config';
 import { orderReference } from '../../../features/orders/number';
@@ -53,7 +53,7 @@ export const GET: APIRoute = async ({ url }) => {
     money(o.amount_total_cents - o.refunded_cents, o.currency),
     o.refunded_cents === 0
       ? 'none'
-      : o.refunded_cents >= o.amount_total_cents
+      : isFullyRefunded(o)
         ? 'full'
         : 'partial',
     o.refund_review_reason && !o.refund_reviewed_at ? o.refund_review_reason : '',

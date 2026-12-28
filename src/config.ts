@@ -274,6 +274,7 @@ export function getConfig(): SiteConfig {
 export {
   currencyDecimals,
   minorUnitsPerMajor,
+  parseMajorAmount,
   priceInputStep,
   priceInputValue,
   toMinorUnits,

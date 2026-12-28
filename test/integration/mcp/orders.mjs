@@ -83,5 +83,22 @@ export default async function orders({ call, refuse, sql, adminPage, adminForm, 
     assert.match(await refuse('fulfill_order', { id: 'nonsense' }), /No order/);
   });
 
+  await check('unpaid and fully refunded orders cannot be fulfilled, but a partial refund can', async () => {
+    for (const [n, extra] of [
+      [6, { status: 'pending' }],
+      [7, { status: 'refunded', external_refunded_cents: 1500 }],
+    ]) {
+      const id = await add(n, extra);
+      assert.match(await refuse('fulfill_order', { id, tracking_number: `BLOCK-${n}` }), /cannot be fulfilled/);
+      assert.equal((await stored(id)).fulfillment_status, 'unfulfilled');
+      assert.equal((await stored(id)).tracking_number, null);
+      const [notice] = await sql(`SELECT COUNT(*) AS n FROM order_notifications n JOIN orders o ON o.id = n.order_id WHERE o.public_id = '${id}' AND n.kind = 'order-shipped'`);
+      assert.equal(notice.n, 0);
+    }
+    const partial = await add(8, { external_refunded_cents: 500 });
+    assert.equal((await call('fulfill_order', { id: partial, tracking_number: 'PARTIAL-OK' })).fulfilled, partial);
+    assert.equal((await stored(partial)).fulfillment_status, 'fulfilled');
+  });
+
   await sql("DELETE FROM shipping_labels; DELETE FROM order_notifications; DELETE FROM orders WHERE public_id LIKE 'ord_shp%'");
 }

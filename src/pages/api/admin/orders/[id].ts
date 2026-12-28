@@ -47,7 +47,7 @@ import { deliverOrderNotifications } from '../../../../features/email/outbox';
 import { getStoreSettings } from '../../../../features/settings/db';
 import { shouldSendCustomerOrderEmail } from '../../../../features/email/orderPolicy';
 import { getPaymentProvider, type PaymentMethod } from '../../../../features/payments';
-import { formatPrice, minorUnitsPerMajor } from '../../../../config';
+import { formatPrice, parseMajorAmount } from '../../../../config';
 import { parseOrderOrLegacyPublicId, parsePublicId } from '../../../../features/ids/publicId';
 
 export const prerender = false;
@@ -76,10 +76,9 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
     redirect(`/admin/orders/${publicId}?notice=${encodeURIComponent(msg)}`, 303);
   const cents = () => {
     const raw = String(form.get('amount') ?? '').trim();
-    // Typed in the order's currency, stored in its minor units. Exact rather than rounded
-    // to a price step: a discounted total can fall between steps and must stay refundable.
-    const n = Math.round(Number(raw) * minorUnitsPerMajor(existing.currency));
-    return Number.isFinite(n) ? n : NaN;
+    // Exact decimal parsing: every minor unit stays refundable, and anything
+    // finer is refused rather than silently rounded into a different refund.
+    return parseMajorAmount(raw, existing.currency) ?? NaN;
   };
   const admin = String(form.get('_admin') ?? '') || null;
   const note = String(form.get('note') ?? '').trim() || null;
@@ -592,6 +591,10 @@ export const POST: APIRoute = async ({ request, params, redirect }) => {
       }`,
     );
   }
+
+  // Fulfillment is an explicit action. A missing, misspelled or stale form
+  // action must not turn into a shipment and a customer notification.
+  if (action !== 'fulfill') return fail('Unknown order action. Nothing was changed.');
 
   // Fulfill
   const carrier = String(form.get('carrier') ?? '').trim() || null;
