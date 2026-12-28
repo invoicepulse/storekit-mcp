@@ -38,9 +38,9 @@ Astro.response.headers.set('referrer-policy', 'no-referrer');
 // and the header badge can't survive the purchase.
 if (order) clearCart(Astro.cookies);
 const items = order ? await listOrderItems(env.DB, order.id) : [];
-const { pending, expired: checkoutExpired } = !order && access
+const { selfRenderedPending, expired: checkoutExpired } = !order && access
   ? await resolveCheckoutState(env.DB, access.order_public_id)
-  : { pending: null, expired: false };
+  : { selfRenderedPending: null, expired: false };
 
 // Customer reference: the ord_ token portion for new orders; legacy orders keep
 // showing their previously communicated calculated number.
@@ -60,7 +60,7 @@ const paymentLabel = order?.payment_method ? PAYMENT_LABELS[order.payment_method
 const shopHref = catalogPath(Astro.locals.settings?.homePage);
 ---
 
-<Layout title={order ? 'Order confirmed' : checkoutExpired ? 'Checkout expired' : pending ? 'Checkout not paid' : 'Confirming your order'}>
+<Layout title={order ? 'Order confirmed' : checkoutExpired ? 'Checkout expired' : selfRenderedPending ? 'Checkout not paid' : 'Confirming your order'}>
   {
     order ? (
       <Fragment>
@@ -146,7 +146,7 @@ const shopHref = catalogPath(Astro.locals.settings?.homePage);
         <p class="text-muted">This checkout is no longer payable. Start a new checkout to try again.</p>
         <a href={shopHref} class="mt-6 inline-block text-accent hover:underline">← Continue shopping</a>
       </Fragment>
-    ) : pending ? (
+    ) : selfRenderedPending ? (
       <Fragment>
         <h1 class="mb-2 font-serif text-3xl tracking-tight sm:text-4xl">This order is not paid yet</h1>
         <p class="text-muted">Complete payment before expecting a confirmation.</p>

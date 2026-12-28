@@ -16,9 +16,15 @@ export async function resolveCheckoutState(db: D1Database, orderPublicId: string
   await expireSelfRenderedReservation(db, orderPublicId, purgeStockProductCache);
   const reservation = await getReservationStatusSnapshot(db, orderPublicId);
   const pending = await getPendingByPublicId(db, orderPublicId);
+  // OpenNode also stores a pending row, but its hosted page is resumable only
+  // at the provider. It must keep the hosted-confirmation flow, not /pay.
+  const selfRenderedPending =
+    pending && ['demo', 'lnbits', 'phoenixd'].includes(pending.backend) ? pending : null;
   const expired =
     ['expired', 'failed', 'released'].includes(reservation?.status ?? '') ||
-    pending?.status === 'expired' ||
-    (pending?.expires_at != null && Date.parse(pending.expires_at) <= Date.now());
-  return { reservation, pending, expired };
+    (selfRenderedPending != null &&
+      (selfRenderedPending.status === 'expired' ||
+        (selfRenderedPending.expires_at != null &&
+          Date.parse(selfRenderedPending.expires_at) <= Date.now())));
+  return { reservation, pending, selfRenderedPending, expired };
 }

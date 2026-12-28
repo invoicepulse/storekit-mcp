@@ -254,6 +254,39 @@ await check('unpaid and expired demo pages are honest, and expiry restores stock
   }
 });
 
+await check('a hosted pending payment keeps confirming instead of looping to /pay', async () => {
+  const store = await testStore();
+  try {
+    const token = 'otk_Aa12Aa12Aa12Aa12Aa12AA';
+    const orderId = 'ord_0123456789';
+    await store.db.batch([
+      store.db.prepare('INSERT INTO order_guest_access (order_public_id, access_token) VALUES (?, ?)').bind(orderId, token),
+      store.db.prepare(
+        `INSERT INTO checkout_reservations (public_id, items, payment_method, status, expires_at)
+         VALUES (?, ?, 'opennode', 'active', datetime('now', '+10 minutes'))`,
+      ).bind(orderId, JSON.stringify([{ productId: 1, name: 'Hosted item', priceCents: 1000, quantity: 1 }])),
+      store.db.prepare(
+        `INSERT INTO pending_payments
+           (public_id, payment_hash, backend, amount_total_cents, currency, status, expires_at)
+         VALUES (?, 'opennode_charge_test', 'opennode', 1000, 'usd', 'pending', NULL)`,
+      ).bind(orderId),
+    ]);
+    const page = await store.send(`/order/${token}`);
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    assert.match(html, /Confirming your order/);
+    assert.match(html, /http-equiv="refresh"/);
+    assert.doesNotMatch(html, /not paid yet|Return to payment|Checkout expired/);
+    assert.doesNotMatch(html, new RegExp(`href="/pay/${token}"`));
+
+    const status = await store.send(`/order/${token}/status`);
+    assert.equal(status.status, 200);
+    assert.equal((await status.json()).status, 'confirming');
+  } finally {
+    await store.mf.dispose();
+  }
+});
+
 await check('demo decline, approval and replay create one order and one stock decrement', async () => {
   const store = await testStore();
   try {
