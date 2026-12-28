@@ -26,6 +26,8 @@ Two pre-existing findings survived independent adversarial verification. Their r
 
 Neither finding is in Task 5's changed code. The focused Task 5 security review passed; the pre-existing findings remain launch blockers until their owning tasks resolve them.
 
+On 29 December 2026, `npm audit --omit=dev` also reported 17 advisories in the root tree (two critical-rated) and 14 in MCP (two critical-rated). These are un-triaged dependency advisories, not confirmed exploitable paths in this store; some cover build tooling, unused adapters, OAuth behavior this server does not use, or denial of service outside the focused review. Packages and lockfiles were not changed without permission. Task 9 should assess reachable advisories and apply compatible updates with maintainer approval before launch.
+
 ## Git history and privacy
 
 - Text review covered 159 commits and 1,106 unique reachable blobs across all refs at the time: no usable secrets or real customer/merchant records found.
