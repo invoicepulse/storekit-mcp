@@ -105,6 +105,8 @@ Done when a new store has been deployed by following only the README. Making the
 
 ## Subagents and skills
 
+- **Use only Kimi K3.1 Pro Fast on Claude Agent 3 for every subagent.** In T3, use `delegate_task` with `target` set to `{"providerInstanceId":"claudeAgent_3","model":"kimi-k3-1-pro-fast","options":{"effort":"max","ultracode":true}}`.
+- **Keep reasoning at maximum.** The orchestrator may turn off UltraCode for a simple subtask. If the required model or settings are unavailable, report it and do not substitute another model.
 - **Run subagents in parallel** when a task has independent parts, such as separate files, or code and its review. Give each its own files to change. Do small or sequential work yourself.
 - **Use a skill when it fits the work**, and carry on without one when it would not help. `/ask-matt` maps which skill suits which situation. Usual fits: `/implement` for a task, `/tdd` for logic, `/impeccable` for storefront design, `/diagnosing-bugs` for a stubborn bug, `/code-review` before merging, `/security-review` for admin access, payments and MCP tokens.
 - Some skills only run when the maintainer types them. When one of those would help, say which and why.
