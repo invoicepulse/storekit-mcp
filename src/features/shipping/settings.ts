@@ -76,6 +76,11 @@ export type ParsedRuntimeShippingConfig =
   | { status: 'valid'; config: RuntimeShippingConfig }
   | { status: 'invalid'; raw: string; error: string };
 
+/** A currency change preserves the numbers in saved zones, so both Admin and MCP say to review them. */
+export function shippingRatesNeedReview(parsed: ParsedRuntimeShippingConfig): boolean {
+  return parsed.status === 'valid' && parsed.config.zones.length > 0;
+}
+
 export interface ShippingValidationError {
   zoneIndex?: number;
   rateIndex?: number;

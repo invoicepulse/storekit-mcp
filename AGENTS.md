@@ -18,7 +18,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Done |
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
-| 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | In progress |
+| 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Done |
 | 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Ready |
 | 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Ready |
 | 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Waiting |
@@ -98,6 +98,13 @@ For the next chats:
 - Run `/code-review` against `docs/brief.md`, `/security-review` on the whole repo, and check Git history for secrets and personal details. Draft the release notes.
 
 Done when a new store has been deployed by following only the README. Making the repo public and publishing the release wait for the maintainer's yes.
+
+For the next chats:
+
+- **Task 5 evidence is in `docs/research/task5-release-rehearsal.md` and `docs/research/task5-review.md`; the draft release notes are `docs/releases/v0.1.0.md`.** The new store was deployed from the README and then removed with the maintainer's approval. `npm run verify` passed. Task 8 still needs to repeat this after Tasks 6 and 7 with real AI clients.
+- **Task 7 must close the shared-cart variant gap.** The whole-repo review confirmed that every product with active variants needs a valid selected variant in shared cart resolution, not only direct buy-now. Details are in the maintainer's Task 5 security report.
+- **Tasks 8 and 9 have two launch gates from Task 5.** First-run setup needs a merchant-only bootstrap credential or verified Access; Admin-access changes wait for the maintainer. GitHub still serves the three old merge objects containing personal email, so purge them or use an approved fresh repository before publication. Details and SHAs are in `docs/research/task5-review.md`.
+- **Large base64 uploads work but are expensive on the free plan.** One 2.5 MiB upload measured 60 ms CPU. URL upload and MCP cache invalidation worked on Cloudflare.
 
 ### Task 6: Demo photos and descriptions
 

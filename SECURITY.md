@@ -5,11 +5,11 @@ security reports get priority over everything else.
 
 ## Reporting a vulnerability
 
-Private reporting is not switched on yet, because this repository is private.
-Before the repository is made public or v0.1 is published, the maintainer must
-switch on GitHub private vulnerability reporting and check that **Security →
-Report a vulnerability** works. Until then, do not open a public issue or include
-exploit details in a pull request.
+Private reporting is not switched on while this repository is private. For the
+public launch, the maintainer will make the repository public, then switch on
+GitHub private vulnerability reporting and check that **Security → Report a
+vulnerability** works before publishing v0.1. Until then, do not open a public
+issue or include exploit details in a pull request.
 
 Include a description, steps to reproduce, and the impact you believe it has.
 Please don't open a public issue for anything exploitable, and don't test

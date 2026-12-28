@@ -11,6 +11,7 @@ import { defaultMethod, enabledMethods, isMethodAvailable, type PaymentMethod } 
 import { getProduct } from '../products/db';
 import { onDemandImageDeliveryAvailable } from '../products/image';
 import { SECRET_NAMES } from '../secrets/store';
+import { shippingRatesNeedReview } from '../shipping/settings';
 import {
   emailConfigured,
   featureAvailability,
@@ -155,7 +156,7 @@ export const settingsOperations: Operations<
       : `Store currency is already ${result.currency.toUpperCase()}; nothing changed.`;
     if (result.changed) {
       const { shippingConfig } = await getStoreSettings(env.DB);
-      if (shippingConfig.status === 'valid' && shippingConfig.config.zones.length > 0) {
+      if (shippingRatesNeedReview(shippingConfig)) {
         message +=
           ' Shipping rates kept the same numbers, not their converted value. Check them with get_shipping.';
       }

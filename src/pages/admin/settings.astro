@@ -38,6 +38,7 @@ import { currencyOptions, UAE_ONLY_NOTE } from '../../features/currency/currenci
 import { currencyLock, currencyLockMessage, setStoreCurrency } from '../../features/currency/store';
 import { WEIGHT_UNITS } from '../../features/shipping/weight';
 import { shippingFor } from '../../features/shipping/effective';
+import { shippingRatesNeedReview } from '../../features/shipping/settings';
 import DesignPicker from '../../features/design/DesignPicker.astro';
 import SecretField from '../../components/SecretField.astro';
 import MethodToggle from '../../components/MethodToggle.astro';
@@ -109,7 +110,7 @@ if (Astro.request.method === 'POST') {
       validationError = currencyError = result.message;
     } else if (result.changed) {
       const { shippingConfig } = await getStoreSettings(env.DB);
-      if (shippingConfig.status === 'valid' && shippingConfig.config.zones.length > 0) {
+      if (shippingRatesNeedReview(shippingConfig)) {
         savedMessage = CHECK_SHIPPING_MESSAGE;
       }
     }
