@@ -1,5 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
+import { askFirst } from '../../../components/confirm';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { formatPrice, formatDate, getConfig } from '../../../config';
 import { getOrderByPublicId, listOrderItemsWithImages, listOrderInventoryExceptions } from '../../../features/orders/db';
@@ -623,7 +624,7 @@ const willEmailCustomer =
         <form
           method="POST"
           action={`/api/admin/orders/${order.public_id}`}
-          onsubmit={`return confirm('Email ${order.email} a fresh order link? Every previously shared link for this order stops working immediately.')`}
+          onsubmit={askFirst(`Email ${order.email} a fresh order link? Every previously shared link for this order stops working immediately.`)}
         >
           <input type="hidden" name="_action" value="reissue_link" />
           <button

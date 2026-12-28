@@ -584,13 +584,15 @@ export async function recordPaidOrder(
           .bind(it.publicId, publicId, o.providerSessionId, settlementToken),
       );
     }
+    // The product may have been deleted while the shopper was paying. Then the link
+    // is NULL: a missing product must never stop a paid order from being recorded.
     stmts.push(
       db
         .prepare(
           `INSERT INTO order_items
              (order_id, product_id, variant_id, name, price_cents, quantity,
               public_id, file_key, file_name, file_mime, file_size_bytes)
-           SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM orders
+           SELECT id, (SELECT id FROM products WHERE id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ? FROM orders
             WHERE provider_session_id = ? AND settlement_token = ?`,
         )
         .bind(

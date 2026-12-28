@@ -22,6 +22,7 @@ const row = (over: Partial<MenuItemRow> = {}): MenuItemRow => ({
   target_id: 7,
   position: 0,
   label: null,
+  target_public_id: 'page_7k2mq9xw4d',
   target_name: 'About',
   target_slug: 'about',
   available: 1,

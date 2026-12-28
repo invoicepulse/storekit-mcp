@@ -6,8 +6,8 @@ or caching code.
 
 Every build carries all the designs in `src/themes/`. The merchant picks one in
 **Admin → Settings → Design**, and shoppers see it on their next page, with no
-rebuild. (Tested on a local build. Clearing Cloudflare's own cached pages has not
-been tested on a live store yet; if it fails, they refresh within 10 minutes.)
+rebuild. (Tested on a local build, and on Cloudflare with page caching on, where the
+switch cleared the cached pages at once. If that fails, they refresh within 10 minutes.)
 Changing how a design looks, or adding one, is source work: edit, build,
 deploy. (In file names and code a design is called a "theme".)
 

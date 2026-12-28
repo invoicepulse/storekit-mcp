@@ -58,9 +58,6 @@ export type SettingKey =
   | 'opennode_api_url' // OpenNode API base override (testnet); absent = live default
   | `enc:${string}`; // AES-GCM-encrypted secret (see features/secrets/store.ts), e.g. 'enc:stripe_secret_key'. Never loaded as plaintext into locals.
 
-/** The storefront features that can be flipped at runtime (default on). */
-export type FeatureKey = 'cart_enabled' | 'buy_now_enabled';
-
 export interface StoreSettings {
   setupComplete: boolean;
   storeName: string | null;
@@ -148,23 +145,33 @@ export async function getSetting(db: D1Database, key: SettingKey): Promise<strin
   return row?.value ?? null;
 }
 
+/** A setting and what to store for it. Empty or null deletes the row. */
+export type SettingChange = readonly [key: SettingKey, value: string | null | undefined];
+
+function settingStatement(db: D1Database, [key, value]: SettingChange) {
+  if (value == null || value === '') {
+    return db.prepare('DELETE FROM settings WHERE key = ?').bind(key);
+  }
+  return db
+    .prepare(
+      `INSERT INTO settings (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+    )
+    .bind(key, value);
+}
+
 /** Upsert a setting (empty/undefined value deletes it → falls back to the default). */
 export async function setSetting(
   db: D1Database,
   key: SettingKey,
   value: string | null | undefined,
 ): Promise<void> {
-  if (value == null || value === '') {
-    await db.prepare('DELETE FROM settings WHERE key = ?').bind(key).run();
-    return;
-  }
-  await db
-    .prepare(
-      `INSERT INTO settings (key, value) VALUES (?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
-    )
-    .bind(key, value)
-    .run();
+  await settingStatement(db, [key, value]).run();
+}
+
+/** Save several settings together: all of them, or none if one fails. */
+export async function setSettings(db: D1Database, changes: SettingChange[]): Promise<void> {
+  if (changes.length > 0) await db.batch(changes.map((change) => settingStatement(db, change)));
 }
 
 /** The single settings read. Exported so middleware can put it in a batch
@@ -237,18 +244,6 @@ export function parseStoreSettings(
     phoenixdUrl: map.get('phoenixd_url') ?? null,
     opennodeApiUrl: map.get('opennode_api_url') ?? null,
   };
-}
-
-/**
- * Flip a storefront feature on/off. Stored only when OFF ('0') — enabling deletes
- * the row so the default (absent = on) takes over and the table stays tidy.
- */
-export async function setFeatureEnabled(
-  db: D1Database,
-  key: FeatureKey,
-  enabled: boolean,
-): Promise<void> {
-  await setSetting(db, key, enabled ? null : '0');
 }
 
 /**

@@ -16,7 +16,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | --- | --- | --- | --- |
 | 1 | Bring minshop in and get it running | First | Done |
 | 2 | Store designs | After 1, in parallel with 3 and 4 | Done |
-| 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Waiting |
+| 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Waiting |
 
@@ -62,6 +62,13 @@ minshop's MCP server (`mcp/src/index.ts`) covers products and orders only.
 
 Done when a store can be filled and set up over MCP and the changes show in the storefront, visitors without the token cannot see or call these tools, and the checks and `/security-review` pass.
 
+For the next chats:
+
+- **Operator tools run inside the storefront Worker**, not in `mcp/`. The reasons are in `docs/adr/0003-operator-tools-run-inside-the-storefront.md`, and `docs/codebase.md` has the recipe for adding one ("An operator tool").
+- **Design and currency tools (Task 5):** the design fits in `update_store_settings`. Its rules live in `src/features/settings/update.ts`, shared with Admin, and it already clears the right pages. Give the currency its own tool, because `setStoreCurrency()` saves by itself. When shipping rates are already saved they keep their numbers, so ¥5 where it said $5: say so in the answer, as Admin does. Then take both out of "set in Admin" in the README and `mcp/src/tools/settings.ts`.
+- **Deploying (Task 5):** deploy the storefront before the MCP Worker, which now links to it by name. The MCP server Task 4 deployed is the old one, so these tools have not run on real Cloudflare yet. Look first at whether a change over MCP clears cached pages, whether `upload_media` with a `url` works (it does on this machine), and how much CPU a 2.5 MB base64 image takes.
+- **The five shopping tools still ignore a field they do not know**, such as `qty` for `quantity`, as minshop's did. Only the operator tools refuse one.
+
 ### Task 4: Currencies, and a test on free Cloudflare
 
 - Let the merchant choose a currency in the setup wizard and Admin → Settings; minshop sets it in `src/config.ts`. Use it everywhere prices are shown or charged, including the MCP server's prices.
@@ -73,7 +80,7 @@ Done when USD, JPY and KWD stores show correct prices and send correct amounts t
 For the next chats:
 
 - **There is no default currency to fall back on.** `getConfig().currency` is gone and `formatPrice` needs a currency. Use `requestCurrency(locals)` for live prices and the order's own currency for anything paid. `docs/adr/0002-*.md` has the reasons.
-- **Tools that save prices or shipping** pass the store currency along: `createProduct` and `saveRuntimeShippingConfig` refuse when it has just changed. `mcp/src/money.ts` checks prices and explains the unit to an assistant.
+- **Tools that save prices or shipping** pass the store currency along: `createProduct` and `saveRuntimeShippingConfig` refuse when it has just changed. `src/features/currency/amounts.ts` checks amounts sent over MCP, and `mcp/src/money.ts` explains the unit to an assistant.
 - **Task 5's currency tool** should call `setStoreCurrency()` and pass on its message. It returns why a change was refused.
 - **Free Cloudflare works**, measured in `docs/research/free-plan-deploy.md`. Still open for Task 5: an account that has never switched R2 on, where photo uploads would fail with a bare error page.
 

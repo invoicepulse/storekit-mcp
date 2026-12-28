@@ -4,8 +4,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import { toMinorUnits } from '../../config';
 import { requestCurrency } from '../../features/currency/request';
 import { defaultShippingConfig } from '../../features/shipping/effective';
-import { zonesRequireWeight, type ShippingConfig } from '../../features/shipping/calculator';
-import { countProductsMissingWeight, sampleProductsMissingWeight } from '../../features/shipping/sellability';
+import { saveShipping } from '../../features/shipping/save';
 import { formatWeightValue, type WeightUnit } from '../../features/shipping/weight';
 import { countryOptions } from '../../features/shipping/countries';
 import {
@@ -15,8 +14,6 @@ import {
   fingerprintRawConfig,
   migrationCandidate,
   parseShippingForm,
-  replaceInvalidShippingConfig,
-  saveRuntimeShippingConfig,
   validateShippingDocument,
   type ShippingFormModel,
   type ShippingValidationError,
@@ -154,30 +151,15 @@ if (Astro.request.method === 'POST') {
   } else {
     errors = parsedForm.errors;
 
-    // A weight-only zone plus products without weights would quietly stop those
-    // sales. Refuse the save instead of reporting it after the fact.
-    if (errors.length === 0 && zonesRequireWeight({ ...parsedForm.document } as ShippingConfig)) {
-      const missing = await countProductsMissingWeight(env.DB);
-      if (missing > 0) {
-        const names = await sampleProductsMissingWeight(env.DB);
-        errors = [
-          {
-            field: 'document',
-            message:
-              `${missing} product${missing === 1 ? '' : 's'} (${names.join(', ')}${
-                missing > names.length ? ', …' : ''
-              }) have no shipping weight and could not be purchased. ` +
-              'Set weights or keep a flat rate in every zone.',
-          },
-        ];
-      }
-    }
-
     if (errors.length === 0) {
-      const result =
+      const result = await saveShipping(
+        env.DB,
+        parsedForm.document,
         action === 'replace' && invalidFingerprint
-          ? await replaceInvalidShippingConfig(env.DB, String(form.get('fingerprint') ?? ''), parsedForm.document, currency)
-          : await saveRuntimeShippingConfig(env.DB, parsedForm.revision, parsedForm.document, currency);
+          ? { fingerprint: String(form.get('fingerprint') ?? '') }
+          : { revision: parsedForm.revision },
+        currency,
+      );
 
       if (result.ok) return Astro.redirect('/admin/shipping?saved=1', 303);
       if (result.reason === 'conflict') {

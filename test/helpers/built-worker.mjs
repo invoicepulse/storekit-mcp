@@ -12,13 +12,11 @@ const migrations = readdirSync(`${root}migrations`)
   .sort()
   .flatMap((file) => unstable_splitSqlQuery(readFileSync(`${root}migrations/${file}`, 'utf8')));
 
-/**
- * The Worker `astro build` made, with its own bindings and an empty, fully migrated
- * database. Storage is temporary and gone after dispose().
- *
- * `outbound` answers every request the Worker sends out, so nothing reaches the network.
- */
-export async function startBuiltWorker({ outbound }) {
+/** Bring an empty database up to date. */
+export const migrate = (db) => db.batch(migrations.map((sql) => db.prepare(sql)));
+
+/** The Worker `astro build` made, with its own bindings, as options for Miniflare. */
+export function builtStorefront() {
   if (!existsSync(server)) throw new Error('dist/server is missing. Run `npm run build` first.');
   // The built config lists the bindings. Its module globs are the one part Miniflare 5
   // no longer takes, so the files are listed here instead, entry first.
@@ -27,16 +25,28 @@ export async function startBuiltWorker({ outbound }) {
   const modules = readdirSync(server, { recursive: true })
     .map((file) => `${server}/${file}`)
     .filter((file) => file.endsWith('.mjs') && file !== main);
+  return {
+    ...options,
+    name: 'store',
+    modules: [main, ...modules].map((path) => ({ type: 'ESModule', path })),
+    modulesRoot: server,
+    bindings: {
+      SECRETS_KEK: randomBytes(32).toString('base64'),
+      AUTH_SECRET: randomBytes(32).toString('hex'),
+    },
+  };
+}
+
+/**
+ * The built Worker with an empty, fully migrated database. Storage is temporary and gone
+ * after dispose().
+ *
+ * `outbound` answers every request the Worker sends out, so nothing reaches the network.
+ */
+export async function startBuiltWorker({ outbound }) {
   const mf = new Miniflare(
     convertV4MiniflareOptions({
-      ...options,
-      name: 'store',
-      modules: [main, ...modules].map((path) => ({ type: 'ESModule', path })),
-      modulesRoot: server,
-      bindings: {
-        SECRETS_KEK: randomBytes(32).toString('base64'),
-        AUTH_SECRET: randomBytes(32).toString('hex'),
-      },
+      ...builtStorefront(),
       outboundService: outbound,
       // Local workerd has no cache.purge, so every Admin save logs this. It is harmless.
       handleStructuredLogs: ({ level, message }) => {
@@ -45,6 +55,6 @@ export async function startBuiltWorker({ outbound }) {
     }),
   );
   const db = await mf.getD1Database('DB');
-  await db.batch(migrations.map((sql) => db.prepare(sql)));
+  await migrate(db);
   return { mf, db };
 }

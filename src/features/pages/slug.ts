@@ -1,5 +1,5 @@
 import type { D1Database } from '@cloudflare/workers-types';
-import { slugify } from '../products/slug';
+import { slugify } from '../products/slug.ts';
 
 /**
  * Page slugs live under /pages/, their own namespace, so they cannot collide

@@ -50,6 +50,7 @@ export interface MenuItemRow {
   target_id: number | null;
   position: number;
   label: string | null;
+  target_public_id: string | null;
   target_name: string | null;
   target_slug: string | null;
   available: number;
@@ -62,6 +63,8 @@ export interface MenuItem {
   location: MenuLocation;
   targetType: MenuTargetType;
   targetId: number | null;
+  /** The target's page_/prod_/cat_ public ID; null for a singleton or a deleted target. */
+  targetPublicId: string | null;
   position: number;
   /** Merchant override, or null when the target's own name is used. */
   label: string | null;
@@ -124,6 +127,11 @@ WITH bounded AS (
 SELECT
   mi.id, mi.public_id, mi.location, mi.target_type, mi.target_id, mi.position, mi.label,
   CASE mi.target_type
+    WHEN 'page'     THEN pg.public_id
+    WHEN 'product'  THEN pr.public_id
+    WHEN 'category' THEN c.public_id
+  END AS target_public_id,
+  CASE mi.target_type
     WHEN 'home'     THEN '${SINGLETON_LABELS.home}'
     WHEN 'catalog'  THEN '${SINGLETON_LABELS.catalog}'
     WHEN 'page'     THEN pg.title
@@ -180,6 +188,7 @@ export function toMenuItem(row: MenuItemRow, homePage: string | null | undefined
     location: row.location,
     targetType: row.target_type,
     targetId: row.target_id,
+    targetPublicId: row.target_public_id,
     position: row.position,
     label: row.label,
     text: row.label ?? row.target_name ?? '',

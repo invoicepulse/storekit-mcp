@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
+import { addToMenu } from '../../../features/navigation/add';
 import {
-  addMenuItem,
   moveMenuItem,
   reorderMenuItems,
   removeMenuItem,
@@ -9,51 +9,15 @@ import {
   normalizeLabel,
   isMenuLocation,
   isMenuTargetType,
-  isSingleton,
   getMenuItemIdByPublicId,
   menuItemIdsByPublicId,
   MENU_CAPS,
-  type MenuTargetType,
 } from '../../../features/navigation/db';
-import { getPageByPublicId } from '../../../features/pages/db';
-import { getProductByPublicId } from '../../../features/products/db';
-import { getCategoryByPublicId } from '../../../features/categories/db';
 import { parsePublicId } from '../../../features/ids/publicId';
 import { CACHE_TAG } from '../../../features/cache/tags';
 import { purgeCacheTags } from '../../../features/cache/purge';
 
 export const prerender = false;
-
-const FAILURE_MESSAGES = {
-  full: (location: string) =>
-    `The ${location} menu is full (${MENU_CAPS[location as 'header' | 'footer']} items). Remove one first.`,
-  duplicate: (location: string, what: string) => `${what} is already in the ${location} menu.`,
-  unavailable: () => 'That page, product, or category is no longer available.',
-};
-
-/**
- * Resolve a submitted target public ID (page_/prod_/cat_) to the internal row
- * id. Resolution happens once, here at the boundary; the guarded insert keeps
- * re-checking availability with integer ids. Numeric ids are never accepted.
- */
-async function resolveTargetId(
-  targetType: MenuTargetType,
-  raw: unknown,
-): Promise<number | null> {
-  if (targetType === 'page') {
-    const publicId = parsePublicId(raw, 'page');
-    return publicId ? ((await getPageByPublicId(env.DB, publicId))?.id ?? null) : null;
-  }
-  if (targetType === 'product') {
-    const publicId = parsePublicId(raw, 'product');
-    return publicId ? ((await getProductByPublicId(env.DB, publicId))?.id ?? null) : null;
-  }
-  if (targetType === 'category') {
-    const publicId = parsePublicId(raw, 'category');
-    return publicId ? ((await getCategoryByPublicId(env.DB, publicId))?.id ?? null) : null;
-  }
-  return null;
-}
 
 // POST /api/admin/navigation — manage the header and footer menus.
 // Items are addressed by their nav_ public IDs; targets by page_/prod_/cat_.
@@ -122,34 +86,17 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     if (!isMenuLocation(location)) return new Response('Invalid location', { status: 400 });
     if (!isMenuTargetType(targetType)) return new Response('Invalid target type', { status: 400 });
 
-    // Singletons carry no target; the rest submit a public ID that must resolve.
-    let targetId: number | null = null;
-    if (!isSingleton(targetType)) {
+    const added = await addToMenu(env.DB, {
+      location,
+      targetType,
       // The admin form renders one picker per type and hides all but the chosen
       // one — hidden controls still submit, so the field is namespaced and only
       // the one matching target_type is read. `target_id` stays accepted so a
       // direct API caller does not have to know that detail.
-      const raw = form.get(`target_id_${targetType}`) ?? form.get('target_id');
-      targetId = await resolveTargetId(targetType, raw);
-      if (targetId === null) return back('Choose a target first.');
-    }
-
-    const result = await addMenuItem(env.DB, {
-      location,
-      targetType,
-      targetId,
-      label: normalizeLabel(form.get('label')),
+      targetPublicId: form.get(`target_id_${targetType}`) ?? form.get('target_id'),
+      label: form.get('label'),
     });
-    if (result.ok) return saved();
-
-    const what = targetType === 'home' ? 'Home' : 'Catalog';
-    return back(
-      result.reason === 'full'
-        ? FAILURE_MESSAGES.full(location)
-        : result.reason === 'duplicate'
-          ? FAILURE_MESSAGES.duplicate(location, what)
-          : FAILURE_MESSAGES.unavailable(),
-    );
+    return 'error' in added ? back(added.error) : saved();
   }
 
   // Drag-and-drop sends the whole order for one menu, as nav_ public IDs.

@@ -101,10 +101,28 @@ const galleryRow = (overrides: Record<string, unknown> = {}) => ({
 });
 
 beforeEach(() => {
-  rows.product = { ...rows.product, public_id: 'prod_k7m2qx8vn6' };
+  rows.product = { ...rows.product, public_id: 'prod_k7m2qx8vn6', active: 1 };
   rows.variants = [];
   rows.extras = [];
   rows.images = [];
+});
+
+describe('loadProductDetail visibility', () => {
+  it('treats a hidden product as not found, even with a link to it', async () => {
+    rows.product = { ...rows.product, active: 0 };
+
+    expect((await load()).status).toBe('not_found');
+  });
+
+  it("uses the main photo's own description, or the product name without one", async () => {
+    rows.images = [galleryRow({ alt: 'Tee, front' })];
+    const described = await load();
+    rows.images = [galleryRow()];
+    const plain = await load();
+
+    expect(described.status === 'ok' && described.model.heroImage.alt).toBe('Tee, front');
+    expect(plain.status === 'ok' && plain.model.heroImage.alt).toBe(rows.product.name);
+  });
 });
 
 describe('loadProductDetail public-ID policy', () => {

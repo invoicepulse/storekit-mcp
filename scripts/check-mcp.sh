@@ -6,8 +6,7 @@ set -euo pipefail
 # Wrangler's local-only dry run.
 root="$(cd "$(dirname "$0")/.." && pwd)"
 check_config="$(mktemp "$root/mcp/.wrangler-check.XXXXXX.jsonc")"
-bundle="$(mktemp -d "${TMPDIR:-/tmp}/minshop-mcp-check.XXXXXX")"
-cleanup() { rm -rf "$check_config" "$bundle"; }
+cleanup() { rm -f "$check_config"; }
 trap cleanup EXIT INT TERM
 
 sed \
@@ -18,6 +17,4 @@ sed \
   "$root/mcp/wrangler.template.jsonc" > "$check_config"
 
 npx tsc -p "$root/mcp/tsconfig.json" --noEmit
-npx wrangler deploy --config "$check_config" --dry-run --outdir "$bundle"
-# Run the bundle that would be deployed, against the real migrations.
-node --experimental-strip-types "$root/test/integration/mcp-prices.mjs" "$bundle/index.js"
+npx wrangler deploy --config "$check_config" --dry-run

@@ -62,17 +62,31 @@ export function parseProductForm(
     weight_grams = parsedWeight.grams;
   } else if (parsedWeight.status === 'error') {
     return { error: weightFieldError(parsedWeight.reason, unit) };
-  } else if (requireWeight && requires_shipping === 1 && active === 1) {
-    return {
-      error:
-        'This product needs a shipping weight: every shipping zone prices by weight, ' +
-        'so without one it cannot be purchased.',
-    };
+  }
+  if (requireWeight) {
+    const error = missingWeightError({ weight_grams, requires_shipping, active });
+    if (error) return { error };
   }
 
   return {
     data: { name, description, price_cents, currency, stock, active, weight_grams, requires_shipping },
   };
+}
+
+/**
+ * Why a product cannot be sold where a zone has only rates priced by weight, or null.
+ * Shared by the Admin form and the MCP tools.
+ */
+export function missingWeightError(
+  product: Pick<ProductFields, 'weight_grams' | 'requires_shipping' | 'active'>,
+): string | null {
+  if (product.weight_grams !== null || product.requires_shipping !== 1 || product.active !== 1) {
+    return null;
+  }
+  return (
+    'This product needs a shipping weight: a shipping zone has only rates priced by weight, ' +
+    'so without one it cannot be purchased there.'
+  );
 }
 
 function weightFieldError(

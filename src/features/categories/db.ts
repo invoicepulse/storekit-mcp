@@ -87,8 +87,8 @@ export async function updateCategory(db: D1Database, id: number, c: CategoryFiel
 
 /**
  * Delete a category: reparent its direct children to its own parent (so the tree
- * stays connected), drop its product links, then remove it. FKs aren't enforced
- * on D1, so cleanup is explicit.
+ * stays connected), drop its product links, then remove it. In that order, because
+ * D1 enforces foreign keys and nothing cascades.
  */
 export async function deleteCategory(db: D1Database, id: number): Promise<void> {
   const cat = await getCategory(db, id);

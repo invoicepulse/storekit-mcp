@@ -77,6 +77,18 @@ export async function listUndeliveredKinds(
   return (results ?? []).map((r) => r.kind);
 }
 
+/** Where one notification stands, or null when the order has none of this kind. */
+export async function notificationState(
+  db: D1Database,
+  orderId: number,
+  kind: NotificationKind,
+): Promise<'pending' | 'processing' | 'sent' | 'skipped' | 'dead' | null> {
+  return db
+    .prepare('SELECT state FROM order_notifications WHERE order_id = ? AND kind = ?')
+    .bind(orderId, kind)
+    .first('state');
+}
+
 /** Attempts after which a row is abandoned as 'dead' (last_error says why). */
 export const MAX_ATTEMPTS = 5;
 /** Claim lease. A deliverer that dies mid-send frees its row this much later. */

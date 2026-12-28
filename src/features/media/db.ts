@@ -129,7 +129,9 @@ export async function deleteMediaRecord(
             SELECT 1 FROM product_images WHERE product_images.image_key = media.image_key
           )
           AND NOT EXISTS (
-            SELECT 1 FROM products WHERE products.image_key = media.image_key
+            SELECT 1 FROM products
+             WHERE products.image_key = media.image_key
+                OR instr(products.description, media.image_key) > 0
           )
           AND NOT EXISTS (
             SELECT 1 FROM page_media WHERE page_media.media_id = media.id

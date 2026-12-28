@@ -3,13 +3,10 @@ import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import MediaPicker from '../../features/media/MediaPicker.astro';
 import { setLogoFromMedia } from '../../features/media/db';
-import { homeTargetIsValid } from '../../features/settings/home';
-import { listPublishedPageOptions, getPageByPublicId } from '../../features/pages/db';
-import {
-  listProducts,
-  getProductsByIds,
-  getProductByPublicId,
-} from '../../features/products/db';
+import { runtimeCapabilities } from '../../features/settings/capabilities';
+import * as updates from '../../features/settings/update';
+import { listPublishedPageOptions } from '../../features/pages/db';
+import { listProducts, getProductsByIds } from '../../features/products/db';
 import { parsePublicId } from '../../features/ids/publicId';
 import { mediaUrl } from '../../features/media/url';
 import { getConfig } from '../../config';
@@ -21,8 +18,8 @@ import {
 import {
   getStoreSettings,
   setSetting,
+  setSettings,
   setPaymentMethodDisabled,
-  setFeatureEnabled,
 } from '../../features/settings/db';
 import {
   getSecret,
@@ -35,13 +32,11 @@ import {
   lightningConfigurationError,
   semanticSearchAvailable,
   turnstileConfigured,
-  type RuntimeCapabilities,
 } from '../../features/settings/availability';
-import { getEmailProvider } from '../../features/email';
-import { normalizeTimeZone, allTimeZones } from '../../features/settings/timeZone';
+import { allTimeZones } from '../../features/settings/timeZone';
 import { currencyOptions, UAE_ONLY_NOTE } from '../../features/currency/currencies';
 import { currencyLock, currencyLockMessage, setStoreCurrency } from '../../features/currency/store';
-import { WEIGHT_UNITS, isWeightUnit } from '../../features/shipping/weight';
+import { WEIGHT_UNITS } from '../../features/shipping/weight';
 import { shippingFor } from '../../features/shipping/effective';
 import DesignPicker from '../../features/design/DesignPicker.astro';
 import { isDesignId } from '../../features/design/designs';
@@ -52,14 +47,7 @@ import { catalogIsOrphaned } from '../../features/navigation/db';
 import { CACHE_TAG } from '../../features/cache/tags';
 import { purgeCacheTags } from '../../features/cache/purge';
 
-const capabilities: RuntimeCapabilities = {
-  vault: vaultReady(),
-  authSecret: !!env.AUTH_SECRET,
-  images: !!env.IMAGES,
-  emailBinding: !!env.EMAIL,
-  ai: !!env.AI,
-  vectorize: !!env.VECTORIZE,
-};
+const capabilities = runtimeCapabilities();
 
 // Runtime mutations (POST). On success set a one-time flash cookie and redirect to a
 // CLEAN url (no ?msg lingering) — the GET below reads + clears it (Post/Redirect/Get).
@@ -86,6 +74,11 @@ if (Astro.request.method === 'POST') {
       }
     }
   };
+  // Save a setting that passed the shared rules, or show why it did not.
+  const apply = async (check: updates.SettingCheck) => {
+    if ('error' in check) validationError = check.error;
+    else await setSettings(env.DB, check.changes);
+  };
   if (action === 'toggle_payment') {
     const method = String(form.get('method') ?? '');
     // `disabled` carries the NEW state the click applies (1 = turn off, 0 = turn on).
@@ -101,52 +94,16 @@ if (Astro.request.method === 'POST') {
   } else if (action === 'toggle_feature') {
     const feature = String(form.get('feature') ?? '');
     const on = String(form.get('enabled')) === '1'; // `enabled` carries the NEW state
-    if (feature === 'cart_enabled' || feature === 'buy_now_enabled') {
-      await setFeatureEnabled(env.DB, feature, on);
-    } else if (
-      feature === 'discounts_enabled' ||
-      feature === 'tax_enabled' ||
-      feature === 'accounts_enabled' ||
-      feature === 'image_optimize' ||
-      feature === 'shipping_enabled'
-    ) {
-      let prerequisiteError = '';
-      if (on && (feature === 'discounts_enabled' || feature === 'tax_enabled')) {
-        const stripeSecret = await getSecret(env.DB, 'stripe_secret_key');
-        const stripeWebhook = await getSecret(env.DB, 'stripe_webhook_secret');
-        if (!stripeSecret || !stripeWebhook) {
-          prerequisiteError = 'Configure Stripe before enabling this Stripe-only feature.';
-        }
-      } else if (on && feature === 'accounts_enabled') {
-        if (!env.AUTH_SECRET) {
-          prerequisiteError = 'Set AUTH_SECRET before enabling customer accounts.';
-        } else if (!(await getEmailProvider())) {
-          prerequisiteError = 'Enable and configure email before enabling customer accounts.';
-        }
-      } else if (on && feature === 'image_optimize' && !env.IMAGES) {
-        prerequisiteError = 'Add the IMAGES binding and redeploy before enabling image optimization.';
-      }
-      if (prerequisiteError) {
-        validationError = prerequisiteError;
-      } else {
-        // These default OFF, so store an explicit '1'/'0' (absent = inherit config).
-        await setSetting(env.DB, feature, on ? '1' : '0');
-      }
+    if ((updates.FEATURES as readonly string[]).includes(feature)) {
+      await apply(await updates.feature(env.DB, feature as updates.Feature, on));
+    } else if (feature === 'shipping_enabled') {
+      await setSetting(env.DB, feature, on ? '1' : '0');
     }
   } else if (action === 'save_weight_unit') {
-    // Display/input preference only: stored weights stay in grams, so changing the
-    // unit never rewrites a single product row — forms simply re-render converted.
-    const unit = String(form.get('weight_unit') ?? '');
-    await setSetting(env.DB, 'weight_unit', isWeightUnit(unit) && unit !== 'g' ? unit : '');
+    await apply(updates.weightUnit(String(form.get('weight_unit') ?? '')));
   } else if (action === 'save_store') {
-    // Empty → setSetting deletes the row → falls back to the STORE_NAME default.
-    await setSetting(env.DB, 'store_name', String(form.get('store_name') ?? '').trim());
-    const zone = normalizeTimeZone(String(form.get('time_zone') ?? ''));
-    if (zone) {
-      await setSetting(env.DB, 'time_zone', zone);
-    } else {
-      validationError = 'Enter a valid IANA time zone, such as UTC or America/New_York.';
-    }
+    await apply(updates.storeName(String(form.get('store_name') ?? '')));
+    await apply(updates.timeZone(String(form.get('time_zone') ?? '')));
   } else if (action === 'save_currency') {
     const result = await setStoreCurrency(env.DB, form.get('currency'));
     if (!result.ok) {
@@ -169,32 +126,8 @@ if (Astro.request.method === 'POST') {
       validationError = 'That image is no longer in the media library.';
     }
   } else if (action === 'save_home') {
-    // The selector submits public IDs (page:page_… / product:prod_…); resolve
-    // them to the stored integer form here at the boundary. The stored setting
-    // keeps its existing `page:<id>` / `product:<id>` shape — it never leaves
-    // the server.
-    const choice = String(form.get('home_page') ?? '').trim();
-    let stored: string | null = null;
-    if (choice === '') {
-      stored = '';
-    } else if (choice.startsWith('page:')) {
-      const pid = parsePublicId(choice.slice('page:'.length), 'page');
-      const page = pid ? await getPageByPublicId(env.DB, pid) : null;
-      if (page) stored = `page:${page.id}`;
-    } else if (choice.startsWith('product:')) {
-      const pid = parsePublicId(choice.slice('product:'.length), 'product');
-      const product = pid ? await getProductByPublicId(env.DB, pid) : null;
-      if (product) stored = `product:${product.id}`;
-    }
-    if (stored !== null && (await homeTargetIsValid(env.DB, stored))) {
-      // '' deletes the row, so the catalog list is the default by absence.
-      await setSetting(env.DB, 'home_page', stored);
-    } else {
-      // Draft pages and inactive products are not valid targets — the same rule
-      // the storefront resolves by, so the setting cannot point somewhere that
-      // would silently fall back.
-      validationError = 'Choose a published page or an active product.';
-    }
+    // The selector submits public IDs: page:page_… or product:prod_….
+    await apply(await updates.homePage(env.DB, String(form.get('home_page') ?? '').trim()));
   } else if (action === 'save_design') {
     const design = form.get('design');
     // Always stored, even when it is today's default, so an update that changes the
@@ -202,45 +135,16 @@ if (Astro.request.method === 'POST') {
     if (isDesignId(design)) await setSetting(env.DB, 'design', design);
     else validationError = 'Choose one of the listed designs.';
   } else if (action === 'save_announcement') {
-    // The message doubles as the on/off switch: empty deletes the row (setSetting
-    // treats '' as a delete), so there's no enabled flag to drift out of sync.
-    const message = String(form.get('announcement') ?? '').trim().slice(0, 200);
-    const href = String(form.get('announcement_href') ?? '').trim();
-    // The href is rendered into an <a>, so only allow a same-site path or an
-    // http(s) URL — never a javascript:/data: scheme, even from an admin.
-    const safeHref =
-      !href ||
-      (href.startsWith('/') && !href.startsWith('//')) ||
-      /^https?:\/\//i.test(href);
-    if (!safeHref) {
-      validationError = 'The announcement link must be a path like /sale or an http(s) URL.';
-    } else {
-      await setSetting(env.DB, 'announcement', message);
-      await setSetting(env.DB, 'announcement_href', message ? href : '');
-    }
+    await apply(
+      updates.announcement(
+        String(form.get('announcement') ?? ''),
+        String(form.get('announcement_href') ?? ''),
+      ),
+    );
   } else if (action === 'set_image_delivery') {
-    const delivery = String(form.get('image_delivery') ?? '');
-    if (delivery === 'cloudflare') {
-      if (!onDemandImageDeliveryAvailable(getConfig().images.baseUrl)) {
-        validationError =
-          'Connect an HTTPS R2 custom domain and set IMAGE_BASE_URL before enabling on-demand images.';
-      } else {
-        await setSetting(env.DB, 'image_delivery', 'cloudflare');
-      }
-    } else if (delivery === 'original') {
-      await setSetting(env.DB, 'image_delivery', null);
-    } else {
-      validationError = 'Choose a valid image delivery method.';
-    }
+    await apply(updates.imageDelivery(String(form.get('image_delivery') ?? '')));
   } else if (action === 'set_search') {
-    // Runtime search backend. 'vector' needs the AI + VECTORIZE bindings; the
-    // search dispatcher falls back to keyword (FTS5) at query time if they're absent.
-    const provider = String(form.get('provider') ?? '');
-    if (provider === 'vector' && !semanticSearchAvailable(capabilities)) {
-      validationError = 'Add the AI and VECTORIZE bindings before enabling semantic search.';
-    } else if (provider === 'fts' || provider === 'vector') {
-      await setSetting(env.DB, 'search_provider', provider);
-    }
+    await apply(updates.searchProvider(String(form.get('provider') ?? '')));
   } else if (action === 'save_email') {
     // Whole Email section: config + the Resend key, in one save. Store only the
     // non-default config values so the table stays tidy (absent = default).
