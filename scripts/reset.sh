@@ -71,4 +71,4 @@ if [[ "$SEED" == "1" ]]; then
     || echo "  (--seed given but ./seed.sql not found — skipped)"
 fi
 
-echo "✓ $WHERE store reset to a fresh install. Open /admin/setup to configure it again."
+echo "✓ $WHERE store reset to a fresh install. Open /admin/setup with the deployment's ADMIN_SETUP_TOKEN to configure it again."

@@ -2,7 +2,7 @@
 #
 # Provision + deploy a FRESH, fully-independent minshop instance:
 #   its own D1 database, public-image and private-file R2 buckets, Worker, and
-#   secrets (AUTH_SECRET + SECRETS_KEK).
+#   secrets (AUTH_SECRET + SECRETS_KEK + ADMIN_SETUP_TOKEN).
 #   FREE-PLAN default — optional integrations (Vectorize/AI, Images, send_email) are
 #   opt-in via wrangler.template.jsonc (see the comments there).
 #
@@ -30,7 +30,9 @@ DB_NAME="${SLUG}-db"
 BUCKET="${SLUG}-images"
 FILES_BUCKET="${SLUG}-files"
 META=".instances/${SLUG}.env"
+SETUP_TOKEN_FILE=".instances/${SLUG}.setup-token"
 mkdir -p .instances
+chmod 700 .instances
 
 # Restore the canonical wrangler.jsonc no matter how we exit.
 restore() { [ -f wrangler.jsonc.bak ] && mv -f wrangler.jsonc.bak wrangler.jsonc || true; }
@@ -77,13 +79,20 @@ echo "▸ [4/5] Applying migrations + building…"
 $W d1 migrations apply DB --remote
 npx --yes astro build
 
-echo "▸ [5/5] Deploying + setting AUTH_SECRET + SECRETS_KEK…"
+echo "▸ [5/5] Deploying + setting AUTH_SECRET + SECRETS_KEK + ADMIN_SETUP_TOKEN…"
 $W deploy
 openssl rand -base64 32 | $W secret put AUTH_SECRET
 # Key-encryption key for the in-dashboard payment-key vault (features/secrets).
 # With this set, the store owner can paste Stripe/OpenNode keys in Settings and
 # they're stored AES-GCM-encrypted in D1 — no further `wrangler secret put` needed.
 openssl rand -base64 32 | $W secret put SECRETS_KEK
+# First-run Admin saves require this separate merchant-only credential. Keep it out
+# of the terminal log: the merchant reads the mode-600 file and pastes it into the form.
+SETUP_TOKEN="$(openssl rand -hex 32)"
+printf '%s\n' "$SETUP_TOKEN" | $W secret put ADMIN_SETUP_TOKEN
+(umask 077; printf '%s\n' "$SETUP_TOKEN" > "$SETUP_TOKEN_FILE")
+unset SETUP_TOKEN
+chmod 600 "$SETUP_TOKEN_FILE"
 
 # Record what was created so destroy-cf.sh can find it.
 { echo "SLUG=$SLUG"; echo "DB_NAME=$DB_NAME"; echo "DB_ID=$DB_ID"; echo "BUCKET=$BUCKET"; echo "FILES_BUCKET=$FILES_BUCKET"; } > "$META"
@@ -98,9 +107,11 @@ cat <<EOF
     npx wrangler secret put STRIPE_SECRET_KEY      --name $SLUG
     npx wrangler secret put STRIPE_WEBHOOK_SECRET  --name $SLUG
 
-  Admin auth: open /admin/setup and set the admin password there (stored hashed in
-  D1). The wizard is reachable until you do — so set it promptly, or front /admin
-  with Cloudflare Access on a public deploy.
+  Admin auth: open /admin/setup, paste the setup credential from
+  $SETUP_TOKEN_FILE (mode 600), and choose the admin password. The credential is
+  required only for first-run setup, not subsequent logins. Keep this mode-600 file
+  with the instance metadata for a future password reset; Worker secrets cannot be
+  read back later. Teardown deletes it.
 
   Then open the store and finish onboarding at /admin/setup.
   Tear it all down with:  scripts/destroy-cf.sh $SLUG

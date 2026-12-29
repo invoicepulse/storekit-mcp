@@ -6,7 +6,7 @@ import { unstable_getMiniflareWorkerOptions, unstable_splitSqlQuery } from 'wran
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const server = `${root}dist/server`;
-
+export const TEST_ADMIN_SETUP_TOKEN = 'integration-admin-setup-token';
 const migrations = readdirSync(`${root}migrations`)
   .filter((file) => file.endsWith('.sql'))
   .sort()
@@ -16,7 +16,7 @@ const migrations = readdirSync(`${root}migrations`)
 export const migrate = (db) => db.batch(migrations.map((sql) => db.prepare(sql)));
 
 /** The Worker `astro build` made, with its own bindings, as options for Miniflare. */
-export function builtStorefront() {
+export function builtStorefront({ adminSetupToken = TEST_ADMIN_SETUP_TOKEN } = {}) {
   if (!existsSync(server)) throw new Error('dist/server is missing. Run `npm run build` first.');
   // The built config lists the bindings. Its module globs are the one part Miniflare 5
   // no longer takes, so the files are listed here instead, entry first.
@@ -33,6 +33,7 @@ export function builtStorefront() {
     bindings: {
       SECRETS_KEK: randomBytes(32).toString('base64'),
       AUTH_SECRET: randomBytes(32).toString('hex'),
+      ...(adminSetupToken === null ? {} : { ADMIN_SETUP_TOKEN: adminSetupToken }),
     },
   };
 }
@@ -43,10 +44,10 @@ export function builtStorefront() {
  *
  * `outbound` answers every request the Worker sends out, so nothing reaches the network.
  */
-export async function startBuiltWorker({ outbound }) {
+export async function startBuiltWorker({ outbound, adminSetupToken } = {}) {
   const mf = new Miniflare(
     convertV4MiniflareOptions({
-      ...builtStorefront(),
+      ...builtStorefront({ adminSetupToken }),
       outboundService: outbound,
       // Local workerd has no cache.purge, so every Admin save logs this. It is harmless.
       handleStructuredLogs: ({ level, message }) => {

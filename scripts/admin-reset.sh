@@ -10,7 +10,7 @@
 #
 # Requires Cloudflare account access (wrangler) — only the store owner can run it;
 # it is NOT a public "forgot password" endpoint. After running, open /admin/setup
-# and set a new password promptly (the wizard is open until you do).
+# and use the deployment's ADMIN_SETUP_TOKEN to set a new password.
 set -euo pipefail
 
 REMOTE=0
@@ -35,4 +35,4 @@ fi
 
 # CI=1 → skip wrangler's own confirmation on a --remote write (we already confirmed).
 CI=1 $W d1 execute DB $TARGET --command "DELETE FROM settings WHERE key='admin_password_hash';"
-echo "✓ Admin password cleared on the $WHERE store. Open /admin/setup to set a new one."
+echo "✓ Admin password cleared on the $WHERE store. Open /admin/setup with the deployment's ADMIN_SETUP_TOKEN to set a new one."

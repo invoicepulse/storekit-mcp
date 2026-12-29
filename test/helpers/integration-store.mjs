@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { startBuiltWorker } from './built-worker.mjs';
+import { startBuiltWorker, TEST_ADMIN_SETUP_TOKEN } from './built-worker.mjs';
 
 export const TEST_ORIGIN = 'https://shop.test';
 
@@ -29,6 +29,7 @@ export async function startTestStore({ currency = 'usd', storeName = 'Task 7 Tes
     store_name: storeName,
     time_zone: 'UTC',
     admin_password: 'throwaway-password',
+    setup_token: TEST_ADMIN_SETUP_TOKEN,
     currency,
   });
   assert.equal(setup.status, 303, await setup.text());

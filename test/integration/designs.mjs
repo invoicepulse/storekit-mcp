@@ -8,6 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { discoverThemeIds, resolveTheme } from '../../scripts/themes.mjs';
+import { TEST_ADMIN_SETUP_TOKEN } from '../helpers/built-worker.mjs';
 
 const [port, stateDir] = process.argv.slice(2);
 const origin = `http://127.0.0.1:${port}`;
@@ -26,8 +27,8 @@ function check(ok, message) {
   }
 }
 
-// The setup wizard is open until an admin password exists, and finishing it signs
-// us in. That is the only way to an admin session in a clean-room store.
+// The credential-protected setup wizard signs us in after the first save. That is
+// the only way to an admin session in a clean-room store.
 const setup = await request('/admin/setup', {
   method: 'POST',
   headers: { origin },
@@ -35,6 +36,7 @@ const setup = await request('/admin/setup', {
     store_name: 'Design Test',
     time_zone: 'UTC',
     admin_password: 'integration-only-password',
+    setup_token: TEST_ADMIN_SETUP_TOKEN,
   }),
 });
 const session = setup.headers

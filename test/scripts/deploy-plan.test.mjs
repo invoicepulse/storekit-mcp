@@ -213,14 +213,27 @@ describe('private deliverable provisioning', () => {
     }
   });
 
-  it('records the per-instance bucket and preserves that record if deletion fails', () => {
+  it('records both buckets and preserves residual cleanup metadata', () => {
     const provision = readFileSync('scripts/provision-cf.sh', 'utf8');
     const destroy = readFileSync('scripts/destroy-cf.sh', 'utf8');
     expect(provision).toContain('FILES_BUCKET="${SLUG}-files"');
     expect(provision).toContain('echo "FILES_BUCKET=$FILES_BUCKET"');
     expect(destroy).toContain("recorded_files_bucket=");
-    expect(destroy).toContain('if [[ "$files_bucket_deleted" == "1" ]]');
-    expect(destroy).toContain('RESIDUAL_RESOURCE=private-files');
-    expect(destroy).toContain('CLEANUP_COMMAND=npx wrangler r2 bucket delete $FILES_BUCKET');
+    expect(destroy).toContain('if [[ "$storefront_deleted" == "1" && "$mcp_deleted" == "1" && "$vectorize_deleted" == "1" && "$db_deleted" == "1" && "$kv_deleted" == "1" && "$images_bucket_deleted" == "1" && "$files_bucket_deleted" == "1" ]]');
+    expect(destroy).toContain('RESIDUAL_FILES_BUCKET=$FILES_BUCKET');
+    expect(destroy).toContain('FILES_CLEANUP_COMMAND=npx wrangler r2 bucket delete $FILES_BUCKET');
+    expect(destroy).toContain('RESIDUAL_IMAGE_BUCKET=$BUCKET');
+    expect(destroy).toContain('IMAGE_CLEANUP_COMMAND=npx wrangler r2 bucket delete $BUCKET');
+    expect(destroy).toContain('export CI=1');
+    expect(destroy).toContain('worker_state()');
+    expect(destroy).toContain('d1_state()');
+    expect(destroy).toContain('r2_state()');
+    expect(destroy).toContain('remove_resource worker "${SLUG}-mcp"');
+    expect(destroy).toContain('rm -f "$META" "$SETUP_TOKEN_FILE"');
+    expect(destroy).toContain('RESIDUAL_STOREFRONT_WORKER=$SLUG');
+    expect(destroy).toContain('RESIDUAL_MCP_WORKER=${SLUG}-mcp');
+    expect(destroy).toContain('RESIDUAL_VECTORIZE=$INDEX');
+    expect(destroy).toContain('RESIDUAL_D1=$DB_NAME');
+    expect(destroy).toContain('RESIDUAL_KV=$KV_TITLE');
   });
 });

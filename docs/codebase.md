@@ -260,8 +260,10 @@ These cost afternoons. Most are in the README "Gotchas" section too.
 - **Admin auth only enforces in production mode.** `astro dev` bypasses the gate
   (so you can't lock yourself out). Test login/middleware with `npm run preview`
   (wrangler dev). On a fresh store the password is set via the `/admin/setup`
-  wizard (hashed in D1) — there is no `ADMIN_PASSWORD` env var; until one is set,
-  `/admin/setup` is open (bootstrap), then the gate locks.
+  wizard (hashed in D1) — there is no `ADMIN_PASSWORD` env var. A fresh production
+  save also requires the `ADMIN_SETUP_TOKEN` Worker secret, unless verified
+  Cloudflare Access is present; provisioning generates it, and the setup POST checks
+  it before any write. Existing-password login and Admin sessions do not use it.
 - **Lightning settlement = re-poll the node.** The webhook is an untrusted nudge;
   authority is `backend.getIncoming()`. Don't trust a webhook to mark paid.
 - **Webhooks need `constructEventAsync`** (Stripe) — the sync verifier uses Node
