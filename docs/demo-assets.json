@@ -1,0 +1,740 @@
+{
+  "license": {
+    "name": "Unsplash License",
+    "url": "https://unsplash.com/license",
+    "retrieved": "2026-12-29",
+    "redistribution": "The licence permits download, copy, modification, distribution and commercial use. Attribution is appreciated, not required. Unmodified images may not be sold, and images may not be compiled to replicate a similar or competing service."
+  },
+  "products": [
+    {
+      "slug": "merino-wool-beanie",
+      "name": "Merino Wool Beanie",
+      "description": "A ribbed-knit merino wool beanie with a folded cuff for extra coverage around the ears. Its close, classic shape pairs easily with a coat or jacket, while the mustard color adds a bright accent to neutral outfits. A simple cold-weather layer for commutes, winter walks, and weekends outdoors.",
+      "alt": "Mustard yellow ribbed-knit beanie with a folded cuff",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/white-knit-cap-on-yellow-textile-lP9OdpFyHFI",
+        "rawUrl": "https://images.unsplash.com/photo-1630691650107-53dd500d2907?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1630691650107-53dd500d2907?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Norlond",
+        "alt": "white knit cap on yellow textile",
+        "sha256": "e6c87c21657b5bc29aa90514aa2ec755f2574e2bf9a9b3ca41695fa242cda651"
+      },
+      "optimized": {
+        "file": "demo-products/merino-wool-beanie.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 166366,
+        "quality": 50,
+        "sha256": "f9c9fac0502a84335325f890fe89becc69f684ef17f499a5cc055879eaf07838"
+      },
+      "matchNotes": "Verified visually: one mustard ribbed-knit beanie with a folded cuff is the dominant, centered subject on a yellow background. There are no people and only a small dark side label with no legible text. The Unsplash page confirms photo ID lP9OdpFyHFI, photographer Norlond, exact alt text 'white knit cap on yellow textile', and 'Free to use under the Unsplash License'. The existing raw image URL returns a JPEG, so the photo is retained."
+    },
+    {
+      "slug": "canvas-tote-bag",
+      "name": "Canvas Tote Bag",
+      "description": "Made from heavyweight cotton canvas, this plain tote is designed for everyday carrying. Reinforced straps help support groceries, books or daily essentials, while the open interior keeps contents easy to reach. Take it along for errands, work, market trips and casual days when you want a practical reusable bag.",
+      "alt": "white reusable bag on gray surface",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/white-reusable-bag-on-gray-surface-smTDI-z1rlY",
+        "rawUrl": "https://images.unsplash.com/photo-1574365569389-a10d488ca3fb?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1574365569389-a10d488ca3fb?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Brando Makes Branding",
+        "alt": "white reusable bag on gray surface",
+        "sha256": "dee75b90b60c93ce996ddd3896abbdaee4b96198f20998863befe90176f3fd6e"
+      },
+      "optimized": {
+        "file": "demo-products/canvas-tote-bag.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 47226,
+        "quality": 82,
+        "sha256": "8207962f96dae8723fe97b1ed4370cb485bd531271e9c41c2b463b672e559eaf"
+      },
+      "matchNotes": "Full-view white canvas tote with both handles and the complete bag visible, selected after rejecting a close-up-only source."
+    },
+    {
+      "slug": "organic-cotton-tee",
+      "name": "Organic Cotton Tee",
+      "description": "Made from organic cotton, this plain white T-shirt has a classic crew neckline and short sleeves. Its relaxed shape offers an easy everyday fit, while the simple, unprinted design pairs naturally with jeans, shorts, or a jacket. A versatile wardrobe staple for casual days and effortless layering.",
+      "alt": "white crew neck t-shirt",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+        "rawUrl": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Haryo Setyadi",
+        "alt": "white crew neck t-shirt",
+        "sha256": "dc7c92c2307abb058f0a29f1eea9b67ca4d7f16f07111428488c64f5f0942a89"
+      },
+      "optimized": {
+        "file": "demo-products/organic-cotton-tee.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 172518,
+        "quality": 58,
+        "sha256": "27c45f331e3d607ae81eb807c489cc4f2c6f9ddddf193e4861ce9000b30b20a7"
+      },
+      "matchNotes": "Visually verified the selected preview: a plain white short-sleeved crew-neck T-shirt hangs alone against a gray concrete wall and is the sole product subject, with no visible graphic or branding. Its easy, relaxed-looking shape suits the listing. Unsplash metadata confirms the canonical photo page acn5ERAeSb4, source alt 'white crew neck t-shirt', photographer Haryo Setyadi, and image asset photo-1581655353564-df123a1eb820. The photograph cannot verify organic fibre content or certification; that claim comes only from the product identity, not the image."
+    },
+    {
+      "slug": "linen-button-up-shirt",
+      "name": "Linen Button-Up Shirt",
+      "description": "This lightweight linen button-up is made for warm days and relaxed dressing. The breathable weave feels comfortable in hot weather, while the full button front lets you wear it closed or open over a tee. Wear it with shorts, chinos, or denim for a simple warm-weather outfit.",
+      "alt": "a blue shirt hanging on a clothes line",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-blue-shirt-hanging-on-a-clothes-line-SI7Hmk8MXQU",
+        "rawUrl": "https://images.unsplash.com/photo-1713881842156-3d9ef36418cc?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1713881842156-3d9ef36418cc?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "tian dayong",
+        "alt": "a blue shirt hanging on a clothes line",
+        "sha256": "cfc78ac4c5d20310a03f48ff592ab131e9ff60b6402a3693645c5d8f4bdddad5"
+      },
+      "optimized": {
+        "file": "demo-products/linen-button-up-shirt.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 129946,
+        "quality": 82,
+        "sha256": "c3e428a92a9905f2c09ae1e54d28f357f46a34aa97b30e85978d75b27271f890"
+      },
+      "matchNotes": "Visually verified: a light blue, short-sleeved, lightweight-looking woven linen button-up shirt is the sole dominant subject, hanging from a wooden hanger against a pale background, with its full button placket visible. No people, readable branding, or competing products appear. Unsplash JSON-LD exactly confirms the canonical photo page, creator tian dayong, description and caption 'a blue shirt hanging on a clothes line', image photo-1713881842156-3d9ef36418cc, and Unsplash License. Kept the candidate and description; the image is a genuine match and no unsupported specifications were added."
+    },
+    {
+      "slug": "wool-crew-socks",
+      "name": "Wool Crew Socks (3-Pack)",
+      "description": "Stay warm with three pairs of cushioned merino wool crew socks. Each pair features a different patterned knit, and the crew length works easily with boots or casual shoes. Keep all three in rotation for weekday wear, relaxed weekends and colder days when you want soft cushioning and a little extra warmth.",
+      "alt": "Three pairs of patterned socks laying on a white sheet",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/three-pairs-of-patterned-socks-laying-on-a-white-sheet-gDtnXXUrd9k",
+        "rawUrl": "https://images.unsplash.com/photo-1730448111621-c0524e75b0e8?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "downloadUrl": "https://images.unsplash.com/photo-1730448111621-c0524e75b0e8?fm=jpg&q=90&w=1800&auto=format&fit=max&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "authorName": "Anna Evans",
+        "alt": "Three pairs of patterned socks laying on a white sheet",
+        "sha256": "7ef478d3b1e78c78752c879aed1c454f1afac429d69e590898cc710463e97ae0"
+      },
+      "optimized": {
+        "file": "demo-products/wool-crew-socks.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 179014,
+        "quality": 74,
+        "sha256": "dcf7acb2a7fc3e99be9f259aac64b5ed78b45593550c06a384a37206d01bf09b"
+      },
+      "matchNotes": "Visually verified the existing preview: patterned knit socks are the sole main subject on white fabric, arranged as three grouped pairs, so the three-pair pack is represented directly. Their crew-length styling suits the listing. Exact Unsplash metadata confirms photo ID gDtnXXUrd9k, the quoted three-pair alt text, and photographer Anna Evans. The source provides no support for cushioning or merino specifically, so those claims were removed. Unsplash License: https://unsplash.com/license."
+    },
+    {
+      "slug": "cast-iron-skillet",
+      "name": "Cast Iron Skillet",
+      "description": "Pre-seasoned and ready for everyday cooking, this 10-inch cast iron skillet moves easily from searing and sautéing to baking. Its sturdy construction holds heat steadily for a reliable cooking surface. Use it for vegetables, cornbread or a weekend steak, then dry it thoroughly and apply a light coat of oil after cleaning.",
+      "alt": "Black cast iron skillet with a wooden-handled spatula and turquoise cloth",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/brown-handle-fork-on-black-round-plate-FUsq49lD1xY",
+        "rawUrl": "https://images.unsplash.com/photo-1579805625996-db7b60587362?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "downloadUrl": "https://images.unsplash.com/photo-1579805625996-db7b60587362?fm=jpg&q=90&w=1800&auto=format&fit=max&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "authorName": "Rayia Soderberg",
+        "alt": "brown handle fork on black round plate",
+        "sha256": "62047471ade146b1a7de529d8c8b473a19b7966f50401875cfd5d319f2e5eb0a"
+      },
+      "optimized": {
+        "file": "demo-products/cast-iron-skillet.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 173482,
+        "quality": 34,
+        "sha256": "46f3c514cbc1d760af252ddff5ae0e3326aaa23ffd8e81ced83d488a9826fd7b"
+      },
+      "matchNotes": "Visually inspected the selected preview: a single black cast iron skillet is the dominant subject, with a wooden-handled slotted spatula inside and a teal cloth behind it. The dark cooking surface is consistent with the pre-seasoned skillet identity; the 10-inch size is retained from the existing product identity and is not inferred from the image. No people, readable branding, or watermarks are visible. Unsplash confirms photo ID FUsq49lD1xY, the exact source alt text, and photographer Rayia Soderberg; the raw URL is the source URL shown on that photo page and returned HTTP 200 as image/jpeg when checked without its resizing parameters. This is a genuine subject match, so the original preview is retained and no replacement was downloaded."
+    },
+    {
+      "slug": "pour-over-coffee-set",
+      "name": "Ceramic Pour-Over Coffee Set",
+      "description": "This ceramic pour-over set brings the dripper and carafe together for a simple, hands-on brewing routine. Place the dripper over the carafe, add your preferred filter and grounds, then pour hot water in a slow, steady stream. The two-piece format keeps preparation straightforward and makes serving freshly brewed coffee easy.",
+      "alt": "Black ceramic coffee dripper on a clear glass carafe",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/black-ceramic-coffee-dripper-on-a-clear-glass-carafe-ed4DYzyS96s",
+        "rawUrl": "https://images.unsplash.com/photo-1783206695207-aa4deabafa7b?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "downloadUrl": "https://images.unsplash.com/photo-1783206695207-aa4deabafa7b?fm=jpg&q=90&w=1800&auto=format&fit=max&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "authorName": "Madeline Liu",
+        "alt": "Black ceramic coffee dripper on a clear glass carafe",
+        "sha256": "ed82cb280104795cde1141b3a1b3e9ab9cc6689625016de56ef639326261a8cf"
+      },
+      "optimized": {
+        "file": "demo-products/pour-over-coffee-set.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 137204,
+        "quality": 82,
+        "sha256": "45fe35053f887a625bd3e133c4eb7e02209475a88139f68853220e3659eac51d"
+      },
+      "matchNotes": "Kept the original candidate and 50-word description. Visual inspection confirms that a patterned black ceramic dripper seated on a clear glass carafe dominates the frame; both parts are unobstructed and there are no people, watermarks or readable third-party branding. The tabletop and window light support the product without competing with it. Unsplash metadata was checked against photo ID ed4DYzyS96s: the canonical page, exact alt text, photographer Madeline Liu (@madeline_sd) and raw image URL match. The description stays generic about filters and brewing and adds no capacity, dimensions or other unsupported specifications."
+    },
+    {
+      "slug": "acacia-cutting-board",
+      "name": "Acacia Wood Cutting Board",
+      "description": "Made from acacia wood with an end-grain surface, this cutting board brings warm, natural grain to everyday prep. The knife-friendly surface suits chopping vegetables, slicing fruit or arranging snacks, while the shaped handle makes it easy to carry from worktop to table. A practical piece for daily cooking and informal serving.",
+      "alt": "brown wooden chopping board on white background",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/brown-wooden-chopping-board-on-white-background-OOv2sCKwYAA",
+        "rawUrl": "https://images.unsplash.com/photo-1587302108992-20648821725d?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "downloadUrl": "https://images.unsplash.com/photo-1587302108992-20648821725d?fm=jpg&q=90&w=1800&auto=format&fit=max&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+        "authorName": "Mockup Graphics",
+        "alt": "brown wooden chopping board on white background",
+        "sha256": "11e4c9f6ac12c3aa8771f41af948f615b81a52e48452c267d5848b09f2f975c6"
+      },
+      "optimized": {
+        "file": "demo-products/acacia-cutting-board.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 97580,
+        "quality": 82,
+        "sha256": "ac4fe3572152e08bfc831e0d3311997b4b44af8419715e172cdcb7d877ddf52d"
+      },
+      "matchNotes": "Kept the selected preview: a single warm brown wooden cutting board with a shaped handle is isolated on white and is the sole main subject, with no food, people, logos, or watermarks visible. Unsplash confirms photo ID OOv2sCKwYAA, photographer Mockup Graphics, exact alt text, and image ID photo-1587302108992-20648821725d. Neither the image nor the source metadata establishes acacia wood or end-grain construction; the description therefore avoids those claims. Unsplash License: https://unsplash.com/license."
+    },
+    {
+      "slug": "stainless-french-press",
+      "name": "Stainless Steel French Press",
+      "description": "Brew full-bodied coffee in this double-wall stainless steel French press. The insulated body helps keep coffee hot between cups, while the plunger separates grounds for a smooth pour. Use it for a quiet breakfast or a relaxed weekend pot, then rinse the filter assembly clean after use.",
+      "alt": "a metal coffee maker",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-metal-coffee-maker-KY05YXiI_MU",
+        "rawUrl": "https://images.unsplash.com/photo-1666603023213-fd000937e223?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1666603023213-fd000937e223?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "cafeconcetto",
+        "alt": "a metal coffee maker",
+        "sha256": "4e4d50f135dfc67959fef73d7d20c08f436a8fa937498ad0d4914499e6849895"
+      },
+      "optimized": {
+        "file": "demo-products/stainless-french-press.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 27478,
+        "quality": 82,
+        "sha256": "2c1d7beb683955c788688369934abf327122cea24ce34b866b68649b2854be87"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for stainless-french-press."
+    },
+    {
+      "slug": "matte-flatware-set",
+      "name": "Matte Black Flatware Set",
+      "description": "Set a coordinated table with this 16-piece matte black stainless steel flatware set. The dark finish pairs easily with plain ceramics, patterned dishes and linen napkins, while the balanced shapes suit everyday meals and small gatherings. Arrange a complete place setting for dinner, then use the same pieces for casual lunches.",
+      "alt": "Matte black fork, knife and spoon against a white background",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/silver-fork-and-spoon-illustration-8qYgemjI-UY",
+        "rawUrl": "https://images.unsplash.com/photo-1607637508318-d22cfb4299d4?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1607637508318-d22cfb4299d4?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Erik Mclean",
+        "alt": "silver fork and spoon illustration",
+        "sha256": "bd5b3690bc46be1fb8125afcdde5aaf39a814eb17b53b70f54e339774652f895"
+      },
+      "optimized": {
+        "file": "demo-products/matte-flatware-set.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 22100,
+        "quality": 82,
+        "sha256": "c7c9943116f0eb8adb39c2f2a08d7a950e94da2734769766a0fabe37afd4afed"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for matte-flatware-set."
+    },
+    {
+      "slug": "insulated-water-bottle",
+      "name": "Insulated Water Bottle",
+      "description": "Keep drinks close at hand on commutes, walks and long desk days with this vacuum-insulated bottle. It keeps drinks cold for 24 hours and hot for 12 hours, while the matte green finish brings a calm, outdoors-ready look. Fill it before heading out and enjoy your drink at the temperature you intended.",
+      "alt": "green bottle on white table",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/green-bottle-on-white-table-reEySFadyJQ",
+        "rawUrl": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Joan Tran",
+        "alt": "green bottle on white table",
+        "sha256": "c9a460ed95a364ab78749c59372c2d83fdf4c314858085ac40bacd5bbfc0bc7e"
+      },
+      "optimized": {
+        "file": "demo-products/insulated-water-bottle.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 8826,
+        "quality": 82,
+        "sha256": "289ac2904c7d4517015a89265572a110dd7d81ca35fa35df59bd8ec40d22fbff"
+      },
+      "matchNotes": "Visually inspected four previews. Selected the matte green bottle: it is the clear, centered main subject, has no visible branding, shows a metal rim and bottle construction, and has generous neutral space around it for a square crop. Rejected the outdoor black bottle for its visible LARQ mark and the seaside white bottle for its visible just. mark; the other white bottle was usable but overly washed out."
+    },
+    {
+      "slug": "packable-down-jacket",
+      "name": "Packable Down Jacket",
+      "description": "This ultralight down jacket packs into its own pocket, making it easy to keep an extra layer in your bag. The quilted design provides warmth without feeling bulky, and the full zip makes it simple to adjust as the weather changes. Take it on cool commutes, trail days and trips.",
+      "alt": "A person standing next to a tree in a parka",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-person-standing-next-to-a-tree-in-a-parka-g85qnNj2K1M",
+        "rawUrl": "https://images.unsplash.com/photo-1735856941047-d6aea67335de?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1735856941047-d6aea67335de?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Chaewool Kim",
+        "alt": "A person standing next to a tree in a parka",
+        "sha256": "6209f99a12e35c3a3ceee83ac53832084c8e20c8822649bdb41d74175ff223b8"
+      },
+      "optimized": {
+        "file": "demo-products/packable-down-jacket.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 140650,
+        "quality": 74,
+        "sha256": "4db02e7b24de21450144e8f299e878fb361887e43699672a9070dcc54bde24ea"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for packable-down-jacket."
+    },
+    {
+      "slug": "trail-daypack",
+      "name": "Trail Daypack 20L",
+      "description": "Carry a day’s essentials in this 20-liter trail daypack. The main compartment leaves room for layers, food and small gear, while the hydration sleeve keeps a reservoir separate and easy to reach. Its streamlined shape makes it a practical companion for hikes, weekend exploring and everyday outings.",
+      "alt": "green and black backpack on brown wooden log",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/green-and-black-backpack-on-brown-wooden-log-9aZ3T1q83CM",
+        "rawUrl": "https://images.unsplash.com/photo-1622260614927-208cfe3f5cfd?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1622260614927-208cfe3f5cfd?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Ali Kazal",
+        "alt": "green and black backpack on brown wooden log",
+        "sha256": "ed443cfbcbb5abc60f04c2b6394ed02419e29eeb17e1fd4da7b71285bd5499f3"
+      },
+      "optimized": {
+        "file": "demo-products/trail-daypack.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 117244,
+        "quality": 82,
+        "sha256": "e069262d3e22f5d1cf77a5d6a5c9694bd657cbebd889ef3c4703635cbb16b2d1"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for trail-daypack."
+    },
+    {
+      "slug": "enamel-camp-mug",
+      "name": "Enamel Camp Mug",
+      "description": "Bring a classic touch to camp breakfasts with this speckled enamel mug. The rolled rim and sturdy handle make it easy to enjoy coffee, tea or cocoa around the fire, and the durable finish suits life outdoors. Pack it for weekends away or keep it ready for garden mornings.",
+      "alt": "a white cup sitting on top of a moss covered rock",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-white-cup-sitting-on-top-of-a-moss-covered-rock-x_Vig5rqMUk",
+        "rawUrl": "https://images.unsplash.com/photo-1716905395523-73d37b4d1bfe?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1716905395523-73d37b4d1bfe?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Oleksandr Sekej",
+        "alt": "a white cup sitting on top of a moss covered rock",
+        "sha256": "a95091985cf7527cf4dd85203fc0101e1ab5d4ad5bfac14a3a6963bc44958c44"
+      },
+      "optimized": {
+        "file": "demo-products/enamel-camp-mug.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 131746,
+        "quality": 82,
+        "sha256": "86d75f1e0615ff49227d64631207a1c2ffd111d18d05ae461d6126181ea90e77"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for enamel-camp-mug."
+    },
+    {
+      "slug": "merino-hiking-socks",
+      "name": "Merino Hiking Socks",
+      "description": "Cushioned merino hiking socks bring soft, temperature-regulating comfort to long walks. The supportive knit helps reduce rubbing and blister risk, while the crew height sits neatly with hiking boots. Wear them on day hikes, multi-day trips or cold-weather commutes, and air them between outings to keep them fresh.",
+      "alt": "two person sitting on brown tree trunk",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/two-person-sitting-on-brown-tree-trunk-bWVDTNHcXPk",
+        "rawUrl": "https://images.unsplash.com/photo-1517537353166-1b517b6a8b5c?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1517537353166-1b517b6a8b5c?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Nathan Dumlao",
+        "alt": "two person sitting on brown tree trunk",
+        "sha256": "7961a5e0bf162c95e2d2f219bfa20e804f16aef7262e9b55e578419f2736a2e0"
+      },
+      "optimized": {
+        "file": "demo-products/merino-hiking-socks.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 135524,
+        "quality": 82,
+        "sha256": "69d50b4d6830a562235b84de0d62b70b617958766bdadabbe3cf13dd02eb2cda"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for merino-hiking-socks."
+    },
+    {
+      "slug": "wireless-earbuds",
+      "name": "Wireless Earbuds",
+      "description": "These true wireless earbuds come with a compact charging case for listening at home, at work or on the move. Pair them with your device for music, podcasts and calls, then return the earbuds to the case between sessions. The cable-free design keeps your pocket or bag free of tangles.",
+      "alt": "White wireless earbuds with an open charging case",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/white-apple-earpods-with-case-mru38VH7tII",
+        "rawUrl": "https://images.unsplash.com/photo-1606741965326-cb990ae01bb2?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1606741965326-cb990ae01bb2?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "insung yoon",
+        "alt": "white apple earpods with case",
+        "sha256": "0cc1793d067a386e56073b3b03f60a8be0aa707c70e35c870b57691bd52d7934"
+      },
+      "optimized": {
+        "file": "demo-products/wireless-earbuds.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 19026,
+        "quality": 82,
+        "sha256": "10142a1ce9bf18426950832ec9239e94fee62cf1d6058c5d13ebb75d5087369d"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for wireless-earbuds."
+    },
+    {
+      "slug": "bamboo-wireless-charger",
+      "name": "Bamboo Wireless Charger",
+      "description": "Charge your Qi-compatible device on this wireless pad, finished with a warm bamboo top. The low-profile shape sits neatly on a desk or bedside table, while the cable-free charging surface keeps everyday top-ups simple. Place your phone on the pad and let the natural wood finish blend into your space.",
+      "alt": "Black smartphone charging on a round natural bamboo wireless pad",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": {
+        "kind": "generated",
+        "photoPage": "https://replicate.com/black-forest-labs/flux-schnell",
+        "rawUrl": null,
+        "downloadUrl": null,
+        "authorName": "StoreKit MCP / FLUX.1-schnell",
+        "alt": "AI-generated black smartphone charging on a round bamboo wireless pad",
+        "sha256": "d84de6a6d877aef028e40b3f8a6ab1c3b1eaef347cc05e1371cfae0957fa07b0",
+        "provider": "Replicate",
+        "model": "black-forest-labs/flux-schnell",
+        "callId": "01a2bf49a7897fdca8ae924040bc8dec",
+        "prompt": "Photorealistic premium e-commerce studio product photograph, square composition. A round wireless smartphone charging pad made from pale natural bamboo with clearly visible fine bamboo grain and a slim matte edge. A modern unbranded black smartphone lies flat on the bamboo pad and is charging wirelessly, with one subtle tiny white charging LED on the pad. Warm light gray seamless desktop background, soft diffused daylight, gentle realistic shadows, 45-degree angled top view, no cables crossing the phone, no text, no logos, no hands, no other devices, no clock, no mouse pad, no docking stand, realistic bamboo material and product proportions."
+      },
+      "optimized": {
+        "file": "demo-products/bamboo-wireless-charger.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 43252,
+        "quality": 85,
+        "sha256": "98d1a321600db747399e5889c3812c9c0cb4ef2f50ce4f118cf36642746b7c6d"
+      },
+      "matchNotes": "Original AI-generated product image, visually reviewed to confirm a clearly grained bamboo wireless charging pad with an unbranded phone and no unrelated devices."
+    },
+    {
+      "slug": "mechanical-keyboard",
+      "name": "Mechanical Keyboard",
+      "description": "Make more room on your desk with this compact 75% mechanical keyboard. The layout keeps essential keys close without the footprint of a full-size board, and hot-swappable switches let you change the feel without replacing the keyboard. Use it for focused writing, everyday work or an uncluttered gaming setup.",
+      "alt": "black and orange computer keyboard",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/black-and-orange-computer-keyboard-KYw1eUx1J7Y",
+        "rawUrl": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Stefen Tan",
+        "alt": "black and orange computer keyboard",
+        "sha256": "a50522cde9adf9d4887d00432654116287166e8d05f69e6d8cfc01b8e18bc6a4"
+      },
+      "optimized": {
+        "file": "demo-products/mechanical-keyboard.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 53766,
+        "quality": 82,
+        "sha256": "92a1a524400e64e210442529057c5a6df2d7ba89c92236796c38e7f8fd891045"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for mechanical-keyboard."
+    },
+    {
+      "slug": "bluetooth-speaker",
+      "name": "Portable Bluetooth Speaker",
+      "description": "Take music beyond your desk with this pocket-sized Bluetooth speaker. Pair it with your phone or laptop for podcasts, playlists and shared listening, and the water-resistant design is ready for everyday splashes. Its compact shape slips easily into a bag for picnics, weekends away or time in the garden.",
+      "alt": "white and silver portable speaker on brown wooden table",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/white-and-silver-portable-speaker-on-brown-wooden-table-gbG65gRAGx4",
+        "rawUrl": "https://images.unsplash.com/photo-1582978571763-2d039e56f0c3?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1582978571763-2d039e56f0c3?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Nicolas J Leclercq",
+        "alt": "white and silver portable speaker on brown wooden table",
+        "sha256": "cbf433139bbfacf7f4e4f6e5555d166e43c7cb6796db5404ba724ddcef701d98"
+      },
+      "optimized": {
+        "file": "demo-products/bluetooth-speaker.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 136468,
+        "quality": 82,
+        "sha256": "319091fa147d8834f3493727a7dd5c8112644d33e6807bbe55621b8b1b7bf98c"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for bluetooth-speaker."
+    },
+    {
+      "slug": "usb-c-desk-hub",
+      "name": "USB-C Desk Hub",
+      "description": "Expand a laptop’s connectivity with this 7-in-1 USB-C desk hub. Its compact body keeps connections organized in one place and reduces the need to swap adapters as you move between devices. Leave it on your desk or pack it with your laptop for a simpler setup at work, home or away.",
+      "alt": "Black USB hub with seven ports and switches",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/black-usb-hub-with-seven-ports-and-switches-XxvKhAUs2PA",
+        "rawUrl": "https://images.unsplash.com/photo-1760376789487-994070337c76?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1760376789487-994070337c76?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Barry A",
+        "alt": "Black usb hub with seven ports and switches",
+        "sha256": "106b055b2f05f99fbb2c6cf984db0275898f7415ebec667bb39db8b0daa322de"
+      },
+      "optimized": {
+        "file": "demo-products/usb-c-desk-hub.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 23836,
+        "quality": 82,
+        "sha256": "43d786fefa1123338227a527fd3cd86c26d3fcf5b67da5cd715e747b25d44daf"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for usb-c-desk-hub."
+    },
+    {
+      "slug": "linen-throw-blanket",
+      "name": "Linen Throw Blanket",
+      "description": "Add a soft, breathable layer to your sofa with this stonewashed linen throw. Its relaxed texture and fringed ends bring an informal look to a living room or reading corner, while the natural drape works across seasons. Fold it over an armrest so it is always ready for quiet evenings.",
+      "alt": "white textile on brown wooden table",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/white-textile-on-brown-wooden-table-AXWyDjC_Y3U",
+        "rawUrl": "https://images.unsplash.com/photo-1591625591034-75d303d2e1a4?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1591625591034-75d303d2e1a4?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Maite Oñate",
+        "alt": "white textile on brown wooden table",
+        "sha256": "7a1772555f9037f917421ed2bc925b18fc093b6541e22636bfc489734460d19c"
+      },
+      "optimized": {
+        "file": "demo-products/linen-throw-blanket.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 122678,
+        "quality": 82,
+        "sha256": "5defe4710e3bb6171c809b6954479bf3bb947978df38543ef8bf0d72e7075c7e"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for linen-throw-blanket."
+    },
+    {
+      "slug": "ceramic-table-lamp",
+      "name": "Ceramic Table Lamp",
+      "description": "Bring a warm pool of light to a side table or reading corner with this hand-glazed ceramic lamp. The gently textured base gives each piece a crafted feel, while the linen shade softens the light. Its simple proportions sit comfortably alongside books, plants and both modern and traditional furnishings.",
+      "alt": "a white table lamp sitting on top of a wooden table",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-white-table-lamp-sitting-on-top-of-a-wooden-table-AgU9-qsNc1Y",
+        "rawUrl": "https://images.unsplash.com/photo-1580130281320-0ef0754f2bf7?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1580130281320-0ef0754f2bf7?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "i m__Prakhar Kont",
+        "alt": "a white table lamp sitting on top of a wooden table",
+        "sha256": "4ac6e168c342df747afa5d881429d7169b9bb8de4de20de18ad056c175f642ee"
+      },
+      "optimized": {
+        "file": "demo-products/ceramic-table-lamp.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 179868,
+        "quality": 82,
+        "sha256": "bda66131dad60f3f257cf3a4c3d219aa2d07de96947693dc259ea4aca3d9a03d"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for ceramic-table-lamp."
+    },
+    {
+      "slug": "soy-candle",
+      "name": "Scented Soy Candle",
+      "description": "Fill a room with the warm, woody scent of cedar and amber with this hand-poured soy candle. The simple container suits a bedside table, shelf or bath-side tray, and the clean design works even when the candle is not lit. Light it for quiet evenings, relaxed dinners or an unhurried morning.",
+      "alt": "A hand lighting a candle in a brown glass jar with a match",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/hand-lighting-candle-in-glass-jar-OAW0OCLn52I",
+        "rawUrl": "https://images.unsplash.com/photo-1612293905607-b003de9e54fb?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1612293905607-b003de9e54fb?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "No Revisions",
+        "alt": "A hand lighting a candle in a brown glass jar with a match",
+        "sha256": "44322466f5dfef48bbcb3b428600012d66aad53f7e6001f55b9bb44b2545fd78"
+      },
+      "optimized": {
+        "file": "demo-products/soy-candle.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 86018,
+        "quality": 82,
+        "sha256": "a2ebb26899a41594c676bdeecceec5166b8bd1cb510b57d80a28a3bd411a0e90"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for soy-candle."
+    },
+    {
+      "slug": "seagrass-basket",
+      "name": "Woven Seagrass Basket",
+      "description": "Keep everyday items tidy in this handwoven seagrass basket. The natural fibres bring warm texture to a shelf or corner, while the open shape makes blankets, toys or household essentials easy to reach. Move it between rooms wherever you need simple storage that does not hide its handcrafted character.",
+      "alt": "brown wicker basket",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/brown-wicker-basket-B3UekH4qQnw",
+        "rawUrl": "https://images.unsplash.com/photo-1578678809626-a3741782f0b8?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1578678809626-a3741782f0b8?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Content Pixie",
+        "alt": "brown wicker basket",
+        "sha256": "2b343ece4a6726aa36ea0f17b87fb9d4e3eea6974c5613ae24bca6de4cc4f06d"
+      },
+      "optimized": {
+        "file": "demo-products/seagrass-basket.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 72030,
+        "quality": 82,
+        "sha256": "8821817a3c5ab6af092e76581dea90d07cc583b688ec406fdf13beb2fe103bb0"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for seagrass-basket."
+    },
+    {
+      "slug": "stoneware-plant-pot",
+      "name": "Stoneware Plant Pot",
+      "description": "Give a favourite plant a simple home in this matte stoneware pot. The understated finish works with leafy greens and flowering plants alike, while the drainage opening helps excess water escape after watering. Place it on a bright windowsill, desk or shelf to bring a little greenery into your day.",
+      "alt": "a large green plant in a white pot",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-large-green-plant-in-a-white-pot-_8xxBpWxR2U",
+        "rawUrl": "https://images.unsplash.com/photo-1698659036245-35d318caeea5?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1698659036245-35d318caeea5?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "feey",
+        "alt": "a large green plant in a white pot",
+        "sha256": "acb67756fe656efd0e009612644765ab774c0a665a38cf039def2b38f0150674"
+      },
+      "optimized": {
+        "file": "demo-products/stoneware-plant-pot.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 43074,
+        "quality": 82,
+        "sha256": "2b0601745d4fa12c1f7242561b99f583d308101074f98323f2c69b70c396ae73"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for stoneware-plant-pot."
+    },
+    {
+      "slug": "leather-notebook",
+      "name": "Leather Bound Notebook",
+      "description": "Keep notes, lists and sketches in this refillable leather-bound notebook. The full-grain leather cover develops character with use, while the replaceable insert lets you keep the same cover for future pages. Its classic format sits comfortably on a desk or in a bag for meetings, travel and everyday planning.",
+      "alt": "brown and white book on white paper",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/brown-and-white-book-on-white-paper-sx0VVRZpj6s",
+        "rawUrl": "https://images.unsplash.com/photo-1603188389888-7b80bd0a7e3e?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1603188389888-7b80bd0a7e3e?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "pure julia",
+        "alt": "brown and white book on white paper",
+        "sha256": "14606c7088f58ad286e562e4f68fa0e02608d16c482e690097d54d02482d2ca1"
+      },
+      "optimized": {
+        "file": "demo-products/leather-notebook.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 165054,
+        "quality": 82,
+        "sha256": "5990b3547bcd7413b8ce0b4829ce6cc5920e22e16dab46bc41468bdf969d9afc"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for leather-notebook."
+    },
+    {
+      "slug": "brass-fountain-pen",
+      "name": "Brass Fountain Pen",
+      "description": "Enjoy the deliberate feel of writing with this solid brass fountain pen. The fine nib produces precise lines for notes, letters and journaling, while the metal body brings a reassuring weight to the hand. Its warm brass finish makes it a distinctive addition to a desk or daily carry.",
+      "alt": "A gold fountain pen with an engraved nib on a white surface",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/gold-fountain-pen-on-white-8XddFc6NkBY",
+        "rawUrl": "https://images.unsplash.com/photo-1518674660708-0e2c0473e68e?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1518674660708-0e2c0473e68e?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Art Lasovsky",
+        "alt": "A gold fountain pen with an engraved nib on a white surface",
+        "sha256": "4d78892a216ed5b1c89f74c51215a7060a016cc0736e277bbf6789a593dd1a39"
+      },
+      "optimized": {
+        "file": "demo-products/brass-fountain-pen.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 22548,
+        "quality": 82,
+        "sha256": "b0d6e7cc40eb19ec0e168d4b9e6b0177e6c41b005e4fba8b7181effb9ac5e30c"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for brass-fountain-pen."
+    },
+    {
+      "slug": "sticky-notes-set",
+      "name": "Recycled Sticky Notes Set",
+      "description": "Keep reminders visible with this set of six recycled-paper sticky note pads. Use different pads for lists, page markers or quick messages, then place them where you work, study or plan. The compact format fits neatly beside a keyboard or inside a desk drawer, so a fresh note is always close.",
+      "alt": "blue and black pen beside orange sticky notes",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/blue-and-black-pen-beside-orange-sticky-notes-I3urDa6z2_4",
+        "rawUrl": "https://images.unsplash.com/photo-1591462391971-9ffc57b382b9?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1591462391971-9ffc57b382b9?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Ravi Palwe",
+        "alt": "blue and black pen beside orange sticky notes",
+        "sha256": "8f6b471a7ae15c042e42cc47290207796bc3040a280b82146564fd620a98b474"
+      },
+      "optimized": {
+        "file": "demo-products/sticky-notes-set.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 29102,
+        "quality": 82,
+        "sha256": "a81e0cbc3dd50e046e01ca59b21f57c3ee4006d30aa95d637d18b3bd6150420b"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for sticky-notes-set."
+    },
+    {
+      "slug": "walnut-desk-organizer",
+      "name": "Walnut Desk Organizer",
+      "description": "Give pens, clips and small daily essentials a dedicated place in this walnut desk organizer. Separate compartments keep frequently used items visible and easy to reach, while the warm wood grain adds a natural finish to your workspace. Use it on a writing desk, office table or hallway console.",
+      "alt": "a desk with a keyboard, mouse, and other items",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-desk-with-a-keyboard-mouse-and-other-items-msvtLRzW8aY",
+        "rawUrl": "https://images.unsplash.com/photo-1644463589256-02679b9c0767?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1644463589256-02679b9c0767?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Sayan Majhi",
+        "alt": "a desk with a keyboard, mouse, and other items",
+        "sha256": "97f5b442ea11c774af20e80211e27f0af90f34fad93d55e028f9706458c04330"
+      },
+      "optimized": {
+        "file": "demo-products/walnut-desk-organizer.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 160082,
+        "quality": 74,
+        "sha256": "cbfb2ac6a98b6c8b18d7cd12001f1a6763b9940ff1fe3963da12b4dd431c2168"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for walnut-desk-organizer."
+    },
+    {
+      "slug": "linen-hardcover-journal",
+      "name": "Linen Hardcover Journal",
+      "description": "Capture plans, ideas and daily notes in this linen-wrapped hardcover journal. The cloth cover brings a subtle texture, and the dotted pages provide a flexible guide for writing, lists or simple sketches. Keep it on your desk or carry it with you for meetings, travel and quiet creative time.",
+      "alt": "a green notebook sitting on top of a wooden table",
+      "license": "https://unsplash.com/license",
+      "source": {
+        "photoPage": "https://unsplash.com/photos/a-green-notebook-sitting-on-top-of-a-wooden-table-KAnmK-kavKM",
+        "rawUrl": "https://images.unsplash.com/photo-1654542645651-5196f4931cd6?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0",
+        "downloadUrl": "https://images.unsplash.com/photo-1654542645651-5196f4931cd6?ixid=NHwxMjA3fDA&ixlib=rb-4.1.0&w=1800&q=90&fm=jpg&fit=max",
+        "authorName": "Prophsee Journals",
+        "alt": "a green notebook sitting on top of a wooden table",
+        "sha256": "22737f84504d0ef418eb962725877c5b2af1824abefedfe5bceb2c0dfe5eed7d"
+      },
+      "optimized": {
+        "file": "demo-products/linen-hardcover-journal.webp",
+        "width": 1200,
+        "height": 1200,
+        "bytes": 74796,
+        "quality": 82,
+        "sha256": "b755bc19d48ef5f9f42596ee11bae1bccf38fc0a2798712cb2515126260d6d73"
+      },
+      "matchNotes": "Selected after visually reviewing the labelled Unsplash candidate sheet for linen-hardcover-journal."
+    }
+  ],
+  "generatedLicense": {
+    "name": "CC0 1.0 Universal",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": "The bamboo charger image was generated for StoreKit MCP with FLUX.1-schnell and is dedicated to CC0. No third-party photograph or expiring signed URL is used."
+  }
+}

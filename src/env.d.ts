@@ -50,6 +50,8 @@ declare namespace Cloudflare {
     DB: import('@cloudflare/workers-types').D1Database;
     BUCKET: import('@cloudflare/workers-types').R2Bucket;
     FILES: import('@cloudflare/workers-types').R2Bucket;
+    // Astro's generated Worker config binds the bundled public/client assets.
+    ASSETS: import('@cloudflare/workers-types').Fetcher;
     // Native edge counters for anonymous credential and paid-provider abuse.
     // Optional in the type so an older custom config fails open during upgrade;
     // the provisioning template and active project config declare them.

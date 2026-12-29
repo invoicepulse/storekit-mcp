@@ -11,6 +11,7 @@ import { requestCurrency } from '../../features/currency/request';
 import { setAdminPassword, adminPasswordHash } from '../../features/auth/admin';
 import { signSession } from '../../features/auth/session';
 import { catalogIsEmpty, seedDemoCatalog } from '../../features/seed/demo';
+import { getStorage } from '../../features/storage';
 import { CACHE_TAG } from '../../features/cache/tags';
 import { purgeCacheTags } from '../../features/cache/purge';
 
@@ -83,7 +84,10 @@ if (Astro.request.method === 'POST') {
     // seed failure shouldn't block finishing — the store just starts empty).
     if (form.get('seed_demo') === 'on' && (await catalogIsEmpty(env.DB))) {
       try {
-        await seedDemoCatalog(env.DB, chosenCurrency);
+        await seedDemoCatalog(env.DB, chosenCurrency, {
+          storage: getStorage(),
+          fetchAsset: (path) => env.ASSETS.fetch(new URL(path, Astro.url.origin)),
+        });
       } catch (err) {
         console.error('Demo catalog seed failed:', err);
       }

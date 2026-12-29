@@ -44,6 +44,13 @@ Code in this repo that came from other projects. npm packages are not listed her
 - Licence: MIT, Copyright (c) 2013-2023 Cole Bemis. The full notice is below.
 - Used for: the `share-2` icon on product pages, with its coordinates rounded. It came with minshop.
 
+## Demo product photography
+
+- Source: 29 photographs on Unsplash, plus one original AI-generated bamboo charger image. Exact sources and creators are recorded in [docs/demo-assets.md](docs/demo-assets.md), with source/output hashes in [docs/demo-assets.json](docs/demo-assets.json).
+- Licence: the 29 stock photos use the [Unsplash License](https://unsplash.com/license). The generated charger is dedicated to [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); its model and prompt are in the manifest. Premium Unsplash+ sources are deliberately not used.
+- Used for: the optional 30-product demo catalog. The images are cropped or padded to 1200 × 1200 and encoded as WebP with metadata stripped. They illustrate demo products and are not pictures of a merchant's inventory.
+- The Unsplash photos must not be sold unmodified or compiled to replicate a similar or competing photo service.
+
 ## MIT licence text
 
 For HyperUI, Copyright (c) Mark Mead; Heroicons, Copyright (c) Tailwind Labs, Inc.; and Feather, Copyright (c) 2013-2023 Cole Bemis:

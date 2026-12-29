@@ -19,7 +19,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 3 | Run the store from an AI assistant | After 1, in parallel with 2 and 4 | Done |
 | 4 | Currencies, and a test on free Cloudflare | After 1, in parallel with 2 and 3 | Done |
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Done |
-| 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Ready |
+| 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Done |
 | 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Done |
 | 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Waiting |
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Waiting |
@@ -51,7 +51,7 @@ For the next chats:
 - **For Task 5's MCP tools:** `src/features/design/designs.ts` holds the list, the default and the check for a valid id. It is plain data, so the MCP Worker can import it. Save the `design` setting, then clear the `shell` and `catalog` cache tags, as `save_design` in `src/pages/admin/settings.astro` does.
 - **Add `?design=<id>` to any address in `npm run dev`** to see a design without saving it. Stop the dev server before you run tests or a build in the same folder: they clear its package cache, and it starts returning errors.
 - **A switch clears cached pages on real Cloudflare.** Task 4 tested it with page caching on: the new design showed on the next page load. Local Wrangler cannot do this.
-- **The demo products have no photos**, so every design looks plain until a merchant adds some.
+- **The optional demo catalog includes photos and descriptions**, loaded by the first-run setup wizard.
 - **GitHub's checks never start in this repo**: every run so far, Dependabot's included, failed at startup. Until that is solved, run `npm run verify` yourself before you merge.
 
 ### Task 3: Run the store from an AI assistant
@@ -111,6 +111,13 @@ For the next chats:
 Give all 30 demo products realistic descriptions and matching, optimized images licensed for redistribution. Record sources and licences. Own demo seeds, assets and their tests. Leave Task 5’s README and Task 7’s checkout work alone. Preserve existing product identifiers, prices and merchant data.
 
 Done when a fresh demo shows the images and descriptions across all six designs on phone and desktop, and empty setup still works. Share screenshots for Task 5. Use D1_TEST_PORT=8796.
+
+For the next chats:
+
+- **Use the first-run setup wizard for the complete demo.** It copies the bundled photos from `public/demo-products/` into R2 before linking them in D1. Direct execution of `seed-demo.sql` seeds the text catalog only.
+- **Sources and licences** are in `docs/demo-assets.md`; `docs/demo-assets.json` records exact URLs, hashes, dimensions and copy. `npm run check:demo` validates all 30, and `npm run test:demo` also builds and checks D1/R2 seeding, failed-asset rollback, empty setup and image delivery.
+- **Twenty-four screenshots are attached to the Task 6 thread and linked from the pull request**, covering all six designs on desktop and phone, catalog and product-detail pages, for Task 5's README.
+- **Task 8 must verify demo setup on real Cloudflare.** The R2 upload path is tested locally against the built Worker, but has not run on a deployed store.
 
 ### Task 7: Checkout and order testing
 
