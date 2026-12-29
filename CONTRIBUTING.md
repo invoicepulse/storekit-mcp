@@ -7,7 +7,7 @@ it before editing anything non-trivial.
 
 ## Setup
 
-Node ≥ 22.19 and Git. Then:
+Node ≥ 22.23.4 on the Node 22 release line, and Git. Then:
 
 ```sh
 nvm use 22

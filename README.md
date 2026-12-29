@@ -6,7 +6,7 @@
 
 **Built on [minshop](https://github.com/ddyy/minshop) by Daniel Yang (MIT).** The storefront, Admin and original MCP server are built from minshop's code, imported at the commit recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). StoreKit MCP adds runtime-switchable designs, runtime currency selection and broader store-management tools. Please retain minshop's licence and credit when reusing this project.
 
-> **Status: v0.1.0.** Local demo checkout and a free Cloudflare deployment have been tested. Real payments, real email and several other production paths have not. Read [Tested / not tested](#tested--not-tested) before deploying.
+> **Status: preparing v0.1.** Local demo checkout and a free Cloudflare deployment have been tested. Real payments, real email and several other production paths have not. Read [Tested / not tested](#tested--not-tested) before deploying.
 
 ## What it does
 
@@ -46,7 +46,7 @@ These screenshots use minshop's demo catalog and the Classic design. Payment but
 
 ## Quick start: local
 
-Requirements: **Node 22.19 or newer on the Node 22 release line**, npm and a shell.
+Requirements: **Node 22.23.4 or newer on the Node 22 release line**, npm and a shell.
 
 ```sh
 git clone https://github.com/invoicepulse/storekit-mcp-oss.git
@@ -203,7 +203,7 @@ Full evidence and CPU measurements: [docs/research/free-plan-deploy.md](docs/res
 - First-time R2 activation on a new Cloudflare account, including whether it requests a payment card.
 - Production hardening or a safe sustained rate for traffic and maximum-size base64 uploads beyond the small, recorded free-plan checks.
 
-The [v0.1.0 release notes](docs/releases/v0.1.0.md) record the verified features, evidence and known limits.
+The v0.1 release notes are drafted at [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md). **The repository is still private and no release is published.**
 
 ## Development and detailed documentation
 

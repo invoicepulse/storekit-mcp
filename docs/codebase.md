@@ -11,7 +11,7 @@ recipes, and the traps.
 ## The loop (run this constantly)
 
 ```sh
-nvm use 22         # REQUIRED: Wrangler needs Node 22.19 or later
+nvm use 22         # REQUIRED: the locked Astro release needs Node 22.23.4 or later
 npm run verify     # complete storefront + D1 + MCP green/red gate
 ```
 
@@ -247,7 +247,7 @@ To swap/add a provider, write one adapter file + wire the factory:
 
 These cost afternoons. Most are in the README "Gotchas" section too.
 
-- **Node ≥ 22.19** (`nvm use 22`), which Wrangler 4.177 requires. Use Node 22 (the tested/supported release line).
+- **Node ≥ 22.23.4 on the Node 22 release line** (`nvm use 22`), which the locked Astro 7.5.4 release requires.
 - **Bare `<` / `<=` in an Astro `{expression}`** parses as a tag open → a
   misleading "Unable to assign attributes when using <> Fragment shorthand"
   error. Fix: flip operands (`0 >= x`), use `!==`, or compute the boolean in

@@ -33,7 +33,19 @@ The pre-update `npm audit --omit=dev --json` runs reported 17 vulnerable root pa
 - Astro's critical image-processing advisory does not match the configured Cloudflare passthrough image service, but a compatible Astro update is warranted.
 - Several remaining findings belong to development/build tooling, unused Node/Express adapters, OAuth client flows or other features this deployment does not enable. Build-only findings are not being forced away with unsupported major overrides.
 
-The maintainer approved compatible updates and focused retesting. Final versions, post-update audits and test results are recorded below when complete.
+The maintainer approved compatible updates and focused retesting. The release candidate uses Astro 7.5.4, markdown-it 15.0.3, Vitest 4.1.12, Agents 0.29.0, MCP SDK 1.32.1, MCP client/server 2.3.1 and Zod 4.6.6. Astro 7.5.4 raises the documented Node 22 minimum to 22.23.4; Task 8 used Node 22.24.0.
+
+The final production audits report **0 MCP vulnerabilities** and **6 root vulnerabilities** (2 high, 4 moderate), reduced from 14 and 17 respectively. The remaining root entries are Astro's build-time SVGO/css-select/css-what/domutils chain; no attacker-controlled runtime SVG optimization path exists. Npm offers no compatible complete cleanup, so no forced downgrade or out-of-range override was applied.
+
+The MCP server now limits structural tool input to 10,000 elements before Zod validation. Unit tests cover the accepted boundary, refusal above it and the base64 length for a 2.5 MiB decoded image. A separate built-Worker integration test uploads exactly 2.5 MiB through `upload_media` and reads back every byte; it passes through the Agents/MCP transport.
+
+## Final verification and reviews
+
+- `D1_TEST_PORT=8799 npm run verify` passed on the final dependency state: **93 unit-test files / 1,441 tests**, Astro diagnostics, design and demo checks, production build, D1 and MCP integration, checkout/order/refund/currency suites, Stripe-country checks and MCP deployment dry run.
+- The focused maximum-base64 MCP integration scenario passed, including byte-exact readback. The three input-limit unit tests also passed independently.
+- Claude Code 2.1.358 and Codex 0.180.0 each used `get_store_settings` against the updated built MCP Worker and returned `currency: usd`, `design: default`. These were local, authenticated smoke tests with synthetic data, not a repeat Cloudflare deployment.
+- Independent standards/spec reviews found launch-state wording, Node-minimum, base64-coverage and evidence-attribution issues; all were corrected. The re-review found no other concrete defect beyond two contributor Node references, which were then corrected.
+- The focused security review reported no qualifying new medium/high finding. Buyer/operator Durable Object separation, bearer enforcement and operator service-binding boundaries remain intact.
 
 ## Documentation, licence and privacy review
 
@@ -44,10 +56,9 @@ The maintainer approved compatible updates and focused retesting. Final versions
 
 ## Remaining launch sequence
 
-1. Complete dependency updates, focused reviews and verification; record exact results here.
-2. Merge the reviewed Task 9 pull request into the sanitized main branch.
-3. Recheck all advertised refs, PR metadata and exposed SHAs.
-4. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
-5. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
-6. Verify the README's anonymous clone/setup links, finalize the public security wording and release notes, and merge any final documentation transition.
-7. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state and public links.
+1. Merge the reviewed Task 9 pull request into the sanitized main branch.
+2. Recheck all advertised refs, PR metadata and exposed SHAs.
+3. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
+4. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
+5. Verify the README's anonymous clone/setup links, finalize the public security wording and release notes, and merge the final documentation transition.
+6. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state and public links.
