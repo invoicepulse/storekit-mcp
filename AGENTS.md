@@ -1,6 +1,6 @@
 # Storefront MCP toolkit
 
-An open-source online store that a merchant runs by talking to an AI assistant. Each merchant deploys their own copy into their own Cloudflare account and sells worldwide. It is built on [minshop](https://github.com/ddyy/minshop) (MIT) and goes further: more designs, switchable without a rebuild, and full store management over MCP. StoreKit MCP is the working name pending launch review.
+An open-source online store that a merchant runs by talking to an AI assistant. Each merchant deploys their own copy into their own Cloudflare account and sells worldwide. It is built on [minshop](https://github.com/ddyy/minshop) (MIT) and goes further: more designs, switchable without a rebuild, and full store management over MCP. StoreKit MCP is the confirmed v0.1 name.
 
 ## One orchestrator, one chat per task
 
@@ -22,7 +22,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Done |
 | 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Done |
 | 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Done |
-| 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Waiting |
+| 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -138,11 +138,17 @@ For the next chats:
 
 - **Task 8 evidence is in `docs/research/task8-fresh-deployment.md`.** Claude Code 2.1.358 and Codex 0.180.0 passed authenticated management and buyer flows on the final free-Cloudflare deployment. All 30 demo images, design/currency changes, a paid demo order and fulfillment passed; `npm run verify` passed with 92 files / 1,438 tests. The disposable resources were deleted and absence was verified.
 - **First-run production setup now requires `ADMIN_SETUP_TOKEN`.** Provisioning writes a mode-600 `.instances/<slug>.setup-token` file to keep for password resets. Existing Admin sessions and verified Access are unchanged. Teardown removes both Workers and verifies every resource absent, retaining recovery metadata on failure.
-- **Task 9 still owns launch-only gates:** historical GitHub email objects, dependency-audit triage, release approval and private vulnerability reporting. Stripe test payments/refunds/webhooks, first-time R2 activation, real email/other payment providers and the Deploy button remain untested.
+- **Task 9 completed the launch-only gates:** historical GitHub email objects, dependency-audit triage, release approval and private vulnerability reporting. Stripe test payments/refunds/webhooks, first-time R2 activation, real email/other payment providers and the Deploy button remain untested.
 
 ### Task 9: Public launch and v0.1 release
 
 After Task 8, confirm the name and review release notes, licences, security reporting and privacy. Resolve historical Gmail exposure including GitHub PR references before publication. Obtain explicit maintainer approval before making the repo public or publishing a release. Enable private vulnerability reporting once public, verify it and the public setup links, then publish the approved release.
+
+For the next chats:
+
+- **v0.1.0 is public:** https://github.com/invoicepulse/storekit-mcp-release/releases/tag/v0.1.0. Task 9 evidence is in `docs/research/task9-launch.md`; the release tag targets `3f778d2aa01dd69cfe04efeefa2b766c6295514a` and private vulnerability reporting is enabled.
+- **Keep the release repository PR-free until GitHub private-email behavior is verified.** Review in the private integration repository and fast-forward noreply commits, following `docs/adr/0004-keep-the-release-repository-free-of-pr-objects.md`. Never push `refs/t3/*`.
+- **Still untested:** real Stripe payments/refunds/webhooks, other payment providers, real email, first-time R2 activation, custom domains and the Deploy button. The six remaining root production-audit entries are build-time SVGO-chain findings; the MCP production audit is zero.
 
 ## Keep the maintainer posted
 

@@ -1,12 +1,12 @@
 # Task 9 public launch record
 
-Prepared on 29 December 2026. This record distinguishes verified launch gates from steps that still require maintainer approval or a public repository.
+Prepared and completed on 29 December 2026. This record covers the verified launch gates, maintainer approvals and publication results.
 
 ## Name and repository
 
 - The maintainer confirmed **StoreKit MCP** as the v0.1 launch name on 29 December 2026, after reviewing the potential confusion with Apple's StoreKit framework.
 - The maintainer approved a fresh sanitized repository rather than waiting for GitHub Support to purge cached objects and pull-request references.
-- The canonical launch repository is `https://github.com/invoicepulse/storekit-mcp-release`. It was created privately; making it public and publishing v0.1.0 are separate approval gates.
+- The canonical launch repository is `https://github.com/invoicepulse/storekit-mcp-release`. It was created privately and made public only after explicit approval; v0.1.0 was published after the remaining public checks.
 - The original repository remains private and untouched. Two superseded private candidates also remain unpublished at the maintainer's choice; review evidence is retained in the private integration repository.
 
 ## Historical personal-email remediation
@@ -55,13 +55,12 @@ The MCP server now limits structural tool input to 10,000 elements before Zod va
 - minshop's MIT credit and licence remain present. HyperUI, Heroicons, Feather, both bundled OFL fonts and all demo-image sources have notices and source records.
 - The release evidence now includes Task 8's final free-Cloudflare deployment, Claude Code 2.1.358 and Codex 0.180.0, all 30 demo images, a paid demo order and fulfillment. Real payment/email/provider and other untested paths remain disclosed.
 - `PRIVACY.md` records self-hosting data responsibilities and prohibits real merchant/customer data in public contributions. It is not presented as an individual merchant's privacy policy.
-- Clone commands target the canonical repository. Anonymous clone, policy and reporting-form checks remain pending while it is private.
+- Clone commands target the canonical repository. Anonymous clone, policy and reporting-form checks passed before release.
 
-## Remaining launch sequence
+## Publication result
 
-1. Push only the reviewed, sanitized commits to the release repository's `main`; recheck every advertised ref and exposed SHA.
-2. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
-3. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
-4. Fast-forward the final public security wording and release notes, then verify the README's anonymous clone/setup links.
-5. Repeat the full history, advertised-ref and exposed-SHA checks anonymously **before publishing the release**.
-6. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state and public links; recheck the exposed objects after publication as a final safeguard.
+- The maintainer explicitly approved both public visibility and the v0.1.0 release on 29 December 2026.
+- `https://github.com/invoicepulse/storekit-mcp-release` is public. GitHub's private-vulnerability-reporting API returned `enabled: true`; the public security policy returned HTTP 200 and the report form resolved to GitHub sign-in. No test advisory was submitted.
+- An anonymous clone succeeded with the README's `clone`/`cd` commands at release commit `3f778d2aa01dd69cfe04efeefa2b766c6295514a`. Its full history had zero Gmail metadata. Before tagging, only `main` was advertised; all five exposed SHAs returned HTTP 422 anonymously.
+- StoreKit MCP v0.1.0 was published at `3f778d2aa01dd69cfe04efeefa2b766c6295514a`: https://github.com/invoicepulse/storekit-mcp-release/releases/tag/v0.1.0. The release is non-draft, non-prerelease, its tag resolves to that commit, and its public page returns HTTP 200.
+- This closeout commit updates the task handover on `main` after the release; it does not move the v0.1.0 tag. The original and superseded private repositories were not made public.
