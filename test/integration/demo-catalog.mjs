@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { startBuiltWorker } from '../helpers/built-worker.mjs';
+import { startBuiltWorker, TEST_ADMIN_SETUP_TOKEN } from '../helpers/built-worker.mjs';
 import { createR2Storage } from '../../src/features/storage/r2.ts';
 
 // demo.ts imports its SQL the way Vite does, with ?raw. Node needs telling.
@@ -143,6 +143,7 @@ async function checkSetup(withDemo) {
       store_name: 'Demo Test Store',
       time_zone: 'UTC',
       admin_password: 'throwaway-integration-password',
+      setup_token: TEST_ADMIN_SETUP_TOKEN,
       currency: 'usd',
     };
     if (withDemo) fields.seed_demo = 'on';

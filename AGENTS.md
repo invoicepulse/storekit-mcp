@@ -21,7 +21,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 5 | Finish and get v0.1 ready to publish | After 2, 3 and 4 | Done |
 | 6 | Demo photos and descriptions | After 2, alongside 5 and 7 | Done |
 | 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Done |
-| 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Waiting |
+| 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Done |
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Waiting |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
@@ -133,6 +133,12 @@ For the next chats:
 ### Task 8: Fresh deployment and AI assistant testing
 
 After Tasks 5–7 merge, follow the final README from scratch on free Cloudflare. Stop if a card is required. Connect real AI clients and verify authenticated store management, design and currency changes, product images, storefront updates and a demo order. Check Task 7’s outstanding gaps. Report clients tested and any blockers, fix release blockers and retest before signing off.
+
+For the next chats:
+
+- **Task 8 evidence is in `docs/research/task8-fresh-deployment.md`.** Claude Code 2.1.358 and Codex 0.180.0 passed authenticated management and buyer flows on the final free-Cloudflare deployment. All 30 demo images, design/currency changes, a paid demo order and fulfillment passed; `npm run verify` passed with 92 files / 1,438 tests. The disposable resources were deleted and absence was verified.
+- **First-run production setup now requires `ADMIN_SETUP_TOKEN`.** Provisioning writes a mode-600 `.instances/<slug>.setup-token` file to keep for password resets. Existing Admin sessions and verified Access are unchanged. Teardown removes both Workers and verifies every resource absent, retaining recovery metadata on failure.
+- **Task 9 still owns launch-only gates:** historical GitHub email objects, dependency-audit triage, release approval and private vulnerability reporting. Stripe test payments/refunds/webhooks, first-time R2 activation, real email/other payment providers and the Deploy button remain untested.
 
 ### Task 9: Public launch and v0.1 release
 

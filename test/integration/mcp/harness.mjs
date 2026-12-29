@@ -11,7 +11,7 @@ import {
   unstable_getMiniflareWorkerOptions as workerOptions,
   unstable_splitSqlQuery as splitSql,
 } from 'wrangler';
-import { builtStorefront, migrate } from '../../helpers/built-worker.mjs';
+import { builtStorefront, migrate, TEST_ADMIN_SETUP_TOKEN } from '../../helpers/built-worker.mjs';
 
 // Runs the built storefront and the MCP Worker together, linked by the same service
 // binding production uses, on an empty database that lives only in memory. A tiny
@@ -184,7 +184,11 @@ export async function startStore() {
         method: 'POST',
         redirect: 'manual',
         headers: { 'content-type': 'application/x-www-form-urlencoded', origin: storeUrl },
-        body: 'time_zone=UTC&admin_password=integration-password',
+        body: new URLSearchParams({
+          time_zone: 'UTC',
+          admin_password: 'integration-password',
+          setup_token: TEST_ADMIN_SETUP_TOKEN,
+        }),
       });
       adminCookie = response.headers.get('set-cookie').split(';')[0];
       await sql("DELETE FROM settings WHERE key = 'time_zone'");

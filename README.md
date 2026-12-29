@@ -58,7 +58,7 @@ npm run dev
 
 Open **http://localhost:4321/** for the store and **http://localhost:4321/admin** for Admin. The first visit opens the setup wizard: choose the store name, time zone and currency and create the admin password. Local development bypasses the login gate, but a public deployment does not.
 
-`provision:local` builds the Worker, migrates the local D1 database and generates local `AUTH_SECRET` and `SECRETS_KEK` values in the gitignored `.dev.vars`. To add demo products before starting the dev server, run `npm run db:seed`. The demo payment rail creates orders without charging anyone.
+`provision:local` builds the Worker, migrates the local D1 database and generates local `AUTH_SECRET`, `SECRETS_KEK` and `ADMIN_SETUP_TOKEN` values in the gitignored `.dev.vars`. To add demo products before starting the dev server, run `npm run db:seed`. The demo payment rail creates orders without charging anyone. Local `astro dev` bypasses the login gate; production-mode `npm run preview` asks for the `ADMIN_SETUP_TOKEN` from `.dev.vars` on first-run setup.
 
 ## Quick start: Cloudflare free plan
 
@@ -78,11 +78,11 @@ npx wrangler login
 npm run provision:cf -- my-store
 ```
 
-The script creates the D1 database and two R2 buckets, applies migrations, builds and deploys the storefront Worker, and sets random `AUTH_SECRET` and `SECRETS_KEK` secrets. It prints the deployed address and saves the generated resource names and database id in `.instances/my-store.env`.
+The script creates the D1 database and two R2 buckets, applies migrations, builds and deploys the storefront Worker, and sets random `AUTH_SECRET`, `SECRETS_KEK` and `ADMIN_SETUP_TOKEN` secrets. It prints the deployed address and saves the generated resource names and database id in `.instances/my-store.env`. The first-run setup credential is written separately to the gitignored, mode-600 `.instances/my-store.setup-token` file; the script prints its path, not its value.
 
 **Keep the `<slug>-files` bucket private.** It holds paid digital deliverables. Never enable public `r2.dev` access or attach a public custom domain to that bucket. The separate `<slug>-images` bucket is for product and content images.
 
-Immediately open **`https://<your-storefront-host>/admin/setup`** and finish the wizard. **On a fresh public deployment, `/admin/setup` is open until an admin password is saved.** Set it promptly, or protect both `/admin` and `/api/admin` with Cloudflare Access before exposing the store. Payment, email and other provider keys are entered later in **Admin → Settings** and stored encrypted; they are not MCP configuration values.
+Immediately open **`https://<your-storefront-host>/admin/setup`**, paste the credential from **`.instances/my-store.setup-token`**, and finish the wizard. A fresh production setup refuses all writes without that credential unless verified Cloudflare Access is present. It is needed for first-run setup, not subsequent Admin logins. Keep the mode-600 file with the instance metadata for a future password reset; Worker secrets cannot be read back later. Teardown deletes this file. Payment, email and other provider keys are entered later in **Admin → Settings** and stored encrypted; they are not MCP configuration values.
 
 ### 2. Deploy the MCP Worker
 
@@ -118,6 +118,12 @@ If `.instances/my-store.env` is unavailable, use the storefront Worker name, D1 
 
 Wrangler prints the MCP Worker's address. Its MCP endpoint is **`https://<your-mcp-host>/mcp`**, not the Worker's root URL.
 
+### Remove a Cloudflare instance
+
+> **Irreversible:** this deletes the store, its database and its files.
+
+Empty the `<slug>-images` and `<slug>-files` buckets, then run `npm run destroy:cf -- <slug>` and enter the slug to confirm. Teardown deletes both the storefront and MCP Workers, D1, both buckets, session KV and the local setup-token file. If a Worker, Vectorize, D1, KV or bucket deletion fails, it exits unsuccessfully and leaves residual-resource metadata and the setup credential in `.instances/` instead of claiming complete cleanup.
+
 ## Connect an AI assistant
 
 Add a **streamable HTTP** MCP server at the `/mcp` endpoint. The generic configuration shape is:
@@ -135,7 +141,16 @@ Add a **streamable HTTP** MCP server at the `/mcp` endpoint. The generic configu
 }
 ```
 
-Client configuration fields vary; use the client's remote/streamable HTTP connector rather than a stdio command. Omit the entire `headers` object for buyer-only access. **No connection from a specific AI assistant app has been tested yet.**
+Client configuration fields vary; use the client's remote/streamable HTTP connector rather than a stdio command. Omit the entire `headers` object for buyer-only access. Task 8 tested **Claude Code 2.1.358** and **Codex 0.180.0** against the remote endpoint.
+
+For noninteractive **Codex `exec`**, pre-approve the two open-world image tools explicitly or Codex cancels their URL uploads before they reach the store:
+
+```toml
+mcp_servers.storekit.tools.add_product_image.approval_mode = "approve"
+mcp_servers.storekit.tools.upload_media.approval_mode = "approve"
+```
+
+Use that override only for a private operator server you intend to manage, not a public buyer client.
 
 | Tier | Authentication | Available tools |
 | --- | --- | --- |
@@ -176,6 +191,7 @@ Two input details matter:
 - **Local manual checks:** the store, Admin and demo checkout have been run with demo products. Fetching an image from a public URL through MCP was checked separately; the automated MCP tests do not download from the web.
 - **Free Cloudflare, 28 December 2026:** `provision:cf`, storefront setup, search, cart, demo checkout, Admin, and both tiers of the **earlier Task 4 MCP server** worked. Deployed JPY and KWD prices agreed across the storefront, API, demo order and MCP. The deployment used demo data, a `workers.dev` address and page caching off by default.
 - **Fresh README rehearsal, 29 December 2026:** a new storefront and the current MCP Worker deployed to the same free account. Remote protocol checks passed for buyer/operator isolation, design, currency and shipping rules, the product currency lock, public-URL upload and three 2.5 MiB base64 uploads. An MCP design switch changed an already-cached shopper page immediately. See [the rehearsal record](docs/research/task5-release-rehearsal.md).
+- **Final Task 8 rehearsal, 29 December 2026:** the credential-enabled store deployed from the README on free Cloudflare. Claude Code and Codex completed authenticated management and buyer flows; all 30 demo images, design/currency changes, public-URL upload, a paid demo order and fulfillment were independently verified. First-run credential refusal and absence-aware teardown also passed. See [the Task 8 evidence](docs/research/task8-fresh-deployment.md).
 - **Design switching:** all six designs were checked in the built store without a rebuild. Cloudflare tests with page caching enabled confirmed that both Admin and MCP design switches cleared cached pages immediately.
 - **Free-plan limits:** the sample deployment completed load checks without a Worker CPU-limit shutdown, but many page types occasionally exceeded 10 ms CPU and Admin settings/login exceeded it more often. One maximum-size base64 upload measured **60 ms CPU**; other large-upload events were not delivered by the tail. Do not assume repeated maximum-size uploads fit the free plan.
 
@@ -184,7 +200,6 @@ Full evidence and CPU measurements: [docs/research/free-plan-deploy.md](docs/res
 ### Not tested yet
 
 - Real Stripe, Lightning or OpenNode payments; real email delivery; a custom domain; and the Deploy to Cloudflare button.
-- Connecting a specific AI assistant app to the remote MCP endpoint.
 - First-time R2 activation on a new Cloudflare account, including whether it requests a payment card.
 - Production hardening or a safe sustained rate for traffic and maximum-size base64 uploads beyond the small, recorded free-plan checks.
 

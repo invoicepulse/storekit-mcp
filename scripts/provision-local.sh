@@ -12,8 +12,8 @@
 #   --seed:     load ./seed.sql after migrating.
 #   --no-build: skip `astro build` (reuse the existing dist/ — faster reruns).
 #
-# Auto-generates SECRETS_KEK + AUTH_SECRET into .dev.vars if missing (idempotent),
-# so the encrypted key vault and admin sessions work locally with no manual setup.
+# Auto-generates SECRETS_KEK + AUTH_SECRET + ADMIN_SETUP_TOKEN into .dev.vars if missing
+# (idempotent), so the encrypted key vault, admin sessions and first-run gate work locally.
 # Reset this repo's local data with:  npm run destroy:local
 set -euo pipefail
 
@@ -34,9 +34,9 @@ W="npx --yes wrangler"
 GEN="dist/server/wrangler.json"        # adapter-generated config (has main + bindings)
 
 # Locally there's no Worker secret store — secrets come from .dev.vars. Generate the
-# two the store needs (SECRETS_KEK encrypts the D1 key vault; AUTH_SECRET signs admin
-# + customer sessions) if they're not already set. Idempotent: never overwrites an
-# existing value. .dev.vars is gitignored, so these stay on your machine.
+# three the store needs (SECRETS_KEK encrypts the D1 key vault; AUTH_SECRET signs admin
+# + customer sessions; ADMIN_SETUP_TOKEN protects a production-mode first-run save).
+# Idempotent: never overwrites an existing value. .dev.vars is gitignored.
 ensure_devvar() {
   local name="$1"
   [[ -f .dev.vars ]] || : > .dev.vars
@@ -49,6 +49,8 @@ ensure_devvar() {
 echo "▸ Ensuring local secrets in .dev.vars…"
 ensure_devvar SECRETS_KEK
 ensure_devvar AUTH_SECRET
+ensure_devvar ADMIN_SETUP_TOKEN
+chmod 600 .dev.vars
 
 if [[ "$BUILD" == "1" || ! -f "$GEN" ]]; then
   echo "▸ [1/2] Building (astro build)…"
@@ -75,6 +77,7 @@ cat <<EOF
     npm run preview                 # add -- --port N for a custom port
 
   Then: http://localhost:8787/   ·   admin http://localhost:8787/admin/setup
+  First-run setup credential: read ADMIN_SETUP_TOKEN from .dev.vars
   Reset local data:  npm run destroy:local
   Another store:     copy this repo to another directory and run provision:local there
 EOF

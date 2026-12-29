@@ -45,10 +45,10 @@ import { isForbiddenFormOrigin } from './features/auth/formOrigin';
  *      both, an assertion is rejected (403) rather than trusted — a bare header is
  *      forgeable at the public origin, so trust-on-presence is a bypass.
  *   4. BOOTSTRAP (first run): no password yet and no Access → the setup wizard
- *      (`/admin/setup`) is OPEN so the operator can create the password; the rest
- *      of /admin bounces there. The wizard auto-logs-you-in on save, which trips
- *      step 2 and closes the window. Set the password promptly, or front /admin
- *      with Access, on a public deploy.
+ *      (`/admin/setup`) is reachable so the operator can create the password; the
+ *      rest of /admin bounces there. Production saves require ADMIN_SETUP_TOKEN
+ *      in the POST body, checked before any write. The wizard auto-logs-you-in on
+ *      save, which trips step 2 and closes bootstrap.
  *
  * Cloudflare Access is the recommended production protection (edge SSO/MFA); the
  * wizard-set password is the built-in alternative. See README → Admin auth. JWT
@@ -210,11 +210,14 @@ async function gate(context: APIContext, next: MiddlewareNext): Promise<Response
   }
 
   // 4. Bootstrap (first run): no admin password and no Access configuration. The
-  //    setup wizard is open so the operator can create the password — which trips
-  //    step 2 and locks the door. Everything else under /admin bounces to setup;
-  //    admin APIs get 401. (Set the password promptly, or front /admin with
-  //    Cloudflare Access, to close this window. See README → Admin auth.)
-  if (path === '/admin/setup') return next();
+  //    setup wizard is reachable, but its POST requires ADMIN_SETUP_TOKEN before
+  //    any write. Everything else under /admin bounces to setup; admin APIs get 401.
+  if (path === '/admin/setup') {
+    // Preserve the gate-time decision. If another request saves a password before
+    // the page reads D1, this request must still prove the deployment credential.
+    context.locals.adminBootstrap = true;
+    return next();
+  }
   if (path.startsWith('/api/')) {
     return new Response('Admin not set up yet — complete /admin/setup first.', { status: 401 });
   }

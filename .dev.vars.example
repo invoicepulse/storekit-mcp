@@ -1,24 +1,23 @@
 # Copy to .dev.vars (gitignored) and fill in. Locally only this file is read; in
 # production set each value with `wrangler secret put <NAME>`.
 #
-# Nothing here is REQUIRED to boot — the store runs with the always-on demo
-# checkout, and the ADMIN PASSWORD is set in the first-run setup wizard
-# (/admin/setup), stored hashed in D1.
+# Nothing here is required merely to boot the Worker, but all THREE secrets below are
+# required to finish production setup without Cloudflare Access. The ADMIN PASSWORD is
+# set in the setup wizard and stored hashed in D1; ADMIN_SETUP_TOKEN proves that the
+# person completing that wizard deployed the store. It is not a provider key.
 #
-# There are only TWO Worker secrets. EVERY provider key (Stripe, OpenNode,
-# Lightning, Resend, Turnstile) and its config (default rail, Lightning node URLs,
-# email from-address, etc.) is set in the admin dashboard — keys encrypted in the
-# D1 vault, config in D1 settings. No provider env vars.
+# EVERY provider key (Stripe, OpenNode, Lightning, Resend, Turnstile) and its config
+# (default rail, Lightning node URLs, email from-address, etc.) is set in the admin
+# dashboard — keys encrypted in the D1 vault, config in D1 settings. No provider env vars.
 #
-# `npm run provision:local` generates both of these into .dev.vars automatically,
+# `npm run provision:local` generates all three into .dev.vars automatically,
 # so you usually don't edit this file by hand.
 
 # ── One-click deploy hint (this is a visible LABEL, not a real secret) ──
-# SECRETS_KEK and AUTH_SECRET below are MASKED, *required* fields in the "Deploy to
-# Cloudflare" button, so any hint on them is hidden. This first entry's NAME shows a
-# visible instruction above them for what value to use; its own value is unused (and
-# keeps this field from being marked required). Locally, ignore it.
-USE_A_LONG_RANDOM_STRING_FOR_SECRETS_KEK_AND_AUTH_SECRET=unused
+# The three secrets below are MASKED, *required* fields in the "Deploy to Cloudflare"
+# button, so any hint on them is hidden. This first entry's NAME shows a visible
+# instruction above them; its own value is unused. Locally, ignore it.
+USE_A_DIFFERENT_LONG_RANDOM_STRING_FOR_EACH_SECRET=unused
 
 # Key-encryption key for the D1 payment-key vault. Left EMPTY on purpose: the deploy
 # form then shows a *required* field you must fill (no hidden default to accept), and
@@ -30,6 +29,12 @@ SECRETS_KEK=
 # same reason — a required field, not a silent default. Use a DIFFERENT long random
 # string from SECRETS_KEK.
 AUTH_SECRET=
+
+# Merchant-only credential for the first-run setup POST and for password resets.
+# Empty for the same required-field behavior. Use a THIRD long random string, distinct
+# from both values above. Generate with: openssl rand -hex 32
+# Keep a private local copy for password resets; Worker secrets cannot be read back.
+ADMIN_SETUP_TOKEN=
 
 # Cloudflare Email Sending binding (optional) — only when using the 'cloudflare'
 # email provider (Workers Paid plan + an onboarded sender domain). Declared in

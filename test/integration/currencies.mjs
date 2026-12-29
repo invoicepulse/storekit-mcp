@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { startBuiltWorker } from '../helpers/built-worker.mjs';
+import { startBuiltWorker, TEST_ADMIN_SETUP_TOKEN } from '../helpers/built-worker.mjs';
 
 // One store per currency, driven over HTTP against the built Worker: set it up, price a
 // product in Admin, read the price back everywhere a shopper sees it, then pay. Stripe is
@@ -150,7 +150,8 @@ async function runStore(store) {
   try {
     await check('the setup wizard saves the currency', async () => {
       const res = await post('/admin/setup', {
-        store_name: 'Test Store', time_zone: 'UTC', admin_password: 'throwaway-password', currency: store.code,
+        store_name: 'Test Store', time_zone: 'UTC', admin_password: 'throwaway-password',
+        setup_token: TEST_ADMIN_SETUP_TOKEN, currency: store.code,
       });
       assert.equal(res.status, 303, await res.text());
       cookie = (res.headers.get('set-cookie') ?? '').split(';')[0];
@@ -370,7 +371,8 @@ async function runDemoOrderStore() {
   try {
     await check('a visitor\'s demo order does not lock the currency for good', async () => {
       const setup = await post('/admin/setup', {
-        store_name: 'Test Store', time_zone: 'UTC', admin_password: 'throwaway-password', currency: 'usd', seed_demo: 'on',
+        store_name: 'Test Store', time_zone: 'UTC', admin_password: 'throwaway-password',
+        setup_token: TEST_ADMIN_SETUP_TOKEN, currency: 'usd', seed_demo: 'on',
       });
       const checkout = await send('/api/checkout', {
         method: 'POST',

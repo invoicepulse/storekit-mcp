@@ -33,6 +33,8 @@ type CloudflareRuntime = import('@astrojs/cloudflare').Runtime;
 declare namespace App {
   interface Locals extends CloudflareRuntime {
     adminEmail?: string;
+    /** Set only when middleware admits a request through first-run bootstrap. */
+    adminBootstrap?: true;
     /** Runtime settings overlay (store name etc.), loaded once per request. */
     settings?: import('./features/settings/db').StoreSettings;
     /** Resolved header/footer navigation, batched with settings so uncached
@@ -83,8 +85,9 @@ declare namespace Cloudflare {
     CANONICAL_ORIGIN?: string;
     // Admin auth (src/middleware.ts): the password is set in the first-run setup
     // wizard and stored as a PBKDF2 hash in D1 — there is no ADMIN_PASSWORD env var.
-    // Until one is set the wizard is reachable to create it (bootstrap); Cloudflare
-    // Access is the recommended production protection.
+    // A fresh production save also requires this deployment-generated setup credential;
+    // verified Cloudflare Access is the alternative. Existing-password logins do not use it.
+    ADMIN_SETUP_TOKEN?: string;
     // Required together to enable fail-closed Cloudflare Access mode
     // (src/middleware.ts + src/features/auth/access.ts).
     // Non-secret — set both in wrangler.jsonc `vars` to enable forge-proof checks.
@@ -97,8 +100,8 @@ declare namespace Cloudflare {
     // ALL provider keys (Stripe, OpenNode, Lightning, Resend, Turnstile) and their
     // config (default rail, Lightning backend + node URLs) are set in the admin
     // dashboard now — keys in the encrypted D1 vault, config in D1 settings.
-    // There are NO provider env vars; two Worker secrets are required below and
-    // the cache-purge secret between them is optional.
+    // There are NO provider env vars; three Worker secrets are required below and
+    // the cache-purge secret is optional.
     //
     // Customer accounts (config.features.accounts) + admin sessions: signs the
     // magic-link login token + session cookies (HMAC). Set via wrangler secret;
