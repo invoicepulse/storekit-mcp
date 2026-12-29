@@ -13,7 +13,7 @@ Prepared on 29 December 2026. This record distinguishes verified launch gates fr
 
 Read-only checks of the original repository confirmed that the three old merge commits recorded in `task5-review.md` remained retrievable through GitHub's commit APIs and hidden PR metadata. The scan also found Gmail author metadata on the later PR #20 merge, `f90749300a59e43912e45b430bf5581da9f8ddae`. No email value is reproduced here.
 
-For the fresh history, that PR #20 merge was replaced by `c9aa7e400c183cbf37a063a976a59f1bbf8f5813`, with the same tree, parents and message but an approved noreply identity. No product source or documentation content changed in that replacement. The resulting 70-commit history contains zero commits with Gmail author or committer metadata; the three Task 9 commits also use noreply identities.
+For the fresh history, that PR #20 merge was replaced by `c9aa7e400c183cbf37a063a976a59f1bbf8f5813`, with the same tree, parents and message but an approved noreply identity. No product source or documentation content changed in that replacement. The resulting 70-commit base history contains zero commits with Gmail author or committer metadata; all Task 9 commits also use noreply identities.
 
 GitHub's automatic test merge for the first integration-repository PR, `e8e4aa6581bb2f790cef06961156cec04f7787ed`, independently acquired Gmail author metadata. Fast-forward merging removed the advertised test-merge ref but not direct API access to the object. The release repository therefore has no PRs: review stays in the private integration repository and only reviewed noreply commits are fast-forwarded to release. See `docs/adr/0004-keep-the-release-repository-free-of-pr-objects.md`.
 
@@ -63,4 +63,5 @@ The MCP server now limits structural tool input to 10,000 elements before Zod va
 2. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
 3. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
 4. Fast-forward the final public security wording and release notes, then verify the README's anonymous clone/setup links.
-5. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state, public links and all exposed SHAs anonymously.
+5. Repeat the full history, advertised-ref and exposed-SHA checks anonymously **before publishing the release**.
+6. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state and public links; recheck the exposed objects after publication as a final safeguard.
