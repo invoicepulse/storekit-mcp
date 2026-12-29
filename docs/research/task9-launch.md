@@ -6,21 +6,24 @@ Prepared on 29 December 2026. This record distinguishes verified launch gates fr
 
 - The maintainer confirmed **StoreKit MCP** as the v0.1 launch name on 29 December 2026, after reviewing the potential confusion with Apple's StoreKit framework.
 - The maintainer approved a fresh sanitized repository rather than waiting for GitHub Support to purge cached objects and pull-request references.
-- The canonical launch repository is `https://github.com/invoicepulse/storekit-mcp-oss`. It was created privately; making it public and publishing v0.1.0 are separate approval gates.
-- The original repository remains private and untouched. A superseded private candidate also remains unpublished at the maintainer's choice.
+- The canonical launch repository is `https://github.com/invoicepulse/storekit-mcp-release`. It was created privately; making it public and publishing v0.1.0 are separate approval gates.
+- The original repository remains private and untouched. Two superseded private candidates also remain unpublished at the maintainer's choice; review evidence is retained in the private integration repository.
 
 ## Historical personal-email remediation
 
 Read-only checks of the original repository confirmed that the three old merge commits recorded in `task5-review.md` remained retrievable through GitHub's commit APIs and hidden PR metadata. The scan also found Gmail author metadata on the later PR #20 merge, `f90749300a59e43912e45b430bf5581da9f8ddae`. No email value is reproduced here.
 
-For the fresh repository only, that PR #20 merge was replaced by `c9aa7e400c183cbf37a063a976a59f1bbf8f5813`, with the same tree, parents and message but an approved noreply identity. No product source or documentation content changed in that replacement. The resulting 70-commit history contains zero commits with Gmail author or committer metadata.
+For the fresh history, that PR #20 merge was replaced by `c9aa7e400c183cbf37a063a976a59f1bbf8f5813`, with the same tree, parents and message but an approved noreply identity. No product source or documentation content changed in that replacement. The resulting 70-commit history contains zero commits with Gmail author or committer metadata; the three Task 9 commits also use noreply identities.
 
-Only the sanitized `main` and `task/9-public-launch` heads were pushed to the canonical repository. No tags, releases, local `refs/t3/*` checkpoints or old PR refs were pushed. Authenticated GitHub API checks returned absent for all four exposed SHAs:
+GitHub's automatic test merge for the first integration-repository PR, `e8e4aa6581bb2f790cef06961156cec04f7787ed`, independently acquired Gmail author metadata. Fast-forward merging removed the advertised test-merge ref but not direct API access to the object. The release repository therefore has no PRs: review stays in the private integration repository and only reviewed noreply commits are fast-forwarded to release. See `docs/adr/0004-keep-the-release-repository-free-of-pr-objects.md`.
+
+Only the sanitized `main` head is pushed to the canonical repository. No task branches, tags, releases, local `refs/t3/*` checkpoints or PR refs are pushed there. Authenticated GitHub API checks must return absent for all five exposed SHAs:
 
 - `e94c0dd468e48bc53a66ccfe7cd12b14c52b2eea`
 - `6db11493b380d4a174505c1376cf90446f237ef1`
 - `edd0c41f739c7b72e32b973f0f0d8a3e357480c6`
 - `f90749300a59e43912e45b430bf5581da9f8ddae`
+- `e8e4aa6581bb2f790cef06961156cec04f7787ed`
 
 Repeat the history and direct-object checks on the final heads immediately before publication, then repeat them anonymously before publishing the release.
 
@@ -56,9 +59,8 @@ The MCP server now limits structural tool input to 10,000 elements before Zod va
 
 ## Remaining launch sequence
 
-1. Merge the reviewed Task 9 pull request into the sanitized main branch.
-2. Recheck all advertised refs, PR metadata and exposed SHAs.
-3. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
-4. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
-5. Verify the README's anonymous clone/setup links, finalize the public security wording and release notes, and merge the final documentation transition.
-6. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state and public links.
+1. Push only the reviewed, sanitized commits to the release repository's `main`; recheck every advertised ref and exposed SHA.
+2. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
+3. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
+4. Fast-forward the final public security wording and release notes, then verify the README's anonymous clone/setup links.
+5. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state, public links and all exposed SHAs anonymously.
