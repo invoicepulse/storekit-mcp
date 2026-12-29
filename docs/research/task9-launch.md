@@ -1,0 +1,53 @@
+# Task 9 public launch record
+
+Prepared on 29 December 2026. This record distinguishes verified launch gates from steps that still require maintainer approval or a public repository.
+
+## Name and repository
+
+- The maintainer confirmed **StoreKit MCP** as the v0.1 launch name on 29 December 2026, after reviewing the potential confusion with Apple's StoreKit framework.
+- The maintainer approved a fresh sanitized repository rather than waiting for GitHub Support to purge cached objects and pull-request references.
+- The canonical launch repository is `https://github.com/invoicepulse/storekit-mcp-oss`. It was created privately; making it public and publishing v0.1.0 are separate approval gates.
+- The original repository remains private and untouched. A superseded private candidate also remains unpublished at the maintainer's choice.
+
+## Historical personal-email remediation
+
+Read-only checks of the original repository confirmed that the three old merge commits recorded in `task5-review.md` remained retrievable through GitHub's commit APIs and hidden PR metadata. The scan also found Gmail author metadata on the later PR #20 merge, `f90749300a59e43912e45b430bf5581da9f8ddae`. No email value is reproduced here.
+
+For the fresh repository only, that PR #20 merge was replaced by `c9aa7e400c183cbf37a063a976a59f1bbf8f5813`, with the same tree, parents and message but an approved noreply identity. No product source or documentation content changed in that replacement. The resulting 70-commit history contains zero commits with Gmail author or committer metadata.
+
+Only the sanitized `main` and `task/9-public-launch` heads were pushed to the canonical repository. No tags, releases, local `refs/t3/*` checkpoints or old PR refs were pushed. Authenticated GitHub API checks returned absent for all four exposed SHAs:
+
+- `e94c0dd468e48bc53a66ccfe7cd12b14c52b2eea`
+- `6db11493b380d4a174505c1376cf90446f237ef1`
+- `edd0c41f739c7b72e32b973f0f0d8a3e357480c6`
+- `f90749300a59e43912e45b430bf5581da9f8ddae`
+
+Repeat the history and direct-object checks on the final heads immediately before publication, then repeat them anonymously before publishing the release.
+
+## Production dependency triage
+
+The pre-update `npm audit --omit=dev --json` runs reported 17 vulnerable root package entries and 14 in `mcp/`; these headline totals are not counts of confirmed exploitable paths. Static source and lockfile triage found:
+
+- Public MCP request-body/batch and validation denial-of-service findings requiring patched Agents/MCP SDK/Zod versions and an explicitly enabled tool-input element limit.
+- Two applicable `markdown-it` privileged-content parsing paths; smartquotes and inline-HTML paths are disabled in this store.
+- Astro's critical image-processing advisory does not match the configured Cloudflare passthrough image service, but a compatible Astro update is warranted.
+- Several remaining findings belong to development/build tooling, unused Node/Express adapters, OAuth client flows or other features this deployment does not enable. Build-only findings are not being forced away with unsupported major overrides.
+
+The maintainer approved compatible updates and focused retesting. Final versions, post-update audits and test results are recorded below when complete.
+
+## Documentation, licence and privacy review
+
+- minshop's MIT credit and licence remain present. HyperUI, Heroicons, Feather, both bundled OFL fonts and all demo-image sources have notices and source records.
+- The release evidence now includes Task 8's final free-Cloudflare deployment, Claude Code 2.1.358 and Codex 0.180.0, all 30 demo images, a paid demo order and fulfillment. Real payment/email/provider and other untested paths remain disclosed.
+- `PRIVACY.md` records self-hosting data responsibilities and prohibits real merchant/customer data in public contributions. It is not presented as an individual merchant's privacy policy.
+- Clone commands target the canonical repository. Anonymous clone, policy and reporting-form checks remain pending while it is private.
+
+## Remaining launch sequence
+
+1. Complete dependency updates, focused reviews and verification; record exact results here.
+2. Merge the reviewed Task 9 pull request into the sanitized main branch.
+3. Recheck all advertised refs, PR metadata and exposed SHAs.
+4. Obtain explicit maintainer approval to make the canonical repository public and publish v0.1.0.
+5. Make the repository public; enable private vulnerability reporting and verify the API and reporting/policy pages without submitting a test advisory.
+6. Verify the README's anonymous clone/setup links, finalize the public security wording and release notes, and merge any final documentation transition.
+7. Publish the approved v0.1.0 release at the reviewed final main SHA, then verify the tag, release state and public links.

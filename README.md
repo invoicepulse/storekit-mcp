@@ -6,7 +6,7 @@
 
 **Built on [minshop](https://github.com/ddyy/minshop) by Daniel Yang (MIT).** The storefront, Admin and original MCP server are built from minshop's code, imported at the commit recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). StoreKit MCP adds runtime-switchable designs, runtime currency selection and broader store-management tools. Please retain minshop's licence and credit when reusing this project.
 
-> **Status: preparing v0.1.** Local demo checkout and a free Cloudflare deployment have been tested. Real payments, real email and several other production paths have not. Read [Tested / not tested](#tested--not-tested) before deploying.
+> **Status: v0.1.0.** Local demo checkout and a free Cloudflare deployment have been tested. Real payments, real email and several other production paths have not. Read [Tested / not tested](#tested--not-tested) before deploying.
 
 ## What it does
 
@@ -49,8 +49,8 @@ These screenshots use minshop's demo catalog and the Classic design. Payment but
 Requirements: **Node 22.19 or newer on the Node 22 release line**, npm and a shell.
 
 ```sh
-git clone https://github.com/invoicepulse/storekit-mcp.git
-cd storekit-mcp
+git clone https://github.com/invoicepulse/storekit-mcp-oss.git
+cd storekit-mcp-oss
 npm ci
 npm run provision:local
 npm run dev
@@ -71,8 +71,8 @@ The shortest current path is the provisioning script below, not the untested Dep
 Use a unique lowercase slug; `my-store` is only an example.
 
 ```sh
-git clone https://github.com/invoicepulse/storekit-mcp.git
-cd storekit-mcp
+git clone https://github.com/invoicepulse/storekit-mcp-oss.git
+cd storekit-mcp-oss
 npm ci
 npx wrangler login
 npm run provision:cf -- my-store
@@ -203,7 +203,7 @@ Full evidence and CPU measurements: [docs/research/free-plan-deploy.md](docs/res
 - First-time R2 activation on a new Cloudflare account, including whether it requests a payment card.
 - Production hardening or a safe sustained rate for traffic and maximum-size base64 uploads beyond the small, recorded free-plan checks.
 
-The v0.1 release notes are drafted at [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md). **The repository is still private and no release is published.**
+The [v0.1.0 release notes](docs/releases/v0.1.0.md) record the verified features, evidence and known limits.
 
 ## Development and detailed documentation
 
@@ -225,3 +225,4 @@ The D1 integration check normally needs port 8791 free; set `D1_TEST_PORT` to an
 - [minshop's documentation](https://github.com/ddyy/minshop#readme) — inherited provider setup and implementation background. Provider-specific instructions there are not evidence that StoreKit MCP has retested those integrations.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — reused-code sources and licence notices.
 - [SECURITY.md](SECURITY.md) — security policy and reporting.
+- [PRIVACY.md](PRIVACY.md) — self-hosting data responsibilities and contribution privacy.

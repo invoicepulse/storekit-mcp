@@ -5,11 +5,11 @@ security reports get priority over everything else.
 
 ## Reporting a vulnerability
 
-Private reporting is not switched on while this repository is private. For the
-public launch, the maintainer will make the repository public, then switch on
-GitHub private vulnerability reporting and check that **Security → Report a
-vulnerability** works before publishing v0.1. Until then, do not open a public
-issue or include exploit details in a pull request.
+Use GitHub's private vulnerability reporting: open **Security → Report a
+vulnerability**, or go directly to
+https://github.com/invoicepulse/storekit-mcp-oss/security/advisories/new.
+This sends a private report to the maintainer. Do not open a public issue or
+include exploit details in a pull request.
 
 Include a description, steps to reproduce, and the impact you believe it has.
 Please don't open a public issue for anything exploitable, and don't test
@@ -21,7 +21,7 @@ problem is in minshop too, please also
 
 ## Supported versions
 
-The `main` branch and, once published, v0.1. There are no published releases yet.
+The `main` branch and v0.1.
 
 ## Scope notes
 
