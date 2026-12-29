@@ -21,6 +21,18 @@ export default async function images({ call, refuse, page, sql, storeUrl, check 
     assert.deepEqual(await bytesAt(red.url), { status: 200, type: 'image/png', body: RED });
   });
 
+  await check('a maximum-size base64 image passes through the MCP transport unchanged', async () => {
+    const png = Buffer.from(RED, 'base64');
+    const maximum = Buffer.concat([png, Buffer.alloc(2.5 * 1024 * 1024 - png.length)]);
+    const uploaded = await call('upload_media', { data_base64: maximum.toString('base64'), filename: 'maximum.png' });
+    assert.deepEqual(await bytesAt(uploaded.url), {
+      status: 200,
+      type: 'image/png',
+      body: maximum.toString('base64'),
+    });
+    await call('delete_media', { id: uploaded.id });
+  });
+
   await check('photos show on the product page, the first one as the main one', async () => {
     await call('add_product_image', { product_id: mug.id, media_id: red.id, alt: 'The mug from the front' });
     const added = await call('add_product_image', { product_id: 'blue-mug', data_base64: BLUE, filename: 'side.png' });

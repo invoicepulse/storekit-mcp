@@ -1,6 +1,6 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpAgent } from 'agents/mcp';
 import { secureEqual } from './auth';
+import { newServer } from './server';
 import { registerCategoryTools } from './tools/categories';
 import { registerImageTools } from './tools/images';
 import { registerMenuTools } from './tools/menus';
@@ -10,8 +10,6 @@ import { registerProductTools } from './tools/products';
 import { registerSettingsTools } from './tools/settings';
 import { registerShippingTools } from './tools/shipping';
 import { registerShopTools } from './tools/shop';
-
-const newServer = () => new McpServer({ name: 'minshop', version: '2.1.0' });
 
 /**
  * minshop MCP server: lets an assistant shop the store, or run it.
