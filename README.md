@@ -141,7 +141,16 @@ Add a **streamable HTTP** MCP server at the `/mcp` endpoint. The generic configu
 }
 ```
 
-Client configuration fields vary; use the client's remote/streamable HTTP connector rather than a stdio command. Omit the entire `headers` object for buyer-only access. **No connection from a specific AI assistant app has been tested yet.**
+Client configuration fields vary; use the client's remote/streamable HTTP connector rather than a stdio command. Omit the entire `headers` object for buyer-only access. Task 8 tested **Claude Code 2.1.358** and **Codex 0.180.0** against the remote endpoint.
+
+For noninteractive **Codex `exec`**, pre-approve the two open-world image tools explicitly or Codex cancels their URL uploads before they reach the store:
+
+```toml
+mcp_servers.storekit.tools.add_product_image.approval_mode = "approve"
+mcp_servers.storekit.tools.upload_media.approval_mode = "approve"
+```
+
+Use that override only for a private operator server you intend to manage, not a public buyer client.
 
 | Tier | Authentication | Available tools |
 | --- | --- | --- |
@@ -182,6 +191,7 @@ Two input details matter:
 - **Local manual checks:** the store, Admin and demo checkout have been run with demo products. Fetching an image from a public URL through MCP was checked separately; the automated MCP tests do not download from the web.
 - **Free Cloudflare, 28 December 2026:** `provision:cf`, storefront setup, search, cart, demo checkout, Admin, and both tiers of the **earlier Task 4 MCP server** worked. Deployed JPY and KWD prices agreed across the storefront, API, demo order and MCP. The deployment used demo data, a `workers.dev` address and page caching off by default.
 - **Fresh README rehearsal, 29 December 2026:** a new storefront and the current MCP Worker deployed to the same free account. Remote protocol checks passed for buyer/operator isolation, design, currency and shipping rules, the product currency lock, public-URL upload and three 2.5 MiB base64 uploads. An MCP design switch changed an already-cached shopper page immediately. See [the rehearsal record](docs/research/task5-release-rehearsal.md).
+- **Final Task 8 rehearsal, 29 December 2026:** the credential-enabled store deployed from the README on free Cloudflare. Claude Code and Codex completed authenticated management and buyer flows; all 30 demo images, design/currency changes, public-URL upload, a paid demo order and fulfillment were independently verified. First-run credential refusal and absence-aware teardown also passed. See [the Task 8 evidence](docs/research/task8-fresh-deployment.md).
 - **Design switching:** all six designs were checked in the built store without a rebuild. Cloudflare tests with page caching enabled confirmed that both Admin and MCP design switches cleared cached pages immediately.
 - **Free-plan limits:** the sample deployment completed load checks without a Worker CPU-limit shutdown, but many page types occasionally exceeded 10 ms CPU and Admin settings/login exceeded it more often. One maximum-size base64 upload measured **60 ms CPU**; other large-upload events were not delivered by the tail. Do not assume repeated maximum-size uploads fit the free plan.
 
@@ -190,7 +200,6 @@ Full evidence and CPU measurements: [docs/research/free-plan-deploy.md](docs/res
 ### Not tested yet
 
 - Real Stripe, Lightning or OpenNode payments; real email delivery; a custom domain; and the Deploy to Cloudflare button.
-- Connecting a specific AI assistant app to the remote MCP endpoint.
 - First-time R2 activation on a new Cloudflare account, including whether it requests a payment card.
 - Production hardening or a safe sustained rate for traffic and maximum-size base64 uploads beyond the small, recorded free-plan checks.
 
