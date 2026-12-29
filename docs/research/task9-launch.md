@@ -17,7 +17,7 @@ For the fresh history, that PR #20 merge was replaced by `c9aa7e400c183cbf37a063
 
 GitHub's automatic test merge for the first integration-repository PR, `e8e4aa6581bb2f790cef06961156cec04f7787ed`, independently acquired Gmail author metadata. Fast-forward merging removed the advertised test-merge ref but not direct API access to the object. The release repository therefore has no PRs: review stays in the private integration repository and only reviewed noreply commits are fast-forwarded to release. See `docs/adr/0004-keep-the-release-repository-free-of-pr-objects.md`.
 
-Only the sanitized `main` head is pushed to the canonical repository. No task branches, tags, releases, local `refs/t3/*` checkpoints or PR refs are pushed there. Authenticated GitHub API checks must return absent for all five exposed SHAs:
+Only the sanitized `main` head is pushed to the canonical repository. No task branches, tags, releases, local `refs/t3/*` checkpoints or PR refs are pushed there. Authenticated GitHub API checks returned absent for all five exposed SHAs:
 
 - `e94c0dd468e48bc53a66ccfe7cd12b14c52b2eea`
 - `6db11493b380d4a174505c1376cf90446f237ef1`
