@@ -1,42 +1,50 @@
 # Contributing
 
-Thanks for wanting to help. Small, focused PRs land fast here; big surprise PRs
-usually stall. This page covers the mechanics. [docs/codebase.md](docs/codebase.md) is
-the deeper map of the codebase: the architecture, the recipes, and the traps. Read
-it before editing anything non-trivial.
+Bug reports, documentation fixes, accessibility improvements, storefront
+designs, and MCP fixes are welcome. If you are new to the project, start with an
+[open issue](https://github.com/invoicepulse/storekit-mcp/issues) or try the
+[local quick start](README.md#quick-start-local) and improve a step you found
+unclear.
 
-## Setup
+## Set up a local store
 
-Node ≥ 22.23.4 on the Node 22 release line, and Git. Then:
+Use Git, npm, and Node 22.23.4 or newer on the Node 22 release line. Fork the
+[public repository](https://github.com/invoicepulse/storekit-mcp), clone your
+fork, and create a branch from its default branch. From the checkout, run:
 
 ```sh
-nvm use 22
-npm install
-npm run provision:local -- --seed
+npm ci
+npm ci --prefix mcp
+npm run provision:local
 npm run dev
 ```
 
-That gives you a seeded local store at the printed URL, with Admin at `/admin`.
-The two sample products are priced in US dollars, which fixes the store's currency.
-Leave out `-- --seed` to choose another one in the setup wizard.
+Open the printed URL and go to `/admin` for first-run setup. To preload the demo
+catalog, run `npm run db:seed` after provisioning and before starting the
+development server. Use demo data and no-charge demo checkout while developing.
+See [the codebase guide](docs/codebase.md) for architecture and implementation
+details.
 
-## The one command that matters
+## Check your changes
 
 ```sh
 npm run verify
 ```
 
-This is the green/red gate CI runs: unit tests, Astro diagnostics, the
-production build, the clean-room D1 integration suite, and the MCP typecheck.
-If it's green, your change holds together. Run it before you push, and ideally
-after every meaningful edit.
+Run the full local checks for code changes. For documentation changes, check the
+rendered Markdown, links, and any commands you changed.
 
 Useful narrower loops: `npm test` (unit), `npm run check` (diagnostics),
 `npm run preview` (wrangler dev, production mode, needed to test middleware
 and auth), `npm run test:storefront-equivalence` (proves a template refactor
 didn't change rendered output).
 
-## What makes a PR easy to merge
+## Open a pull request
+
+Open your pull request against the public repository. Describe what changed,
+link the related issue if there is one, and list the checks you ran. Include
+before-and-after screenshots for visible changes.
+
 
 - **One concern per PR.** A fix and a refactor are two PRs.
 - **Keep the no-JS paths working.** The storefront works with JavaScript
@@ -66,3 +74,5 @@ Open an issue with what you did, what you expected, and what happened instead.
 If it involves payments, say which rail (Stripe, Lightning, OpenNode, demo) and
 whether you were in test mode. Never include real keys, tokens, or customer
 data in an issue.
+
+Report security vulnerabilities privately using [SECURITY.md](SECURITY.md).
