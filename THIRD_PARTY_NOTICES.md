@@ -86,3 +86,8 @@ The GitHub mark identifies the link to GitHub. GitHub retains its trademark righ
 The Claude, Codex and Google Antigravity marks are from [Lobe Icons](https://github.com/lobehub/lobe-icons/tree/979a584b5e04a0354532c3ec296092ce57d9a9c9)
 (@lobehub/icons-static-svg 1.107.0, [MIT licence](website/assets/lobe-icons-LICENSE.txt)).
 The marks belong to their respective owners.
+
+The website uses Make, Zapier and n8n brand marks from the same Lobe Icons package.
+The Google Sheets icon comes from [Google's asset CDN](https://www.gstatic.com/images/branding/product/2x/sheets_2020q4_48dp.png).
+The Printify and Resend marks come from the [Printify press kit](https://printify.com/press-kit/)
+and the [Resend brand kit](https://resend.com/brand). The marks belong to their respective owners.
