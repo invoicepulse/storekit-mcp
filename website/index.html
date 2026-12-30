@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      StoreKit MCP — Own your online store. Run it with your AI agent.
+    </title>
+    <meta
+      name="description"
+      content="Self-host an open-source shop on Cloudflare. Manage products, designs and orders with your AI agent. Preview all six storefront designs."
+    />
+    <link rel="icon" href="assets/shop.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="site.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <a class="brand" href="#top"
+        ><img src="assets/shop.svg" width="40" height="40" alt="" /><span
+          >StoreKit <em>MCP</em></span
+        ></a
+      >
+      <nav aria-label="Main">
+        <a href="#workflow">How it works</a><a href="#designs">Designs</a
+        ><a href="#setup">Get started</a><a href="#sponsor">Sponsor</a>
+      </nav>
+      <a
+        class="button github"
+        href="https://github.com/invoicepulse/storekit-mcp"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.4-1.3-5.4-5.8 0-1.3.4-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.4 3.3 1.2a11 11 0 0 1 6 0C17.5 4.7 18.5 5 18.5 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.4c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"
+          /></svg
+        >GitHub <span aria-hidden="true">↗</span></a
+      >
+    </header>
+    <main id="main">
+      <section class="hero">
+        <img class="parcel" src="assets/parcel.svg" alt="" />
+        <img class="tag" src="assets/tag.svg" alt="" />
+        <h1>
+          Own your
+          <span class="store-name"
+            ><span class="store-stack" aria-hidden="true"
+              ><img src="assets/studio.webp" alt="" /><img
+                src="assets/runway.webp"
+                alt=""
+            /></span>
+            online store.</span
+          ><br />
+          <em
+            >Run it with your
+            <span class="agent-name"
+              >AI agent.
+              <button
+                class="agent-logos"
+                type="button"
+                aria-label="Pause Claude and Codex logo animation"
+                title="Pause animation"
+              >
+                <img src="assets/claude.svg" alt="Claude" /><img
+                  src="assets/codex.svg"
+                  alt="Codex"
+                /></button></span
+          ></em>
+        </h1>
+        <p>
+          Launch an open-source shop in your own Cloudflare account. Use your AI
+          agent to add products, switch designs and manage orders. No ecommerce
+          platform subscription required.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#setup"
+            >Set up my store <span aria-hidden="true">→</span></a
+          ><a class="link" href="#workflow"
+            >See how it works <span aria-hidden="true">↓</span></a
+          >
+        </div>
+      </section>
+      <section id="workflow" class="split" aria-label="How it works">
+        <div>
+          <h3><span>1</span> Ask Claude Code</h3>
+          <blockquote>
+            “Switch my store to Lab and announce ‘The weekend collection is
+            here.’”
+          </blockquote>
+          <h3><span>2</span> Refresh the storefront</h3>
+          <p>
+            The store switched to Lab and showed the new announcement without a
+            rebuild.
+          </p>
+          <a
+            class="link"
+            href="https://github.com/invoicepulse/storekit-mcp/blob/main/docs/research/task8-fresh-deployment.md#independent-acceptance-results"
+            >View Task 8 test results ↗</a
+          >
+        </div>
+        <figure>
+          <picture
+            ><source
+              media="(max-width: 600px)"
+              srcset="assets/switch-phone.webp" />
+            <img
+              src="assets/switch.webp"
+              alt="Field Supply in the Lab design with The weekend collection is here across the top"
+              fetchpriority="high"
+          /></picture>
+          <figcaption>
+            Prompt and announcement text recreated for this demo.
+          </figcaption>
+        </figure>
+      </section>
+      <section id="designs" aria-label="Storefront designs">
+        <h2>One store, six designs.</h2>
+        <p class="caption">
+          Every installation includes all six. Switch in Admin or ask your
+          assistant. Your products stay in place, and there’s no rebuild.
+        </p>
+        <div class="frame">
+          <div class="toolbar">
+            <div class="dots" aria-hidden="true"></div>
+            <div class="choices" role="group" aria-label="Preview a design">
+              <button data-design="runway" aria-pressed="true">Runway</button>
+              <button data-design="default" aria-pressed="false">
+                Classic
+              </button>
+              <button data-design="studio" aria-pressed="false">Studio</button>
+              <button data-design="market" aria-pressed="false">Market</button>
+              <button data-design="corner" aria-pressed="false">Corner</button>
+              <button data-design="lab" aria-pressed="false">Lab</button>
+            </div>
+            <button id="expand" aria-label="Enlarge storefront screenshot">
+              <svg
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+              </svg>
+            </button>
+          </div>
+          <picture id="preview"
+            ><source
+              media="(max-width: 600px)"
+              srcset="assets/runway-phone.webp" />
+            <img
+              src="assets/runway.webp"
+              alt="Runway storefront featuring a linen journal in oversized type"
+              loading="lazy"
+          /></picture>
+        </div>
+        <div class="design-footer">
+          <p>More designs coming soon.</p>
+          <a class="link" href="#setup"
+            >Start with <span id="chosen-design">Runway</span> →</a
+          >
+        </div>
+      </section>
+      <dialog aria-labelledby="title">
+        <div>
+          <strong id="title"></strong>
+          <form method="dialog">
+            <button aria-label="Close screenshot" autofocus>Close ×</button>
+          </form>
+        </div>
+        <img alt="" />
+      </dialog>
+      <section id="setup" class="split" aria-labelledby="setup-heading">
+        <div>
+          <h2 id="setup-heading">Start with a prompt.</h2>
+          <p>
+            Copy the instructions and paste them into an AI agent that can run
+            commands on your computer, such as Claude Code or Codex. You don’t
+            need a GitHub account.
+          </p>
+          <p>
+            You’ll sign in to your own Cloudflare account and choose your store
+            name and currency. Your agent can guide you through a no-charge demo
+            order.
+          </p>
+          <details>
+            <summary>Prefer to set up manually?</summary>
+            <p>These guides open on GitHub.</p>
+            <a
+              href="https://github.com/invoicepulse/storekit-mcp#quick-start-local"
+              >Try it on your computer ↗</a
+            >
+            <a
+              href="https://github.com/invoicepulse/storekit-mcp#quick-start-cloudflare-free-plan"
+              >Deploy to Cloudflare ↗</a
+            >
+            <a
+              href="https://github.com/invoicepulse/storekit-mcp#connect-an-ai-assistant"
+              >Connect an AI agent ↗</a
+            >
+          </details>
+        </div>
+        <div class="prompt">
+          <div class="prompt-header">
+            <h3>Store setup prompt</h3>
+            <a href="#designs">Change design</a>
+          </div>
+          <button id="copy-prompt" type="button" class="button primary">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <rect x="8" y="8" width="13" height="13" rx="2" />
+              <path
+                d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"
+              /></svg
+            >Copy setup prompt
+          </button>
+          <small id="copy-status" role="status"
+            >Paste into your agent to begin. Cloudflare charges may
+            apply.</small
+          >
+          <div
+            id="instructions"
+            tabindex="0"
+            role="region"
+            aria-label="Instructions to copy"
+          >
+            <p>
+              Help me set up StoreKit MCP in my own Cloudflare account. Use the
+              <strong id="prompt-design">Runway</strong> design and the demo
+              catalog. Follow the official README at
+              https://github.com/invoicepulse/storekit-mcp
+            </p>
+            <p>
+              Explain each step in plain language. Ask for my store name and
+              currency before adding products. Check prerequisites and ask
+              before installing software, creating resources or incurring costs.
+            </p>
+            <p>
+              Let me sign in and enter secrets privately. Never put passwords or
+              tokens in chat. Deploy the storefront, guide me through setup,
+              then deploy and connect its MCP service.
+            </p>
+            <p>
+              Show me my store and help me place a no-charge demo order. Leave
+              real payments off.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="sponsor">
+        <h2>Support independent shops.</h2>
+        <p>
+          Help merchants run their own stores and give open-source developers a
+          tested foundation to build on.
+        </p>
+        <div class="funding">
+          <div>
+            <h3>What shipped</h3>
+            <p>
+              StoreKit MCP v0.1.0 runs on Cloudflare Workers with D1 for store
+              data and R2 for files. It includes six designs, a storefront,
+              Admin and an MCP service for each shop.
+            </p>
+            <h3>What we tested</h3>
+            <p>
+              On an existing free Cloudflare account, Claude Code and Codex
+              managed a catalog, changed the storefront and helped complete a
+              no-charge order through fulfillment. Real payments and email
+              remain untested.
+            </p>
+            <a
+              class="link"
+              href="https://github.com/invoicepulse/storekit-mcp/blob/main/docs/releases/v0.1.0.md"
+              >Read the release and testing limits ↗</a
+            >
+          </div>
+          <div>
+            <h3>What sponsorship could fund</h3>
+            <ul>
+              <li>
+                Host a public demo so merchants can try the store before
+                deploying it.
+              </li>
+              <li>
+                Repeat Cloudflare setup tests on fresh accounts, including
+                first-time R2 activation.
+              </li>
+              <li>
+                Test Stripe payments, refunds and webhook redelivery in test
+                mode.
+              </li>
+              <li>
+                Maintain all six designs and keep dependencies and assistant
+                integrations up to date.
+              </li>
+              <li>
+                Prototype and test an optional Postgres backend using Neon.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <a
+          class="button primary"
+          href="https://github.com/invoicepulse/storekit-mcp/issues/new?title=Sponsorship%20inquiry"
+          >Open a public sponsorship issue ↗</a
+        >
+        <small>GitHub sign-in required. Leave private details out.</small>
+      </section>
+    </main>
+    <footer>
+      <div>
+        StoreKit MCP · Built on
+        <a href="https://github.com/ddyy/minshop">minshop</a> by Daniel Yang
+      </div>
+      <a href="https://github.com/invoicepulse/storekit-mcp/releases/tag/v0.1.0"
+        >Release notes</a
+      >
+      <a href="https://github.com/invoicepulse/storekit-mcp/blob/main/LICENSE"
+        >MIT licence</a
+      >
+      <a
+        href="https://github.com/invoicepulse/storekit-mcp/blob/main/CONTRIBUTING.md"
+        >Contribute</a
+      >
+      <a
+        href="https://github.com/invoicepulse/storekit-mcp/blob/main/SECURITY.md"
+        >Security</a
+      >
+      <a
+        href="https://github.com/invoicepulse/storekit-mcp/blob/main/docs/demo-assets.md"
+        >Photo credits</a
+      >
+      <a
+        href="https://github.com/invoicepulse/storekit-mcp/blob/main/THIRD_PARTY_NOTICES.md"
+        >Notices</a
+      >
+    </footer>
+  </body>
+</html>

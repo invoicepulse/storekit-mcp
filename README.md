@@ -47,8 +47,8 @@ These screenshots use the demo catalog and the Classic design. Payment buttons d
 Requirements: **Node 22.23.4 or newer on the Node 22 release line**, npm and a shell.
 
 ```sh
-git clone https://github.com/invoicepulse/storekit-mcp-release.git
-cd storekit-mcp-release
+git clone https://github.com/invoicepulse/storekit-mcp.git
+cd storekit-mcp
 npm ci
 npm run provision:local
 npm run dev
@@ -69,8 +69,8 @@ The shortest current path is the provisioning script below, not the untested Dep
 Use a unique lowercase slug; `my-store` is only an example.
 
 ```sh
-git clone https://github.com/invoicepulse/storekit-mcp-release.git
-cd storekit-mcp-release
+git clone https://github.com/invoicepulse/storekit-mcp.git
+cd storekit-mcp
 npm ci
 npx wrangler login
 npm run provision:cf -- my-store

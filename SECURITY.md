@@ -7,7 +7,7 @@ security reports get priority over everything else.
 
 Use GitHub's private vulnerability reporting: open **Security → Report a
 vulnerability**, or go directly to
-https://github.com/invoicepulse/storekit-mcp-release/security/advisories/new.
+https://github.com/invoicepulse/storekit-mcp/security/advisories/new.
 This sends a private report to the maintainer. Do not open a public issue or
 include exploit details in a pull request.
 

@@ -72,3 +72,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Project website
+
+The website uses the Latin variable subsets of [Newsreader](https://github.com/productiontype/Newsreader)
+(@fontsource-variable/newsreader 6.0.2) and [DM Sans](https://github.com/googlefonts/dm-fonts)
+(@fontsource-variable/dm-sans 6.0.1). Both are distributed under the SIL Open Font License 1.1.
+See [Newsreader licence](website/assets/newsreader-LICENSE.txt) and [DM Sans licence](website/assets/dm-sans-LICENSE.txt).
+
+The storefront screenshots show the bundled [demo photography](docs/demo-assets.md).
+The GitHub mark identifies the link to GitHub. GitHub retains its trademark rights.
+
+The Claude and Codex marks are from [Lobe Icons](https://github.com/lobehub/lobe-icons/tree/979a584b5e04a0354532c3ec296092ce57d9a9c9)
+(@lobehub/icons-static-svg 1.107.0, [MIT licence](website/assets/lobe-icons-LICENSE.txt)).
+The marks belong to their respective owners.

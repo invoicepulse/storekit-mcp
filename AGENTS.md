@@ -23,6 +23,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 7 | Checkout and order testing | After 3 and 4, alongside 5 and 6 | Done |
 | 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Done |
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Done |
+| 10 | Build the official StoreKit MCP website | After 9 | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -149,6 +150,10 @@ For the next chats:
 - **v0.1.0 is public:** https://github.com/invoicepulse/storekit-mcp-release/releases/tag/v0.1.0. Task 9 evidence is in `docs/research/task9-launch.md`; the release tag targets `3f778d2aa01dd69cfe04efeefa2b766c6295514a` and private vulnerability reporting is enabled.
 - **Keep the release repository PR-free until GitHub private-email behavior is verified.** Review in the private integration repository and fast-forward noreply commits, following `docs/adr/0004-keep-the-release-repository-free-of-pr-objects.md`. Never push `refs/t3/*`.
 - **Still untested:** real Stripe payments/refunds/webhooks, other payment providers, real email, first-time R2 activation, custom domains and the Deploy button. The six remaining root production-audit entries are build-time SVGO-chain findings; the MCP production audit is zero.
+
+### Task 10: Build the official StoreKit MCP website
+
+The standalone site, six responsive storefront previews and assistant walkthrough are in `website/`. See `website/README.md` for build and deployment. Confirm the domain and any paid hosting with the maintainer before launch.
 
 ## Keep the maintainer posted
 
