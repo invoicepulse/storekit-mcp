@@ -125,17 +125,17 @@ header a,
   position: relative;
   padding: clamp(42px, 4vw, 65px) 0 44px;
 }
-.hero img {
+.hero > img {
   position: absolute;
-  width: 17%;
+  width: 12%;
   top: 27%;
   pointer-events: none;
 }
 .parcel {
-  left: 4%;
+  left: 1%;
 }
 .tag {
-  right: 3%;
+  right: 1%;
 }
 h1,
 h2,
@@ -147,8 +147,97 @@ blockquote {
   line-height: 1;
 }
 h1 {
-  font-size: clamp(66px, 7.3vw, 96px);
-  line-height: 0.94;
+  font-size: min(5.7vw, 75px);
+  line-height: 1.12;
+}
+.store-name,
+.agent-name {
+  white-space: nowrap;
+}
+.store-stack,
+.agent-logos {
+  display: inline-grid;
+  vertical-align: middle;
+  position: relative;
+  top: -0.08em;
+}
+.store-stack {
+  width: 1.24em;
+  height: 0.8em;
+  margin-inline: 0.04em;
+}
+.store-stack img {
+  position: absolute;
+  width: 1.04em;
+  height: 0.72em;
+  object-fit: cover;
+  border: 0.04em solid white;
+  border-radius: 0.12em;
+  box-shadow: 0 2px 7px #30291640;
+  transform: rotate(-12deg);
+}
+.store-stack img + img {
+  right: 0;
+  bottom: 0;
+  transform: rotate(8deg);
+}
+.agent-logos {
+  font: inherit;
+  padding: 0;
+  width: 0.91em;
+  height: 0.91em;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 8px #30291620;
+  overflow: hidden;
+  place-items: center;
+}
+.agent-logos img {
+  grid-area: 1/1;
+  width: 0.64em;
+  height: 0.64em;
+  animation: logo-swap 6s ease-in-out infinite;
+}
+.agent-logos img + img {
+  animation-delay: -3s;
+  width: 0.56em;
+  height: 0.56em;
+}
+@keyframes logo-swap {
+  0%,
+  42% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50%,
+  91% {
+    opacity: 0;
+    transform: translateY(-85%);
+  }
+  92% {
+    opacity: 0;
+    transform: translateY(85%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.agent-logos[data-paused] img {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-logos {
+    width: 1.55em;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 1em;
+    padding: 0 0.1em;
+    cursor: default;
+  }
+  .agent-logos img {
+    animation: none;
+    grid-area: auto;
+  }
 }
 em {
   color: var(--blue);
@@ -158,7 +247,7 @@ p {
   color: #51534f;
 }
 .hero p {
-  max-width: min(60%, 592px);
+  max-width: min(72%, 670px);
   margin: 21px auto 27px;
   font-size: 19px;
   line-height: 1.48;
@@ -406,8 +495,8 @@ footer div {
     justify-content: center;
     margin: 0;
   }
-  .hero img {
-    width: 16%;
+  .hero > img {
+    width: 12%;
   }
   .parcel {
     left: 0;
@@ -474,11 +563,11 @@ footer div {
   .hero {
     padding: 48px 0 34px;
   }
-  .hero img {
+  .hero > img {
     display: none;
   }
   h1 {
-    font-size: clamp(42px, 12.8vw, 70px);
+    font-size: min(11.3vw, 58px);
   }
   .hero p {
     max-width: 400px;

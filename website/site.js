@@ -35,3 +35,25 @@ document.querySelector("#expand").addEventListener("click", () => {
   image.alt = desktop.alt;
   dialog.showModal();
 });
+
+const logos = document.querySelector(".agent-logos");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function updateLogoControl() {
+  const action = logos.hasAttribute("data-paused") ? "Resume" : "Pause";
+  logos.disabled = reducedMotion.matches;
+  logos.title = logos.disabled ? "" : action + " animation";
+  logos.setAttribute(
+    "aria-label",
+    logos.disabled
+      ? "Claude and Codex"
+      : action + " Claude and Codex logo animation",
+  );
+}
+
+logos.addEventListener("click", () => {
+  logos.toggleAttribute("data-paused");
+  updateLogoControl();
+});
+reducedMotion.addEventListener("change", updateLogoControl);
+updateLogoControl();
