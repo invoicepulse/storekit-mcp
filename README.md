@@ -181,6 +181,16 @@ Two input details matter:
 - **Operator tools reject unknown fields. The five buyer/shopping tools currently ignore fields they do not know**, such as `qty` instead of `quantity`; always inspect the returned checkout or error instead of assuming an unknown field was applied.
 - Image tools accepting a URL allow public HTTPS images only, block private/internal addresses, and enforce format and size limits. Remote images are limited to 5 MB; base64 image input is limited to 2.5 MB. Both paths worked on Cloudflare, but one maximum-size base64 upload measured 60 ms CPU and no safe sustained rate has been established.
 
+
+## Optional assistant skills
+
+Both skills come with the repository. Open the repository root as your workspace in Codex, Antigravity, or Claude Code and start a new session. In Codex, type `$storekit-setup` or `$storekit-manage`. In Antigravity or Claude Code, use `/storekit-setup` or `/storekit-manage`.
+
+- **storekit-setup** walks through deploying to your own Cloudflare account, connecting your assistant, and placing a no-charge demo order.
+- **storekit-manage** guides product, design, and order changes through your connected MCP server and checks the result.
+
+Codex and Antigravity discover the skills in `.agents/skills/`. Claude Code uses the relative links in `.claude/skills/`. If your ZIP extractor or Git checkout leaves those links as plain files, replace each with a copy of the matching folder from `.agents/skills/` in your local checkout. The skills are optional guidance and use the same MCP connection described above.
+
 ## Tested / not tested
 
 ### Existing evidence

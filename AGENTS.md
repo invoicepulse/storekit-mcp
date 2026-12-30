@@ -24,6 +24,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 8 | Fresh deployment and AI assistant testing | After 5, 6 and 7 merge | Done |
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Done |
 | 10 | Build the official StoreKit MCP website | After 9 | Done |
+| 11 | Optional setup and management skills | After 9 | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -154,6 +155,10 @@ For the next chats:
 ### Task 10: Build the official StoreKit MCP website
 
 The standalone site, six responsive storefront previews and assistant walkthrough are in `website/`. See `website/README.md` for build and deployment. Confirm the domain and any paid hosting with the maintainer before launch.
+
+### Task 11: Optional setup and management skills
+
+Edit the skills in `.agents/skills/`. Claude Code discovers them through relative links in `.claude/skills/`. The setup skill uses the existing provisioning and demo checkout paths. The management skill uses the authenticated operator tools.
 
 ## Keep the maintainer posted
 
