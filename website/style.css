@@ -201,25 +201,28 @@ h1 {
   grid-area: 1/1;
   width: 0.64em;
   height: 0.64em;
-  animation: logo-swap 6s ease-in-out infinite;
+  animation: logo-swap 9s ease-in-out infinite;
 }
 .agent-logos img + img {
-  animation-delay: -3s;
+  animation-delay: -6s;
   width: 0.56em;
   height: 0.56em;
 }
+.agent-logos img:nth-child(3) {
+  animation-delay: -3s;
+}
 @keyframes logo-swap {
   0%,
-  42% {
+  27% {
     opacity: 1;
     transform: translateY(0);
   }
-  50%,
-  91% {
+  33.333%,
+  94% {
     opacity: 0;
     transform: translateY(-85%);
   }
-  92% {
+  95% {
     opacity: 0;
     transform: translateY(85%);
   }
@@ -233,8 +236,8 @@ h1 {
 }
 @media (prefers-reduced-motion: reduce) {
   .agent-logos {
-    width: 1.55em;
-    grid-template-columns: 1fr 1fr;
+    width: 2.15em;
+    grid-template-columns: repeat(3, 1fr);
     border-radius: 1em;
     padding: 0 0.1em;
     cursor: default;

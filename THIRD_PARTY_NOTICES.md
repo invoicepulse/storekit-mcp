@@ -83,6 +83,6 @@ See [Newsreader licence](website/assets/newsreader-LICENSE.txt) and [DM Sans lic
 The storefront screenshots show the bundled [demo photography](docs/demo-assets.md).
 The GitHub mark identifies the link to GitHub. GitHub retains its trademark rights.
 
-The Claude and Codex marks are from [Lobe Icons](https://github.com/lobehub/lobe-icons/tree/979a584b5e04a0354532c3ec296092ce57d9a9c9)
+The Claude, Codex and Google Antigravity marks are from [Lobe Icons](https://github.com/lobehub/lobe-icons/tree/979a584b5e04a0354532c3ec296092ce57d9a9c9)
 (@lobehub/icons-static-svg 1.107.0, [MIT licence](website/assets/lobe-icons-LICENSE.txt)).
 The marks belong to their respective owners.
