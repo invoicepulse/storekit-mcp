@@ -61,6 +61,7 @@ document.querySelector("#expand").addEventListener("click", () => {
 });
 
 const logos = document.querySelector(".agent-logos");
+const logoNames = "Claude, Codex and Google Antigravity";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function updateLogoControl() {
@@ -69,9 +70,7 @@ function updateLogoControl() {
   logos.title = logos.disabled ? "" : action + " animation";
   logos.setAttribute(
     "aria-label",
-    logos.disabled
-      ? "Claude and Codex"
-      : action + " Claude and Codex logo animation",
+    logos.disabled ? logoNames : action + " " + logoNames + " logo animation",
   );
 }
 
