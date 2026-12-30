@@ -1,0 +1,37 @@
+const preview = document.querySelector("#preview");
+const phone = preview.querySelector("source");
+const desktop = preview.querySelector("img");
+const options = document.querySelectorAll("[data-design]");
+const dialog = document.querySelector("dialog");
+
+const descriptions = {
+  runway: "Runway storefront featuring a linen journal in oversized type",
+  default:
+    "Classic pairs serif headings with a grid of equally sized product photos on warm paper",
+  studio: "Studio uses large photos against a near-black gallery background",
+  market:
+    "Market packs small product photos, prices and stock labels into a dense grid",
+  corner:
+    "Corner groups products by category on a white background with green accents",
+  lab: "Lab displays a featured journal and smaller stationery items on rounded tiles",
+};
+
+for (const option of options) {
+  option.addEventListener("click", () => {
+    const design = option.dataset.design;
+    for (const item of options)
+      item.setAttribute("aria-pressed", String(item === option));
+    phone.srcset = "assets/" + design + "-phone.webp";
+    desktop.src = "assets/" + design + ".webp";
+    desktop.alt = descriptions[design];
+  });
+}
+
+document.querySelector("#expand").addEventListener("click", () => {
+  const selected = document.querySelector("[aria-pressed=true]");
+  dialog.querySelector("strong").textContent = selected.textContent;
+  const image = dialog.querySelector("img");
+  image.src = matchMedia(phone.media).matches ? phone.srcset : desktop.src;
+  image.alt = desktop.alt;
+  dialog.showModal();
+});
