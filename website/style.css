@@ -123,7 +123,7 @@ header a,
 .hero {
   text-align: center;
   position: relative;
-  padding: clamp(54px, 5.4vw, 83px) 0 52px;
+  padding: clamp(42px, 4vw, 65px) 0 44px;
 }
 .hero img {
   position: absolute;
@@ -250,7 +250,7 @@ img {
   display: block;
   max-width: 100%;
 }
-picture img {
+#preview img {
   width: 100%;
   aspect-ratio: 1.6;
 }
@@ -263,7 +263,9 @@ footer {
 }
 .caption {
   text-align: center;
-  margin: 25px auto 80px;
+  margin: 12px auto 32px;
+  max-width: 620px;
+  text-wrap: balance;
 }
 dialog {
   width: min(96vw, 1920px);
@@ -297,20 +299,34 @@ h2 {
   text-wrap: balance;
 }
 blockquote {
-  font-size: 32px;
+  font-size: clamp(30px, 3vw, 40px);
   line-height: 1.14;
   color: var(--blue);
   font-style: italic;
-  margin: 26px 0;
+  margin: 0 0 18px;
+}
+#workflow {
+  align-items: center;
+  padding: 42px 0 64px;
+}
+#workflow p {
+  margin: 0;
+}
+#designs {
+  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: 70px 0 80px;
 }
 figure {
   margin: auto;
 }
 figure img {
+  width: 100%;
   border-radius: 12px;
   border: 1px solid var(--line);
 }
 figcaption {
+  text-align: center;
   margin-top: 12px;
 }
 ol {
@@ -341,9 +357,29 @@ li p {
   padding: 76px 7%;
   border-radius: 16px;
 }
-#sponsor p {
+#sponsor > p {
   max-width: 670px;
   margin: 20px auto;
+}
+.funding {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  text-align: left;
+  margin: 40px 0;
+  padding: 36px 0;
+  border-block: 1px solid #c2cbea;
+}
+.funding ul {
+  padding-left: 20px;
+  margin-bottom: 0;
+}
+.funding li + li {
+  margin-top: 12px;
+}
+.funding p {
+  margin: 12px 0 22px;
+  color: #383f51;
 }
 small {
   display: block;
@@ -379,10 +415,19 @@ footer div {
   .tag {
     right: 0;
   }
-  .split {
+  #workflow,
+  #designs {
+    padding: 36px 0;
+  }
+  .split,
+  .funding {
     grid-template-columns: 1fr;
     padding: 54px 0;
     gap: 34px;
+  }
+  .funding {
+    padding: 28px 0;
+    margin: 28px 0;
   }
   .choices button {
     padding: 10px;
@@ -456,14 +501,14 @@ footer div {
   #expand {
     margin-left: 5px;
   }
-  picture img {
+  #preview img {
     aspect-ratio: 390/810;
   }
   #designs {
     max-width: 410px;
   }
   .caption {
-    margin: 20px auto 48px;
+    margin: 15px auto 24px;
   }
   #sponsor {
     padding: 50px 6%;
