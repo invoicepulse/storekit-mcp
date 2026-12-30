@@ -92,11 +92,16 @@ header {
 }
 .brand {
   gap: 9px;
-  font: 660 26px/1 var(--serif);
+  font: 660 28px/1 var(--serif);
   letter-spacing: -0.04em;
   padding-top: 6px;
 }
+.brand em {
+  font-weight: 520;
+  color: var(--blue);
+}
 .brand img {
+  height: auto;
   margin-top: -7px;
 }
 nav {
@@ -623,7 +628,7 @@ footer div {
     gap: 5px;
   }
   .brand img {
-    width: 30px;
+    width: 32px;
   }
   nav {
     gap: 0;
