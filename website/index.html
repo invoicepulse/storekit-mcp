@@ -23,7 +23,7 @@
       >
       <nav aria-label="Main">
         <a href="#workflow">How it works</a><a href="#designs">Designs</a
-        ><a href="#setup">Setup</a><a href="#sponsor">Sponsor</a>
+        ><a href="#setup">Get started</a><a href="#sponsor">Sponsor</a>
       </nav>
       <a
         class="button github"
@@ -79,7 +79,7 @@
         </p>
         <div class="actions">
           <a class="button primary" href="#setup"
-            >Get started <span aria-hidden="true">→</span></a
+            >Set up my store <span aria-hidden="true">→</span></a
           ><a class="link" href="#workflow"
             >See how it works <span aria-hidden="true">↓</span></a
           >
@@ -158,6 +158,12 @@
               loading="lazy"
           /></picture>
         </div>
+        <div class="design-footer">
+          <p>More designs coming soon.</p>
+          <a class="link" href="#setup"
+            >Start with <span id="chosen-design">Runway</span> →</a
+          >
+        </div>
       </section>
       <dialog aria-labelledby="title">
         <div>
@@ -168,52 +174,89 @@
         </div>
         <img alt="" />
       </dialog>
-      <section id="setup" class="split">
+      <section id="setup" class="split" aria-labelledby="setup-heading">
         <div>
-          <h2>Try it with a demo order.</h2>
+          <h2 id="setup-heading">Start with a prompt.</h2>
           <p>
-            You control the code, catalog and customer data. Start with the 30
-            demo products or
+            Copy the instructions and paste them into an AI agent that can run
+            commands on your computer, such as Claude Code or Codex. You don’t
+            need a GitHub account.
+          </p>
+          <p>
+            You’ll sign in to your own Cloudflare account and choose your store
+            name and currency. Your agent can guide you through a no-charge demo
+            order.
+          </p>
+          <details>
+            <summary>Prefer to set up manually?</summary>
+            <p>These guides open on GitHub.</p>
             <a
               href="https://github.com/invoicepulse/storekit-mcp#quick-start-local"
-              >try it locally</a
+              >Try it on your computer ↗</a
             >
-            first.
-          </p>
-        </div>
-        <ol>
-          <li>
-            <h3>Deploy to your own Cloudflare account</h3>
-            <p>
-              Set up your storefront, choose a currency and load the demo
-              catalog. Then deploy your store’s MCP service.
-            </p>
             <a
-              class="link"
               href="https://github.com/invoicepulse/storekit-mcp#quick-start-cloudflare-free-plan"
-              >Open the setup guide ↗</a
+              >Deploy to Cloudflare ↗</a
             >
-          </li>
-          <li>
-            <h3>Connect Claude Code or Codex</h3>
-            <p>
-              Use your store’s MCP address and private operator token. Ask your
-              assistant to add a product or switch designs.
-            </p>
             <a
-              class="link"
               href="https://github.com/invoicepulse/storekit-mcp#connect-an-ai-assistant"
-              >Connect your assistant ↗</a
+              >Connect an AI agent ↗</a
             >
-          </li>
-          <li>
-            <h3>Try a no-charge demo order</h3>
+          </details>
+        </div>
+        <div class="prompt">
+          <div class="prompt-header">
+            <h3>Store setup prompt</h3>
+            <a href="#designs">Change design</a>
+          </div>
+          <button id="copy-prompt" type="button" class="button primary">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <rect x="8" y="8" width="13" height="13" rx="2" />
+              <path
+                d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"
+              /></svg
+            >Copy setup prompt
+          </button>
+          <small id="copy-status" role="status"
+            >Paste into your agent to begin. Cloudflare charges may
+            apply.</small
+          >
+          <div
+            id="instructions"
+            tabindex="0"
+            role="region"
+            aria-label="Instructions to copy"
+          >
             <p>
-              Choose demo checkout, approve the order and ask your assistant to
-              mark it fulfilled. Check the order and stock count in Admin.
+              Help me set up StoreKit MCP in my own Cloudflare account. Use the
+              <strong id="prompt-design">Runway</strong> design and the demo
+              catalog. Follow the official README at
+              https://github.com/invoicepulse/storekit-mcp
             </p>
-          </li>
-        </ol>
+            <p>
+              Explain each step in plain language. Ask for my store name and
+              currency before adding products. Check prerequisites and ask
+              before installing software, creating resources or incurring costs.
+            </p>
+            <p>
+              Let me sign in and enter secrets privately. Never put passwords or
+              tokens in chat. Deploy the storefront, guide me through setup,
+              then deploy and connect its MCP service.
+            </p>
+            <p>
+              Show me my store and help me place a no-charge demo order. Leave
+              real payments off.
+            </p>
+          </div>
+        </div>
       </section>
       <section id="sponsor">
         <h2>Support independent shops.</h2>

@@ -4,6 +4,25 @@ const desktop = preview.querySelector("img");
 const options = document.querySelectorAll("[data-design]");
 const dialog = document.querySelector("dialog");
 
+const instructions = document.querySelector("#instructions");
+const copyStatus = document.querySelector("#copy-status");
+const initialStatus = copyStatus.textContent;
+
+document.querySelector("#copy-prompt").addEventListener("click", async () => {
+  const prompt = instructions.innerText;
+  try {
+    await navigator.clipboard.writeText(prompt);
+    if (prompt === instructions.innerText) {
+      copyStatus.textContent = "Copied! Paste the prompt into your AI agent.";
+    }
+  } catch {
+    instructions.focus();
+    window.getSelection().selectAllChildren(instructions);
+    copyStatus.textContent =
+      "Automatic copying is unavailable. Use Copy on the selected text.";
+  }
+});
+
 const descriptions = {
   runway: "Runway storefront featuring a linen journal in oversized type",
   default:
@@ -19,6 +38,11 @@ const descriptions = {
 for (const option of options) {
   option.addEventListener("click", () => {
     const design = option.dataset.design;
+    document.querySelector("#chosen-design").textContent =
+      option.textContent.trim();
+    document.querySelector("#prompt-design").textContent =
+      option.textContent.trim();
+    copyStatus.textContent = initialStatus;
     for (const item of options)
       item.setAttribute("aria-pressed", String(item === option));
     phone.srcset = "assets/" + design + "-phone.webp";

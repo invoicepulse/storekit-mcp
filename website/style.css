@@ -404,7 +404,7 @@ blockquote {
 #designs {
   text-align: center;
   border-top: 1px solid var(--line);
-  padding: 70px 0 80px;
+  padding: 70px 0 40px;
 }
 figure {
   margin: auto;
@@ -418,12 +418,85 @@ figcaption {
   text-align: center;
   margin-top: 12px;
 }
-ol {
-  margin: 0;
-  padding-left: 28px;
+.design-footer,
+.prompt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
-li {
-  padding-left: 10px;
+.design-footer {
+  margin-top: 24px;
+}
+.design-footer p {
+  margin: 0;
+  font-style: italic;
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--blue);
+}
+#setup {
+  align-items: start;
+}
+#setup details {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 26px;
+}
+#setup summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue);
+}
+#setup details a {
+  display: block;
+  margin: 10px 0;
+}
+.prompt {
+  min-width: 0;
+  padding: clamp(18px, 2.5vw, 32px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 10px 28px #3029160b;
+}
+.prompt-header a {
+  font-size: 15px;
+  color: var(--blue);
+}
+#instructions {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#instructions p {
+  margin: 0;
+}
+#instructions p + p {
+  margin-top: 12px;
+}
+#instructions strong {
+  color: var(--blue);
+}
+#copy-prompt {
+  margin-top: 20px;
+  width: 100%;
+  gap: 10px;
+}
+#copy-status {
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .design-footer {
+    justify-content: center;
+    flex-direction: column;
+  }
+  .prompt-header h3 {
+    font-size: 19px;
+  }
 }
 li + li {
   margin-top: 38px;
