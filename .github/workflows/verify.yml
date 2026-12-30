@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: boat
     timeout-minutes: 15
 
     steps:
@@ -30,6 +30,9 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             mcp/package-lock.json
+
+      - name: Build the project website
+        run: node website/build.mjs
 
       - name: Install storefront dependencies
         run: npm ci
