@@ -393,18 +393,86 @@ h2 {
   text-wrap: balance;
 }
 blockquote {
-  font-size: clamp(30px, 3vw, 40px);
+  font-size: clamp(28px, 2.6vw, 36px);
   line-height: 1.14;
   color: var(--blue);
   font-style: italic;
-  margin: 0 0 18px;
+  margin: 14px 0 30px;
 }
 #workflow {
   align-items: center;
   padding: 42px 0 64px;
 }
+#workflow h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#workflow h3 span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-size: 16px;
+}
 #workflow p {
-  margin: 0;
+  margin: 12px 0 20px;
+}
+#workflow .link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#workflow .link:hover {
+  color: var(--ink);
+}
+#workflow picture {
+  position: relative;
+  display: block;
+}
+#workflow picture::after {
+  content: "";
+  position: absolute;
+  left: 35%;
+  width: 30%;
+  top: 1%;
+  height: 5.4%;
+  border: 2px solid #ffdb76;
+  border-radius: 6px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  #workflow {
+    gap: 22px;
+  }
+  #workflow figure {
+    max-width: 560px;
+  }
+  #workflow blockquote {
+    margin: 12px 0 20px;
+  }
+}
+@media (max-width: 600px) {
+  #workflow picture {
+    aspect-ratio: 1.5;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  #workflow picture::after {
+    left: 23%;
+    width: 54%;
+    top: 2%;
+    height: 11.5%;
+  }
+  #workflow h3 {
+    font-size: 19px;
+  }
+  #workflow .link {
+    font-size: 16px;
+  }
 }
 #designs {
   text-align: center;
