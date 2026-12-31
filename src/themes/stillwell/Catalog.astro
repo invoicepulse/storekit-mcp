@@ -1,0 +1,168 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Stillwell catalog.
+ * Untouched shop root: full-bleed opening hero (photo on the right 79%, dark
+ * gradient on the left, oversized italic first word of its name, view-product
+ * link and price), then a category strip with diagonal arrows, then "Shop all"
+ * with sort and a four-column grid of the remaining products.
+ * Category pages: breadcrumb trail, centred italic title and sort, then a
+ * three-then-two grid (five products lay out as 3 + 2 wide).
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const isCategory = model.trail.length > 0;
+const [newest] = model.sort.options;
+const untouched =
+  !isCategory &&
+  model.pagination.page === 1 &&
+  model.products.length > 1 &&
+  Boolean(newest?.current) &&
+  newest?.direction === 'desc';
+const lead = untouched ? model.products[0] : undefined;
+const ShopHeading = lead ? 'h2' : 'h1';
+const shopCards = lead ? model.products.slice(1) : model.products;
+
+const trimmed = lead ? lead.name.trim() : '';
+const gap = trimmed.search(/\s/);
+const firstWord = gap === -1 ? trimmed : trimmed.slice(0, gap);
+const restOfName = gap === -1 ? '' : trimmed.slice(gap).trim();
+---
+
+{
+  lead && (
+    <section class="sw-hero" aria-label={lead.name}>
+      <div class="sw-hero-media">
+        <StoreImage
+          image={lead.image}
+          sizes="(min-width: 900px) 79vw, 100vw"
+          class="sw-hero-img"
+        />
+      </div>
+      <div class="sw-hero-shade" aria-hidden="true" />
+      <div class="sw-hero-copy">
+        <h1 class="sw-hero-title">
+          <a href={lead.href} class="sw-hero-link">
+            <em class="sw-hero-first">{firstWord}</em>{' '}
+            {restOfName && <span class="sw-hero-rest">{restOfName}</span>}
+          </a>
+        </h1>
+        <div class="sw-hero-meta">
+          <a href={lead.href} class="sw-hero-cta">
+            <span>View product</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3.5 12.5 12.5 3.5M5 3.5h7.5V11" />
+            </svg>
+          </a>
+          <p class="sw-hero-price">
+            {!lead.inStock && <span class="sw-hero-sold">Sold out · </span>}
+            {lead.formattedPrice}
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  isCategory ? (
+    <header class="sw-cat-head">
+      <CatalogTrail links={model.trail} class="sw-trail" />
+      <h1 class="sw-cat-title">{model.heading}</h1>
+      <CatalogSort model={model.sort} class="sw-sort sw-sort-center" />
+    </header>
+  ) : (
+    model.categories.length > 0 && (
+      <nav aria-label="Categories" class="sw-cats">
+        {model.categories.map((category) => (
+          <a href={category.href} class="sw-cat">
+            <span class="sw-cat-text">{category.text}</span>
+            <svg
+              class="sw-cat-arrow"
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3.5 12.5 12.5 3.5M5 3.5h7.5V11" />
+            </svg>
+          </a>
+        ))}
+      </nav>
+    )
+  )
+}
+
+{
+  !isCategory && (
+    <div class="sw-shop-bar">
+      <div class="sw-shop-heading">
+        <span class="sr-only">{model.eyebrow}</span>
+        <ShopHeading class="sw-shop-title">{model.heading}</ShopHeading>
+      </div>
+      <CatalogSort model={model.sort} class="sw-sort" />
+    </div>
+  )
+}
+
+{
+  isCategory && model.categories.length > 0 && (
+    <nav aria-label="Categories" class="sw-cats sw-cats-sub">
+      {model.categories.map((category) => (
+        <a href={category.href} class="sw-cat">
+          <span class="sw-cat-text">{category.text}</span>
+          <svg
+            class="sw-cat-arrow"
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3.5 12.5 12.5 3.5M5 3.5h7.5V11" />
+          </svg>
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+{
+  model.products.length === 0 && (
+    <p role="status" class="sw-empty">
+      {isCategory ? 'No products in this category yet.' : 'No products yet.'}
+    </p>
+  )
+}
+
+{shopCards.length > 0 && <ProductGrid cards={shopCards} layout={isCategory ? 'three' : 'four'} />}
+
+<CatalogPagination model={model.pagination} class="sw-pagination" />

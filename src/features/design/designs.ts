@@ -45,6 +45,11 @@ export const DESIGNS: readonly Design[] = [
     name: 'Lab',
     description: 'Each product on its own soft tile, with large type on cool grey. For gadgets, audio and computer gear.',
   },
+  {
+    id: 'stillwell',
+    name: 'Stillwell',
+    description: 'A featured photograph, flowing serif headlines and an ivory background for lifestyle shops.',
+  },
 ];
 
 /** Shown until the merchant picks a design, and whenever the saved one is unknown.

@@ -1,0 +1,44 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Stillwell product card: an unhurried square photograph, serif name and quiet
+ * price underneath, with a legible sold-out state. Rendered for catalog,
+ * category, search and related lists.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  /** Browser sizing hint matching the column width this card occupies. */
+  sizes?: string;
+  /** Wide tile (half row) inside the category three-then-two grid. */
+  wide?: boolean;
+}
+
+const {
+  card,
+  headingLevel = 'h2',
+  sizes = '(min-width: 1024px) 24vw, 46vw',
+  wide = false,
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class:list={['sw-card', wide && 'sw-card-wide']}>
+  <a href={card.href} class="sw-card-link">
+    <div class:list={['sw-card-media', !card.inStock && 'sw-card-media-sold']}>
+      <StoreImage image={card.image} sizes={sizes} fade class="sw-card-img" />
+      {
+        !card.inStock && (
+          <span class="sw-card-badge">Sold out</span>
+        )
+      }
+    </div>
+    <div class="sw-card-body">
+      <Heading class="sw-card-title">{card.name}</Heading>
+      <p class="sw-card-price">{card.formattedPrice}</p>
+    </div>
+  </a>
+</li>

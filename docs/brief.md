@@ -1,6 +1,6 @@
 # Product brief
 
-Updated 29 December 2026. This replaces the first brief, which planned a small WhatsApp store from scratch; that version is in Git history.
+Updated 1 January 2027. This replaces the first brief, which planned a small WhatsApp store from scratch; that version is in Git history.
 
 ## Goal
 
@@ -12,6 +12,7 @@ An open-source online store that anyone can deploy to their own Cloudflare accou
 - **For merchants and shoppers worldwide.** No country is the default audience.
 - **WhatsApp checkout and cash on delivery are out.** Checkout is what minshop provides, with Stripe as the main method.
 - **Several designs.** The first new one uses HyperUI components (MIT); more follow.
+- **Flagship designs (Task 12) have a numbered registry** (`docs/designs/README.md`). Two are approved to build sequentially: **01 Stillwell** (warm photo-led editorial, in progress) then **02 Tutti** (bold colour and illustrated collections). Six more (04 Pantry, 05 Bloom, 06 Terrain, 09 Paperhouse, 10 Gallery, 11 Singular) follow in sequence; numbers 03, 07, 08 and 12 are skipped. Task 12 runs remote-only in one checkout and uses strict existing store settings and models.
 - **One store per deployment**, tried out with a demo store.
 - **StoreKit MCP is the confirmed name for v0.1.** The maintainer confirmed it for launch on 29 December 2026 after considering potential confusion with Apple’s StoreKit framework.
 
@@ -31,4 +32,4 @@ Storefront, cart, search, categories, product variants, admin, orders, refunds, 
 
 ## Later
 
-Translated storefronts, more payment providers, and further designs.
+Translated storefronts, more payment providers, and further designs — including the six briefed registry designs (04, 05, 06, 09, 10, 11) after Stillwell and Tutti.

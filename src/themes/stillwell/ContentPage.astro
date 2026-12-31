@@ -1,0 +1,19 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * Stillwell content page: merchant Markdown already rendered and sanitized
+ * upstream. Keeps `markdown-content` and `style={model.layoutStyle}` so prose
+ * typography and the merchant's layout preset both apply.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content sw-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

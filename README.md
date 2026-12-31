@@ -12,7 +12,7 @@ One deployment is one merchant's store, running on Astro, Cloudflare Workers, D1
 
 - **For shoppers:** a server-rendered storefront, cart, product search, categories, variants, shipping and checkout. A public JSON API and buyer MCP tools let an agent browse the same catalog and start a checkout without scraping HTML.
 - **For the merchant:** a full Admin for products, orders, customers, pages, media, menus, shipping and settings. With a private MCP token, an assistant can manage products, categories, images, pages, menus, settings, shipping and order fulfillment through the same validation paths as Admin.
-- **Six designs:** Classic, Studio, Market, Corner, Runway and Lab. Switch in **Admin → Settings → Design** or with the `design` field in `update_store_settings`, without rebuilding or redeploying. See [CUSTOMIZING.md](CUSTOMIZING.md).
+- **Seven designs:** Classic, Studio, Market, Corner, Runway, Lab and Stillwell. Switch in **Admin → Settings → Design** or with the `design` field in `update_store_settings`, without rebuilding or redeploying. See [CUSTOMIZING.md](CUSTOMIZING.md).
 - **Worldwide currencies:** choose the store currency during setup, in Admin, or with `set_store_currency`; `get_store_settings` reads it. Formatting and charge amounts support zero-decimal currencies such as JPY and three-decimal currencies such as KWD. The currency locks once products, real orders or open checkouts exist; changing it does not convert the numbers in already-saved shipping rates.
 - **Payments and delivery:** Stripe Checkout, self-hosted or hosted Lightning, a no-charge demo rail, shipping zones and rates, digital downloads, discounts, tax and order-email integrations. **Only demo checkout has been tested in this project; real payment and email providers have not.**
 - **Optional extensions:** semantic search with Workers AI and Vectorize, image transformations, customer accounts and Cloudflare Access.
@@ -21,7 +21,9 @@ Payment processors, email services and optional Cloudflare features have their o
 
 ## Screenshots
 
-These screenshots use the demo catalog and the Classic design. Payment buttons depend on which methods the merchant enables.
+[![Stillwell storefront with the demo Merino Wool Beanie](docs/designs/stillwell/preview.webp)](docs/designs/01-stillwell.md)
+
+The screenshots below use the demo catalog and the Classic design. Payment buttons depend on which methods the merchant enables.
 
 <table>
   <tr>
@@ -200,7 +202,7 @@ Codex and Antigravity discover the skills in `.agents/skills/`. Claude Code uses
 - **Free Cloudflare, 28 December 2026:** `provision:cf`, storefront setup, search, cart, demo checkout, Admin, and both tiers of the **earlier Task 4 MCP server** worked. Deployed JPY and KWD prices agreed across the storefront, API, demo order and MCP. The deployment used demo data, a `workers.dev` address and page caching off by default.
 - **Fresh README rehearsal, 29 December 2026:** a new storefront and the current MCP Worker deployed to the same free account. Remote protocol checks passed for buyer/operator isolation, design, currency and shipping rules, the product currency lock, public-URL upload and three 2.5 MiB base64 uploads. An MCP design switch changed an already-cached shopper page immediately. See [the rehearsal record](docs/research/task5-release-rehearsal.md).
 - **Final Task 8 rehearsal, 29 December 2026:** the credential-enabled store deployed from the README on free Cloudflare. Claude Code and Codex completed authenticated management and buyer flows; all 30 demo images, design/currency changes, public-URL upload, a paid demo order and fulfillment were independently verified. First-run credential refusal and absence-aware teardown also passed. See [the Task 8 evidence](docs/research/task8-fresh-deployment.md).
-- **Design switching:** all six designs were checked in the built store without a rebuild. Cloudflare tests with page caching enabled confirmed that both Admin and MCP design switches cleared cached pages immediately.
+- **Design switching:** the original six designs were checked in the built store without a rebuild. Cloudflare tests with page caching enabled confirmed that both Admin and MCP design switches cleared cached pages immediately.
 - **Free-plan limits:** the sample deployment completed load checks without a Worker CPU-limit shutdown, but many page types occasionally exceeded 10 ms CPU and Admin settings/login exceeded it more often. One maximum-size base64 upload measured **60 ms CPU**; other large-upload events were not delivered by the tail. Do not assume repeated maximum-size uploads fit the free plan.
 
 Full evidence and CPU measurements: [docs/research/free-plan-deploy.md](docs/research/free-plan-deploy.md).
