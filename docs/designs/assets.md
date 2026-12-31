@@ -23,5 +23,5 @@ Every non-product raster image or non-hand-authored image asset bundled with a T
 Fonts are not raster images and belong in `THIRD_PARTY_NOTICES.md` with `fonts/OFL.txt` next to the font files, as `runway` and `lab` already do. If a design self-hosts OFL fonts, also list them briefly here for reviewer convenience (family, version, source repo URL, license `OFL-1.1`, weight files).
 
 - Stillwell uses [Instrument Serif](https://github.com/Instrument/instrument-serif) 6.0.1 from Fontsource, Latin regular and italic 400.
-- Tutti uses [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) 6.0.3 from Fontsource, Latin variable.
+- Dotparade uses [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) 6.0.3 from Fontsource, Latin variable.
 - Both use [DM Sans](https://github.com/googlefonts/dm-fonts) 6.0.2 from Fontsource, Latin variable. All three families are OFL-1.1. Each design includes its own licence files.

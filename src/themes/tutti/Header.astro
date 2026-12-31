@@ -14,7 +14,7 @@ interface Props {
 const { model } = Astro.props;
 const roomForLinks =
   model.headerLinks.reduce((sum, link) => sum + link.text.length + 4, 0) <= 64;
-const longName = !model.logo && model.storeName.length > 18;
+const nameLength = Math.max(6, Math.min(18, Array.from(model.storeName).length));
 ---
 
 {
@@ -40,7 +40,7 @@ const longName = !model.logo && model.storeName.length > 18;
           model.logo ? (
             <StoreImage image={model.logo} class="tutti-logo" />
           ) : (
-            <span class:list={['tutti-brand-name', longName && 'tutti-brand-name-long']}>
+            <span class="tutti-brand-name" style={{ "--name-length": nameLength }}>
               {model.storeName}
             </span>
           )

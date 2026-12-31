@@ -1,6 +1,6 @@
 # 10 — Gallery (`gallery`)
 
-- **Status** Queued after Stillwell and Tutti. Use the shared remote checkout when this design is next.
+- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
 - **Theme id:** `gallery` (folder `src/themes/gallery/`), appended to `DESIGNS` (`name: 'Gallery'`).
 - **Direction:** daylight museum-white poster and print shop — crisp black thin-line frames with generous white mats, exhibition placard captions and numbered room/index typography.
 

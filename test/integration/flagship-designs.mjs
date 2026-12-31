@@ -63,15 +63,15 @@ for (const design of ['stillwell', 'tutti']) {
       assert.ok(second);
       const twoHome = await html('/');
       const hero = twoHome.match(/<section[^>]*class="[^"]*\btutti-cat-hero\b[^"]*"[\s\S]*?<\/section>/)?.[0];
-      assert.ok(hero, 'two-product Tutti home renders the hero section');
+      assert.ok(hero, 'two-product Dotparade home renders the hero section');
       assert.match(hero, /tutti-cat-hero-name/);
       assert.ok(
         [product, second].some((item) => hero.includes('/products/' + item.slug)),
-        'Tutti hero features one of the two products',
+        'Dotparade hero features one of the two products',
       );
       for (const item of [product, second]) {
-        assert.ok(twoHome.includes('/products/' + item.slug), `Tutti home links to ${item.name}`);
-        assert.ok(twoHome.includes(item.name), `Tutti home shows ${item.name}`);
+        assert.ok(twoHome.includes('/products/' + item.slug), `Dotparade home links to ${item.name}`);
+        assert.ok(twoHome.includes(item.name), `Dotparade home shows ${item.name}`);
       }
     }
 

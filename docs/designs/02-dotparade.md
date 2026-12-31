@@ -1,4 +1,4 @@
-# 02 — Tutti
+# 02 — Dotparade
 
 Read the [shared workflow](README.md). [BAGGU](https://www.baggu.com/) and [WooCommerce Purple](https://woocommerce.com/products/purple/) are references for collection discovery and product presentation. The illustrations, flower motif and visual identity are original.
 
@@ -12,11 +12,11 @@ These captures use a disposable USD demo store with three merchant navigation li
 
 | Page | Desktop | Phone |
 | --- | --- | --- |
-| home | ![Desktop home](tutti/home-desktop.webp) | ![Phone home](tutti/home-phone.webp) |
-| category | ![Desktop category](tutti/category-desktop.webp) | ![Phone category](tutti/category-phone.webp) |
-| product | ![Desktop product](tutti/product-desktop.webp) | ![Phone product](tutti/product-phone.webp) |
+| home | ![Desktop home](dotparade/home-desktop.webp) | ![Phone home](dotparade/home-phone.webp) |
+| category | ![Desktop category](dotparade/category-desktop.webp) | ![Phone category](dotparade/category-phone.webp) |
+| product | ![Desktop product](dotparade/product-desktop.webp) | ![Phone product](dotparade/product-phone.webp) |
 
-[Full-width README preview](tutti/preview.webp)
+[Full-width README preview](dotparade/preview.webp)
 
 ## Browser regression checks
 

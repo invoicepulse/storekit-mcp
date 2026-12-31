@@ -1,6 +1,6 @@
 # 11 — Singular (`singular`)
 
-- **Status** Queued after Stillwell and Tutti. Use the shared remote checkout when this design is next.
+- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
 - **Theme id:** `singular` (folder `src/themes/singular/`), appended to `DESIGNS` (`name: 'Singular'`).
 - **Direction:** a spotlight stage for a store with one hero product or a tiny curated catalog — dramatic scale, radial stage lighting in pure CSS and minimal chrome, that also scales cleanly to 30 products.
 
