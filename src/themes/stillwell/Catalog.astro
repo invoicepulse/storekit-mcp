@@ -29,6 +29,7 @@ const untouched =
   Boolean(newest?.current) &&
   newest?.direction === 'desc';
 const lead = untouched ? model.products[0] : undefined;
+const ShopHeading = lead ? 'h2' : 'h1';
 const shopCards = lead ? model.products.slice(1) : model.products;
 
 const trimmed = lead ? lead.name.trim() : '';
@@ -49,12 +50,12 @@ const restOfName = gap === -1 ? '' : trimmed.slice(gap).trim();
       </div>
       <div class="sw-hero-shade" aria-hidden="true" />
       <div class="sw-hero-copy">
-        <h2 class="sw-hero-title">
+        <h1 class="sw-hero-title">
           <a href={lead.href} class="sw-hero-link">
             <em class="sw-hero-first">{firstWord}</em>{' '}
             {restOfName && <span class="sw-hero-rest">{restOfName}</span>}
           </a>
-        </h2>
+        </h1>
         <div class="sw-hero-meta">
           <a href={lead.href} class="sw-hero-cta">
             <span>View product</span>
@@ -120,7 +121,8 @@ const restOfName = gap === -1 ? '' : trimmed.slice(gap).trim();
   !isCategory && (
     <div class="sw-shop-bar">
       <div class="sw-shop-heading">
-        <h1 class="sw-shop-title">{model.heading}</h1>
+        <span class="sr-only">{model.eyebrow}</span>
+        <ShopHeading class="sw-shop-title">{model.heading}</ShopHeading>
       </div>
       <CatalogSort model={model.sort} class="sw-sort" />
     </div>

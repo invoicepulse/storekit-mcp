@@ -25,12 +25,12 @@ function isWide(place: number): boolean {
   return total % 3 === 2 && place >= total - 1;
 }
 
-const sizesFor = (wide: boolean) =>
-  layout === 'three'
-    ? wide
-      ? '(min-width: 1024px) 46vw, 92vw'
-      : '(min-width: 1024px) 30vw, 46vw'
-    : '(min-width: 1024px) 24vw, 46vw';
+function sizesFor(index: number) {
+  if (layout === 'four') return '(min-width: 1024px) 24vw, 46vw';
+  const desktop = isWide(index + 1) ? '46vw' : '30vw';
+  const mobile = index === 0 && total % 2 === 1 ? '92vw' : '46vw';
+  return `(min-width: 1024px) ${desktop}, ${mobile}`;
+}
 ---
 
 <ul class:list={['sw-grid', layout === 'three' ? 'sw-grid-three' : 'sw-grid-four']}>
@@ -41,7 +41,7 @@ const sizesFor = (wide: boolean) =>
         index={i}
         headingLevel={headingLevel}
         wide={isWide(i + 1)}
-        sizes={sizesFor(isWide(i + 1))}
+        sizes={sizesFor(i)}
       />
     ))
   }
