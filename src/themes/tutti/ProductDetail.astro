@@ -1,0 +1,118 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+import Flower from './Flower.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Tutti product page: full-width split of a 50% square gallery flush left (with
+ * a tilted 110px butter flower straddling the seam) and a 50% pink panel holding
+ * breadcrumb links, oversized heading, live price, description and purchase
+ * pills. On phones the halves stack and the buy pills move above the copy.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="tutti-pdp">
+  <div class="tutti-pdp-split">
+    <div class="tutti-pdp-gallery">
+      <ProductGallery
+        images={model.images}
+        hero={model.heroImage}
+        soldOut={model.soldOut}
+        sizes="(min-width: 900px) 50vw, 100vw"
+        class="tutti-gallery"
+      />
+      <div class="tutti-pdp-flower" aria-hidden="true">
+        <Flower color="var(--butter, #ffea65)" />
+      </div>
+    </div>
+
+    <div class="tutti-pdp-panel">
+      <nav class="tutti-pdp-breadcrumb" aria-label="Breadcrumb">
+        <a href={model.backHref} class="tutti-pdp-crumb">Shop</a>
+        {
+          model.categories.map((category) => (
+            <span class="tutti-pdp-crumb-item">
+              <span class="tutti-pdp-crumb-sep" aria-hidden="true">/</span>
+              <a href={category.href} class="tutti-pdp-crumb">{category.text}</a>
+            </span>
+          ))
+        }
+        <span class="tutti-pdp-crumb-item">
+          <span class="tutti-pdp-crumb-sep" aria-hidden="true">/</span>
+          <span class="tutti-pdp-crumb-current" aria-current="page">{model.name}</span>
+        </span>
+      </nav>
+
+      <h1 class="tutti-pdp-title">{model.name}</h1>
+
+      <div class="tutti-pdp-pricing">
+        <p
+          class="tutti-pdp-price"
+          data-price-display
+          data-base={model.priceCents}
+          data-currency={model.currency}
+        >
+          {model.priceVaries && <span class="tutti-pdp-from">from </span>}
+          {model.formattedPrice}
+        </p>
+        {model.digitalDelivery && <p class="tutti-pdp-digital">Digital download</p>}
+        {model.lowStock && <p data-low-stock class="tutti-pdp-low">Low stock</p>}
+      </div>
+
+      {model.error && <p class="tutti-pdp-error" role="alert">{model.error}</p>}
+
+      {
+        model.descriptionHtml && (
+          <div class="markdown-content tutti-pdp-desc" set:html={model.descriptionHtml} />
+        )
+      }
+
+      <div class="tutti-buy">
+        <ProductPurchaseForm model={purchase} />
+      </div>
+
+      <button
+        type="button"
+        data-share
+        data-share-title={model.name}
+        class="tutti-pdp-share hidden items-center gap-2"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line>
+          <line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>
+        </svg>
+        <span data-share-label>Share</span>
+      </button>
+    </div>
+  </div>
+
+  {
+    model.related.length > 0 && (
+      <section class="tutti-related" aria-labelledby="tutti-related-title">
+        <h2 id="tutti-related-title" class="tutti-related-title">You may also like</h2>
+        <ProductGrid cards={model.related} headingLevel="h3" />
+      </section>
+    )
+  }
+</div>

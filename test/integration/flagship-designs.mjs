@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { startTestStore, TEST_ORIGIN } from '../helpers/integration-store.mjs';
 
 // One built Worker per design. The helper isolates D1 and blocks external services.
-for (const design of ['stillwell']) {
+for (const design of ['stillwell', 'tutti']) {
   const { db, mf, post, send } = await startTestStore();
   try {
     const html = async (path) => {

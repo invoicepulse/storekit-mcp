@@ -50,6 +50,11 @@ export const DESIGNS: readonly Design[] = [
     name: 'Stillwell',
     description: 'A featured photograph, flowing serif headlines and an ivory background for lifestyle shops.',
   },
+  {
+    id: 'tutti',
+    name: 'Tutti',
+    description: 'Illustrated category links and bright colour bands for gift shops and mixed collections.',
+  },
 ];
 
 /** Shown until the merchant picks a design, and whenever the saved one is unknown.

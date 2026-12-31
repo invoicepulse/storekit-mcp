@@ -1,0 +1,84 @@
+---
+import Flower from "./Flower.astro";
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 4, 0) <= 64;
+const longName = !model.logo && model.storeName.length > 18;
+---
+
+{
+  model.announcement && (
+    <div class="tutti-announce">
+      {model.announcement.href ? (
+        <a href={model.announcement.href} class="tutti-announce-link">
+          {model.announcement.text}
+        </a>
+      ) : (
+        <span>{model.announcement.text}</span>
+      )}
+    </div>
+  )
+}
+
+<header class="tutti-header">
+  <div class="tutti-header-bar">
+    <div class="tutti-brand">
+      <a href="/" aria-label={model.storeName} class="tutti-brand-link">
+        <Flower class="tutti-flower" color="var(--pink)" />
+        {
+          model.logo ? (
+            <img src={model.logo.src} alt={model.logo.alt} class="tutti-logo" />
+          ) : (
+            <span class:list={['tutti-brand-name', longName && 'tutti-brand-name-long']}>
+              {model.storeName}
+            </span>
+          )
+        }
+      </a>
+    </div>
+
+    <nav aria-label="Primary" class="tutti-nav">
+      <StoreNav
+        links={model.headerLinks}
+        class={roomForLinks ? 'tutti-nav-links' : 'tutti-nav-links tutti-nav-links-off'}
+        disclosureClass={roomForLinks ? 'tutti-nav-disclosure' : 'tutti-nav-disclosure tutti-nav-disclosure-always'}
+      />
+    </nav>
+
+    <div class="tutti-tools">
+      <StoreSearch
+        action={model.search.action}
+        query={model.search.query}
+        class="tutti-search"
+        inputClass="tutti-search-input"
+      />
+      <a href={model.search.action} aria-label="Search" class="tutti-search-link">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="8.5" cy="8.5" r="5.75" />
+          <path d="m13 13 4.5 4.5" />
+        </svg>
+      </a>
+      {model.account.enabled && <StoreAccountControl href={model.account.href} class="tutti-account" />}
+      {model.cart.enabled && <StoreCartControl href={model.cart.href} class="tutti-cart" />}
+    </div>
+  </div>
+</header>

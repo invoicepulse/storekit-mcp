@@ -17,7 +17,7 @@ export const CONFIG_FILE = 'theme.config.json';
 
 /** Ids of the designs this project ships. A store's own design needs another name,
  *  or an update would have nowhere to put the shipped one. */
-export const RESERVED_THEME_IDS = ['default', 'studio', 'market', 'corner', 'runway', 'lab', 'stillwell'];
+export const RESERVED_THEME_IDS = ['default', 'studio', 'market', 'corner', 'runway', 'lab', 'stillwell', 'tutti'];
 
 /** Lowercase, digits, single inner hyphens. Deliberately narrow: this becomes a
  *  directory name, an import specifier, and a configuration value. */

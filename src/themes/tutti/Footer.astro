@@ -1,0 +1,31 @@
+---
+import Flower from "./Flower.astro";
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="tutti-footer">
+  <div class="tutti-footer-top">
+    <div class="tutti-footer-brand">
+      <Flower class="tutti-flower" color="var(--pink)" />
+      <p class="tutti-footer-name">{model.storeName}</p>
+    </div>
+    {
+      model.footerLinks.length > 0 && (
+        <nav aria-label="Footer" class="tutti-footer-nav">
+          {model.footerLinks.map((link) => (
+            <a href={link.href} class="tutti-footer-link">
+              {link.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+  <p class="tutti-footer-copy">&copy; {model.storeName}</p>
+</footer>

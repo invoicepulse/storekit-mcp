@@ -1,0 +1,1799 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./fonts/bricolage-grotesque-latin-standard-normal.woff2")
+    format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@theme {
+  --color-brand: #3630ed;
+  --color-brand-hover: #242099;
+  --color-ink: #191347;
+  --color-accent: #3124bb;
+  --color-paper: #fffcf0;
+  --color-line: #847e9a;
+  --color-surface: #fff;
+  --color-muted: #443e65;
+  --color-faint: #625b78;
+  --color-on-brand: #fff;
+  --font-serif: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --radius-md: 0.65rem;
+  --radius-lg: 1rem;
+}
+:root {
+  --pink: #ff9cca;
+  --butter: #ffea65;
+  --mint: #85e6bc;
+  --lilac: #bfafff;
+  --orange: #ff8659;
+  --blue: #3630ed;
+  --focus-ring: #21138c;
+  --page-max: 75rem;
+  --page-pad-x: clamp(1rem, 3vw, 4rem);
+  --page-pad-y: 2.6rem;
+  --prose-measure: 44rem;
+  --prose-leading: 1.65;
+  --prose-h1-size: 3rem;
+  --prose-h1-tracking: -0.03em;
+  --prose-h2-size: 2rem;
+  --prose-h2-tracking: -0.02em;
+  --prose-h3-size: 1.5rem;
+}
+.page-shell:has(.tutti-catalog, .tutti-pdp) {
+  max-width: none;
+  padding: 0;
+}
+::selection {
+  background: var(--color-ink);
+  color: white;
+}
+.tutti-announce {
+  text-align: center;
+  font-weight: 700;
+  padding: 0.6rem;
+  background: var(--butter);
+  border-bottom: 2px solid;
+}
+.tutti-header {
+  border-bottom: 3px solid var(--color-ink);
+}
+.tutti-header-bar,
+.tutti-brand-link,
+.tutti-nav-links,
+.tutti-tools,
+.tutti-cart,
+.tutti-footer-top,
+.tutti-footer-brand,
+.tutti-footer-nav {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.tutti-header-bar,
+.tutti-footer-top {
+  justify-content: space-between;
+  min-height: 6rem;
+  padding: 0.75rem var(--page-pad-x);
+  font-weight: 750;
+}
+.tutti-brand,
+.tutti-nav {
+  min-width: 0;
+}
+.tutti-brand-link,
+.tutti-footer-brand {
+  gap: 0.35rem;
+  transform: rotate(-3deg);
+  color: var(--blue);
+  font: 800 clamp(3rem, 5.9vw, 5.2rem)/0.96 var(--font-serif);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+.tutti-brand-link {
+  max-width: 33vw;
+}
+.tutti-brand-name-long {
+  font-size: 2rem;
+}
+.tutti-flower {
+  width: clamp(2.5rem, 4.6vw, 4rem);
+  flex: none;
+  transform: rotate(-11deg);
+}
+.tutti-logo {
+  max-height: 4rem;
+  max-width: 21vw;
+  object-fit: contain;
+}
+.tutti-nav-links-off,
+.tutti-nav-disclosure:not(.tutti-nav-disclosure-always),
+.tutti-search-link {
+  display: none;
+}
+.tutti-nav-disclosure {
+  position: relative;
+}
+.tutti-nav-disclosure summary {
+  min-height: 44px;
+  min-width: 40px;
+}
+.tutti-nav-disclosure > div {
+  max-width: 86vw;
+  width: max-content;
+  overflow-wrap: anywhere;
+  border: 2px solid;
+}
+.tutti-tools {
+  gap: 1rem;
+  flex: none;
+}
+.tutti-cart {
+  border: 2px solid;
+  border-radius: 3rem;
+  background: var(--butter);
+  padding: 0.6rem 1.25rem;
+  gap: 0.3rem;
+}
+.tutti-cart span:empty {
+  display: none;
+}
+.tutti-search-input {
+  padding: 0.55rem 1rem;
+  border: 2px solid;
+  border-radius: 2rem;
+  width: 10rem;
+}
+.tutti-header a:hover,
+.tutti-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.tutti-footer {
+  border-top: 3px solid;
+  background: var(--lilac);
+  padding: 2rem var(--page-pad-x);
+  overflow-wrap: anywhere;
+}
+.tutti-footer-top {
+  padding: 0;
+  flex-wrap: wrap;
+}
+.tutti-footer-brand {
+  font-size: 3rem;
+  color: var(--color-ink);
+}
+.tutti-footer-nav {
+  flex-wrap: wrap;
+}
+.tutti-footer-copy {
+  margin-top: 1.6rem;
+}
+@media (max-width: 1279px) {
+  .tutti-nav-links,
+  .tutti-search {
+    display: none;
+  }
+  .tutti-nav-disclosure:not(.tutti-nav-disclosure-always) {
+    display: block;
+  }
+  .tutti-nav-disclosure > div {
+    left: 0;
+    right: auto;
+  }
+  .tutti-search-link {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 44px;
+  }
+  .tutti-nav {
+    order: -1;
+  }
+  .tutti-brand-link {
+    max-width: 45vw;
+  }
+}
+@media (max-width: 720px) {
+  .tutti-header-bar {
+    gap: 0.4rem;
+    min-height: 4.4rem;
+    border-width: 2px;
+  }
+  .tutti-header-bar:has(.tutti-account) {
+    flex-wrap: wrap;
+  }
+  .tutti-header-bar:has(.tutti-account) .tutti-brand {
+    order: -2;
+    flex-basis: 100%;
+  }
+  .tutti-header-bar:has(.tutti-account) .tutti-brand-link {
+    max-width: 100%;
+    justify-content: center;
+  }
+  .tutti-brand-link {
+    font-size: clamp(1.85rem, 9.6vw, 3rem);
+    gap: 0.15rem;
+  }
+  .tutti-brand-name-long {
+    font-size: 1.5rem;
+  }
+  .tutti-tools {
+    font-size: 0.9rem;
+    gap: 0.35rem;
+  }
+  .tutti-cart {
+    padding: 0.55rem 0.8rem;
+  }
+  .tutti-flower {
+    width: 2rem;
+  }
+}
+.tutti-header-bar:has(.tutti-logo) .tutti-brand-link {
+  transform: none;
+}
+.tutti-brand-link:has(.tutti-logo) .tutti-flower {
+  display: none;
+}
+.tutti-footer-brand {
+  max-width: 100%;
+  transform: none;
+}
+.tutti-brand-link:focus-visible,
+.tutti-header a:focus-visible,
+.tutti-footer a:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+.tutti-content h1 {
+  font-family: var(--font-serif);
+  font-weight: 800;
+}
+@media (max-width: 420px) {
+  .tutti-brand-name {
+    font-size: clamp(1.5rem, 8vw, 2rem);
+  }
+  .tutti-brand-name-long {
+    font-size: 1.15rem;
+  }
+  .tutti-tools {
+    gap: 0;
+  }
+  .tutti-tools:has(.tutti-account) {
+    gap: 0.75rem;
+  }
+}
+/* Tutti — catalog home split, category strip, sort and pagination.
+   Scoped to tutti-cat-* selectors; card, grid and PDP rules live in products.css. */
+
+.tutti-catalog {
+  width: 100%;
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+  overflow-x: clip;
+}
+
+/* ---------- Home opening spread: 49% square photo / 51% bands ---------- */
+
+.tutti-cat-hero {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: stretch;
+  width: 100%;
+  border-bottom: 3px solid var(--color-ink, #191347);
+  background: var(--color-paper, #fffcf0);
+}
+
+.tutti-cat-hero > * {
+  min-width: 0;
+}
+
+.tutti-cat-bands {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 3px solid var(--color-ink, #191347);
+  background: var(--color-paper, #fffcf0);
+}
+
+.tutti-cat-band {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: clamp(0.85rem, 1.6vw, 1.5rem);
+  min-height: 88px;
+  min-width: 0;
+  padding: 0.85rem clamp(1.25rem, 2.5vw, 2.5rem);
+  border-bottom: 3px solid var(--color-ink, #191347);
+  color: var(--color-ink, #191347);
+  text-decoration: none;
+}
+
+.tutti-cat-band:last-child {
+  border-bottom: 0;
+}
+
+.tutti-cat-tone-0 {
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+}
+.tutti-cat-tone-1 {
+  background: var(--pink, #ff9cca);
+  color: var(--color-ink, #191347);
+}
+.tutti-cat-tone-2 {
+  background: var(--mint, #85e6bc);
+  color: var(--color-ink, #191347);
+}
+.tutti-cat-tone-3 {
+  background: var(--lilac, #bfafff);
+  color: var(--color-ink, #191347);
+}
+.tutti-cat-tone-4 {
+  background: var(--orange, #ff8659);
+  color: var(--color-ink, #191347);
+}
+.tutti-cat-tone-5 {
+  background: var(--blue, #3630ed);
+  color: var(--color-paper, #fffcf0);
+}
+
+.tutti-cat-band-icon {
+  flex: none;
+  width: 55px;
+  height: 55px;
+}
+
+.tutti-cat-band-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(2rem, 3.8vw, 56px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-band-arrow {
+  flex: none;
+  display: inline-flex;
+  width: clamp(28px, 2.4vw, 36px);
+  color: inherit;
+}
+
+.tutti-cat-band-arrow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tutti-cat-band:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--color-ink, #191347);
+  outline-offset: -8px;
+  box-shadow: none;
+}
+
+.tutti-cat-tone-5:focus-visible {
+  outline-color: var(--color-paper, #fffcf0);
+  box-shadow: inset 0 0 0 5px var(--blue, #3630ed);
+}
+
+.tutti-cat-band:hover .tutti-cat-band-title {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.16em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutti-cat-band-icon,
+  .tutti-cat-band-arrow {
+    transition: transform 180ms ease;
+  }
+  .tutti-cat-band:hover .tutti-cat-band-icon {
+    transform: rotate(-7deg);
+  }
+  .tutti-cat-band:hover .tutti-cat-band-arrow {
+    transform: translateX(6px);
+  }
+}
+
+/* Many categories: keep rows compact and pin the square lead photo beside them. */
+@media (min-width: 900px) {
+  .tutti-cat-hero:has(.tutti-cat-bands-many) .tutti-cat-photo {
+    position: sticky;
+    top: 0;
+  }
+  .tutti-cat-bands-many .tutti-cat-band {
+    min-height: 68px;
+    padding-block: 0.6rem;
+  }
+  .tutti-cat-bands-many .tutti-cat-band-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .tutti-cat-bands-many .tutti-cat-band-title {
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+  }
+}
+
+/* Lead photograph, tilted yellow flower and cream name/price pill */
+
+.tutti-cat-photo {
+  position: relative;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  background: var(--lilac, #bfafff);
+}
+
+.tutti-cat-photo-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  color: var(--color-ink, #191347);
+  text-decoration: none;
+}
+
+.tutti-cat-hero-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.tutti-cat-flower-sticker {
+  position: absolute;
+  top: clamp(0.9rem, 2vw, 1.75rem);
+  left: clamp(0.9rem, 2vw, 1.75rem);
+  z-index: 2;
+  width: clamp(80px, 8.4vw, 124px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: rotate(-16deg);
+}
+
+.tutti-cat-flower-svg,
+.tutti-cat-flower-sticker svg,
+.tutti-cat-waiting-flower svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tutti-cat-hero-pill {
+  position: absolute;
+  right: clamp(1rem, 2.4vw, 2.1rem);
+  bottom: clamp(1rem, 2.4vw, 2.1rem);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: min(80%, 28rem);
+  min-width: 0;
+  padding: 0.85rem 0.95rem 0.85rem 1.35rem;
+  border: 3px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+  box-shadow: 5px 5px 0 var(--color-ink, #191347);
+  transform: rotate(-2deg);
+}
+
+.tutti-cat-hero-pill-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.tutti-cat-hero-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(1.08rem, 1.65vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tutti-cat-hero-price {
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.tutti-cat-sold {
+  opacity: 0.75;
+}
+
+.tutti-cat-hero-pill-arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 50%;
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-cat-photo-link:focus-visible {
+  outline: 4px solid var(--color-ink, #191347);
+  outline-offset: -8px;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutti-cat-hero-pill {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .tutti-cat-photo-link:hover .tutti-cat-hero-pill,
+  .tutti-cat-photo-link:focus-visible .tutti-cat-hero-pill {
+    transform: rotate(0deg) translateY(-3px);
+    box-shadow: 7px 8px 0 var(--color-ink, #191347);
+  }
+}
+
+.tutti-cat-photo-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 2rem;
+  background: var(--mint, #85e6bc);
+  color: var(--color-ink, #191347);
+  text-align: center;
+}
+
+.tutti-cat-waiting-flower {
+  display: block;
+  width: clamp(84px, 9vw, 128px);
+  aspect-ratio: 1;
+  transform: rotate(-12deg);
+}
+
+.tutti-cat-waiting-title {
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow desktop: keep doodle + title + arrow roomy inside 49% */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .tutti-cat-band {
+    gap: 0.85rem;
+    padding-inline: 1.25rem;
+  }
+  .tutti-cat-band-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .tutti-cat-band-title {
+    font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+  }
+  .tutti-cat-band-arrow {
+    width: 26px;
+  }
+  .tutti-cat-hero-pill {
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem 0.7rem 1rem;
+  }
+  .tutti-cat-hero-pill-arrow {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ---------- Category header: pink strip, trail, giant title, tilted motif ---------- */
+
+.tutti-cat-strip {
+  padding: clamp(1.5rem, 3.2vw, 3rem) var(--page-pad-x)
+    clamp(1.9rem, 3.8vw, 3.4rem);
+  border-bottom: 3px solid var(--color-ink, #191347);
+  background: var(--pink, #ff9cca);
+  color: var(--color-ink, #191347);
+  overflow: hidden;
+}
+
+.tutti-cat-strip-inner {
+  width: 100%;
+  min-width: 0;
+}
+
+.tutti-cat-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  margin: 0 0 clamp(1.1rem, 2vw, 1.75rem);
+  font-family: var(--font-sans, "DM Sans", system-ui, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-ink, #191347);
+}
+
+.tutti-cat-trail a {
+  min-width: 0;
+  color: var(--color-ink, #191347);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: transparent;
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-trail a:hover {
+  color: var(--color-ink, #191347);
+  text-decoration-color: currentColor;
+}
+
+.tutti-cat-trail a[aria-current="page"] {
+  font-weight: 800;
+  text-decoration-color: currentColor;
+}
+
+.tutti-cat-trail a:focus-visible {
+  outline: 3px solid var(--color-ink, #191347);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.tutti-cat-strip-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem clamp(1.5rem, 4vw, 4rem);
+  min-width: 0;
+}
+
+.tutti-cat-strip-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(3rem, 8.2vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: var(--color-ink, #191347);
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-strip-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(104px, 12vw, 168px);
+  aspect-ratio: 1;
+  margin-right: clamp(0.4rem, 1.5vw, 1.25rem);
+  border: 3px solid var(--color-ink, #191347);
+  border-radius: 28px;
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+  box-shadow: 6px 6px 0 var(--color-ink, #191347);
+  transform: rotate(9deg);
+}
+
+.tutti-cat-strip-icon {
+  display: block;
+  width: 62%;
+  height: 62%;
+}
+
+.tutti-cat-subcats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: clamp(1.35rem, 2.4vw, 2rem);
+}
+
+.tutti-cat-subcat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 1.05rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.tutti-cat-subcat-pill span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-subcat-pill svg {
+  flex: none;
+}
+
+.tutti-cat-subcat-pill:hover {
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-cat-subcat-pill:focus-visible {
+  outline: 3px solid var(--color-ink, #191347);
+  outline-offset: 3px;
+}
+
+/* ---------- Shop body, sort, pill nav, empty states, pagination ---------- */
+
+.tutti-cat-shop-top {
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--page-pad-x) 0;
+  background: var(--color-paper, #fffcf0);
+}
+
+.tutti-cat-shop-top:not(:has(*)) {
+  display: none;
+}
+
+.tutti-cat-pill-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tutti-cat-pill-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  color: var(--color-ink, #191347);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-pill-link:nth-child(4n + 1) {
+  background: var(--butter, #ffea65);
+}
+.tutti-cat-pill-link:nth-child(4n + 2) {
+  background: var(--mint, #85e6bc);
+}
+.tutti-cat-pill-link:nth-child(4n + 3) {
+  background: var(--pink, #ff9cca);
+}
+.tutti-cat-pill-link:nth-child(4n + 4) {
+  background: var(--lilac, #bfafff);
+}
+
+.tutti-cat-pill-link:hover {
+  color: var(--color-ink, #191347);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.tutti-cat-pill-link:focus-visible {
+  outline: 3px solid var(--color-ink, #191347);
+  outline-offset: 3px;
+}
+
+.tutti-cat-shop {
+  padding: clamp(2.2rem, 4.2vw, 3.75rem) var(--page-pad-x)
+    clamp(3.5rem, 6vw, 5.5rem);
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-cat-shop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.1rem 2rem;
+  margin-bottom: clamp(1.75rem, 3.2vw, 2.6rem);
+}
+
+.tutti-cat-shop-heading {
+  min-width: 0;
+}
+
+.tutti-cat-shop-kicker {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-muted, #443e65);
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-shop-title {
+  margin: 0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--color-ink, #191347);
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
+}
+
+.tutti-cat-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-ink, #191347);
+}
+
+.tutti-cat-sort > span {
+  margin-right: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-muted, #443e65);
+}
+
+.tutti-cat-sort a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.42rem 0.95rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-ink, #191347);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tutti-cat-sort a:hover {
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+  text-decoration: none;
+}
+
+.tutti-cat-sort a[aria-current="true"],
+.tutti-cat-sort a[aria-current="true"]:hover {
+  background: var(--blue, #3630ed);
+  color: var(--color-paper, #fffcf0);
+}
+
+.tutti-cat-sort a:focus-visible {
+  outline: 3px solid var(--color-ink, #191347);
+  outline-offset: 3px;
+}
+
+.tutti-cat-empty,
+.tutti-cat-only-note {
+  max-width: 44rem;
+  margin: 0;
+  padding: 1.4rem 1.6rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 20px;
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tutti-cat-only-note {
+  background: var(--butter, #ffea65);
+}
+
+.tutti-cat-empty + .tutti-cat-pagination,
+.tutti-cat-only-note + .tutti-cat-pagination {
+  margin-top: 2rem;
+}
+
+.tutti-cat-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.tutti-cat-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-ink, #191347);
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+}
+
+.tutti-cat-pagination a:hover {
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-cat-pagination a[aria-current="page"],
+.tutti-cat-pagination a[aria-current="page"]:hover {
+  background: var(--blue, #3630ed);
+  color: var(--color-paper, #fffcf0);
+}
+
+.tutti-cat-pagination a:focus-visible {
+  outline: 3px solid var(--color-ink, #191347);
+  outline-offset: 3px;
+}
+
+.tutti-cat-pagination > span {
+  padding-inline: 0.2rem;
+  color: var(--color-muted, #443e65);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ---------- Phone: photo first at 280px, then 64px bands ---------- */
+
+@media (max-width: 899px) {
+  .tutti-cat-hero {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tutti-cat-photo {
+    order: -1;
+    width: 100%;
+    height: 280px;
+    aspect-ratio: auto;
+  }
+
+  .tutti-cat-photo-link {
+    height: 280px;
+    aspect-ratio: auto;
+  }
+
+  .tutti-cat-hero-img {
+    height: 280px;
+    aspect-ratio: auto;
+  }
+
+  .tutti-cat-flower-sticker {
+    top: 0.85rem;
+    left: 0.85rem;
+    width: 68px;
+  }
+
+  .tutti-cat-hero-pill {
+    right: 0.85rem;
+    bottom: 0.85rem;
+    max-width: calc(100% - 1.7rem);
+    gap: 0.7rem;
+    padding: 0.58rem 0.7rem 0.58rem 1rem;
+    border-width: 2px;
+    box-shadow: 3px 3px 0 var(--color-ink, #191347);
+  }
+
+  .tutti-cat-hero-name {
+    font-size: 1.05rem;
+  }
+
+  .tutti-cat-hero-price {
+    font-size: 0.98rem;
+  }
+
+  .tutti-cat-hero-pill-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tutti-cat-photo-waiting {
+    height: 280px;
+    aspect-ratio: auto;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .tutti-cat-waiting-flower {
+    width: 64px;
+  }
+
+  .tutti-cat-waiting-title {
+    font-size: 1.5rem;
+  }
+
+  .tutti-cat-bands {
+    border-left: 0;
+  }
+
+  .tutti-cat-band,
+  .tutti-cat-bands-many .tutti-cat-band {
+    flex: 0 0 auto;
+    gap: 0.85rem;
+    min-height: 64px;
+    padding: 0.45rem 1rem;
+  }
+
+  .tutti-cat-band-icon,
+  .tutti-cat-bands-many .tutti-cat-band-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tutti-cat-band-title,
+  .tutti-cat-bands-many .tutti-cat-band-title {
+    font-size: 1.4rem;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+
+  .tutti-cat-band-arrow {
+    width: 24px;
+  }
+
+  .tutti-cat-strip-main {
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .tutti-cat-strip-title {
+    font-size: clamp(2.5rem, 12.5vw, 4rem);
+    line-height: 0.98;
+  }
+
+  .tutti-cat-strip-art {
+    width: 80px;
+    margin-right: 0.3rem;
+    border-radius: 20px;
+    box-shadow: 4px 4px 0 var(--color-ink, #191347);
+  }
+
+  .tutti-cat-trail {
+    font-size: 0.88rem;
+  }
+
+  .tutti-cat-sort-row {
+    justify-content: flex-start;
+  }
+
+  .tutti-cat-sort a {
+    min-height: 44px;
+    padding-inline: 0.85rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .tutti-cat-band,
+  .tutti-cat-bands-many .tutti-cat-band {
+    gap: 0.65rem;
+    padding-inline: 0.85rem;
+  }
+  .tutti-cat-band-title,
+  .tutti-cat-bands-many .tutti-cat-band-title {
+    font-size: 1.25rem;
+  }
+  .tutti-cat-strip-art {
+    width: 62px;
+    border-width: 2px;
+    border-radius: 16px;
+    box-shadow: 3px 3px 0 var(--color-ink, #191347);
+  }
+}
+/* Tutti — product cards, grids and product detail. All selectors scoped to tutti-*. */
+
+.tutti-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutti-card {
+  display: flex;
+  min-width: 0;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 16px;
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-card-link {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tutti-card-link:focus-visible {
+  outline-offset: 4px;
+}
+
+.tutti-card-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: #fffdf4;
+}
+
+.tutti-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.tutti-card-sold .tutti-card-img {
+  opacity: 0.68;
+}
+
+.tutti-card-badge {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  padding: 0.32rem 0.7rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+}
+
+.tutti-card-band {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.95rem 1.05rem 1.05rem;
+  border-radius: 0 0 14px 14px;
+  background: var(--tutti-band, var(--butter, #ffea65));
+  color: var(--color-ink, #191347);
+}
+
+.tutti-card-butter {
+  --tutti-band: var(--butter, #ffea65);
+}
+.tutti-card-mint {
+  --tutti-band: var(--mint, #85e6bc);
+}
+.tutti-card-pink {
+  --tutti-band: var(--pink, #ff9cca);
+}
+.tutti-card-lilac {
+  --tutti-band: var(--lilac, #bfafff);
+}
+.tutti-card-orange {
+  --tutti-band: var(--orange, #ff8659);
+}
+
+.tutti-card-title {
+  margin: 0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.tutti-card-price {
+  margin: 0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 1.04rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tutti-card-link:hover .tutti-card-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutti-card-img {
+    transition: transform 240ms ease;
+  }
+  .tutti-card-link:hover .tutti-card-img {
+    transform: scale(1.035);
+  }
+}
+
+@media (max-width: 767px) {
+  .tutti-grid,
+  .tutti-grid-category {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 0.8rem;
+  }
+  /* Category phone layout: two per row, fifth category card spans full width. */
+  .tutti-grid-category > .tutti-card:nth-child(5):last-child {
+    grid-column: 1 / -1;
+  }
+  .tutti-card-band {
+    padding: 0.75rem 0.8rem 0.85rem;
+  }
+  .tutti-card-title {
+    font-size: 0.96rem;
+  }
+  .tutti-card-price {
+    font-size: 0.95rem;
+  }
+  .tutti-card-badge {
+    top: 0.45rem;
+    left: 0.45rem;
+    padding: 0.24rem 0.52rem;
+    font-size: 0.66rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tutti-grid-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+  .tutti-grid-category {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tutti-grid-four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.4rem 1.6rem;
+  }
+  /* Category: three 1/3-width cards per row on a six-track grid. */
+  .tutti-grid-category {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2.6rem 1.8rem;
+  }
+  .tutti-grid-category > .tutti-card {
+    grid-column: span 2;
+  }
+  /* Five items (or any trailing pair) sit centred at normal card width. */
+  .tutti-grid-category > .tutti-card:nth-child(3n + 1):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+  .tutti-grid-category
+    > .tutti-card:nth-child(3n + 1):nth-last-child(2)
+    + .tutti-card {
+    grid-column: 4 / span 2;
+  }
+  .tutti-grid-category > .tutti-card:only-child {
+    grid-column: 3 / span 2;
+  }
+}
+
+/* ---------- Product detail ---------- */
+
+.tutti-pdp {
+  width: 100%;
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+  isolation: isolate;
+}
+
+.tutti-pdp-split {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  align-items: stretch;
+}
+
+.tutti-pdp-split > * {
+  min-width: 0;
+}
+
+.tutti-pdp-gallery {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  width: 100%;
+  background: var(--color-paper, #fffcf0);
+}
+
+.tutti-gallery {
+  width: 100%;
+  border-radius: 0;
+}
+
+.tutti-gallery > img,
+.tutti-gallery [data-hero-track] > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.tutti-gallery > span,
+.tutti-gallery [data-hero-track] > span {
+  padding: 0.45rem 0.95rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--butter, #ffea65);
+  box-shadow: none;
+  color: var(--color-ink, #191347);
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tutti-pdp-gallery [data-hero-track] {
+  border-radius: 0;
+}
+
+.tutti-pdp-gallery .tutti-gallery a {
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 12px;
+}
+
+.tutti-pdp-gallery .tutti-gallery a img {
+  border-radius: 10px;
+}
+
+.tutti-pdp-flower {
+  position: absolute;
+  right: -52px;
+  bottom: 44px;
+  z-index: 3;
+  width: 110px;
+  height: 110px;
+  pointer-events: none;
+  transform: rotate(16deg);
+}
+
+.tutti-pdp-flower svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tutti-pdp-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(2.25rem, 4.5vw, 4.5rem);
+  background: var(--pink, #ff9cca);
+  color: var(--color-ink, #191347);
+  overflow-wrap: anywhere;
+  --focus-ring: var(--color-ink, #191347);
+}
+
+.tutti-pdp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.55rem;
+  margin-bottom: 1.6rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tutti-pdp-crumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.tutti-pdp-crumb-sep {
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+.tutti-pdp-crumb {
+  color: var(--color-ink, #191347);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.tutti-pdp-crumb:hover {
+  text-decoration-color: currentColor;
+}
+
+.tutti-pdp-crumb-current {
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.tutti-pdp-title {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 78px;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--color-ink, #191347);
+}
+
+.tutti-pdp-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tutti-pdp-price {
+  margin: 0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--color-ink, #191347);
+}
+
+.tutti-pdp-from {
+  font-size: 0.72em;
+  font-weight: 800;
+}
+
+.tutti-pdp-digital,
+.tutti-pdp-low {
+  margin: 0;
+  padding: 0.34rem 0.8rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tutti-pdp-low {
+  background: var(--butter, #ffea65);
+}
+
+.tutti-pdp-digital {
+  background: var(--mint, #85e6bc);
+}
+
+.tutti-pdp-error {
+  width: 100%;
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 14px;
+  background: #fffcf0;
+  color: #7a1f10;
+  font-weight: 700;
+}
+
+.tutti-pdp-desc {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 2rem;
+  color: var(--color-ink, #191347);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.tutti-pdp-desc :is(h1, h2, h3, h4) {
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-weight: 800;
+  color: var(--color-ink, #191347);
+}
+
+.tutti-pdp-desc a {
+  color: var(--color-ink, #191347);
+  font-weight: 700;
+}
+
+.tutti-pdp-desc blockquote {
+  border-left-color: var(--color-ink, #191347);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-buy {
+  width: 100%;
+}
+
+/* ProductPurchaseForm restyle — form semantics and hooks stay in the control. */
+.tutti-buy [data-options-form] {
+  width: 100%;
+  max-width: none;
+  margin-top: 0;
+}
+
+.tutti-buy fieldset {
+  min-width: 0;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.tutti-buy legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  color: var(--color-ink, #191347);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tutti-buy label {
+  border: 2px solid rgb(25 19 71 / 0.4);
+  border-radius: 16px;
+  background: rgb(255 252 240 / 0.72);
+  color: var(--color-ink, #191347);
+  font-weight: 700;
+}
+
+.tutti-buy label span {
+  color: inherit;
+}
+
+.tutti-buy label:hover {
+  border-color: var(--color-ink, #191347);
+}
+
+.tutti-buy label:has(input:checked) {
+  border-color: var(--color-ink, #191347);
+  background: var(--butter, #ffea65);
+}
+
+.tutti-buy label:has(input:disabled) {
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.tutti-buy input[type="radio"],
+.tutti-buy input[type="checkbox"] {
+  accent-color: var(--blue, #3630ed);
+}
+
+.tutti-buy > div,
+.tutti-buy [data-options-form] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0;
+}
+
+.tutti-buy button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  width: auto;
+  padding: 0.9rem 1.85rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--blue, #3630ed);
+  color: #fffcf0;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.tutti-buy button:hover {
+  border-color: var(--color-ink, #191347);
+  background: #2721c4;
+  color: #fffcf0;
+}
+
+.tutti-buy button[data-fullpage],
+.tutti-buy form[method="GET"] button {
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-buy button[data-fullpage]:hover,
+.tutti-buy form[method="GET"] button:hover {
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-buy form > span,
+.tutti-buy > div > span {
+  display: inline-block;
+  padding: 0.85rem 1.5rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: var(--butter, #ffea65);
+  color: var(--color-ink, #191347);
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-weight: 800;
+}
+
+.tutti-pdp-share {
+  margin-top: 1.4rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--color-ink, #191347);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink, #191347);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutti-pdp-share:hover {
+  background: var(--color-paper, #fffcf0);
+}
+
+@media (max-width: 1200px) and (min-width: 900px) {
+  .tutti-pdp-title {
+    font-size: 58px;
+  }
+  .tutti-pdp-panel {
+    padding: 2.5rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .tutti-pdp-split {
+    display: block;
+  }
+  .tutti-pdp-gallery {
+    width: 100%;
+  }
+  .tutti-pdp-flower {
+    right: 14px;
+    bottom: -34px;
+    transform: rotate(-14deg);
+  }
+  .tutti-pdp-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 3.5rem 1.25rem 2.25rem;
+  }
+  /* Phone stack: title/price, then buy pills above the description. */
+  .tutti-pdp-breadcrumb {
+    order: 1;
+    margin-bottom: 1rem;
+  }
+  .tutti-pdp-title {
+    order: 2;
+  }
+  .tutti-pdp-pricing {
+    order: 3;
+    margin-bottom: 1.35rem;
+  }
+  .tutti-pdp-error {
+    order: 3;
+  }
+  .tutti-buy {
+    order: 4;
+  }
+  .tutti-pdp-desc {
+    order: 5;
+    margin-top: 1.75rem;
+    margin-bottom: 0;
+  }
+  .tutti-pdp-share {
+    order: 6;
+    align-self: flex-start;
+  }
+
+  .tutti-pdp-title {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    line-height: 1;
+  }
+  .tutti-pdp-price {
+    font-size: 1.65rem;
+  }
+  .tutti-buy > div,
+  .tutti-buy [data-options-form] > div {
+    gap: 0.65rem;
+  }
+  .tutti-buy button {
+    flex: 1 1 auto;
+    padding: 0.85rem 1.25rem;
+    font-size: 0.96rem;
+  }
+}
+
+.tutti-related {
+  padding: clamp(3rem, 5.5vw, 5rem) clamp(1.25rem, 4vw, 4rem)
+    clamp(3.5rem, 6vw, 5.5rem);
+  background: var(--color-paper, #fffcf0);
+  color: var(--color-ink, #191347);
+}
+
+.tutti-related-title {
+  margin: 0 0 1.8rem;
+  font-family: var(--font-serif, "Bricolage Grotesque", system-ui, sans-serif);
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--color-ink, #191347);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutti-buy button {
+    transition: none;
+  }
+}

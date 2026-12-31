@@ -1,0 +1,39 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Tutti card: square photograph in a 2px ink, 16px-radius frame and a flush
+ * colour band underneath that rotates butter → mint → pink → lilac → orange.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const {
+  card,
+  index = 0,
+  headingLevel = 'h2',
+  sizes = '(min-width: 1024px) 23vw, 46vw',
+} = Astro.props;
+const Heading = headingLevel;
+const tones = ['butter', 'mint', 'pink', 'lilac', 'orange'] as const;
+const step = Number.isFinite(index) ? Math.trunc(index) : 0;
+const tone = tones[((step % tones.length) + tones.length) % tones.length];
+---
+
+<li class:list={['tutti-card', `tutti-card-${tone}`, !card.inStock && 'tutti-card-sold']}>
+  <a href={card.href} class="tutti-card-link">
+    <div class="tutti-card-media">
+      <StoreImage image={card.image} sizes={sizes} class="tutti-card-img" />
+      {!card.inStock && <span class="tutti-card-badge">Sold out</span>}
+    </div>
+    <div class="tutti-card-band">
+      <Heading class="tutti-card-title">{card.name}</Heading>
+      <p class="tutti-card-price">{card.formattedPrice}</p>
+    </div>
+  </a>
+</li>

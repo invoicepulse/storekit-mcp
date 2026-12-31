@@ -1,0 +1,13 @@
+---
+interface Props { class?: string; color?: string }
+const { class: className, color = 'var(--butter)' } = Astro.props;
+---
+<svg aria-hidden="true" class={className} viewBox="-54 -54 108 108" stroke="#191347" stroke-width="2.6" stroke-linejoin="round">
+  <path fill={color} d="M-12 -31C-12 -58 12 -58 12 -31C31 -51 50 -31 31 -12C58 -12 58 12 31 12C50 31 31 51 12 31C12 58 -12 58 -12 31C-31 51 -50 31 -31 12C-58 12 -58 -12 -31 -12C-50 -31 -31 -51 -12 -31Z"/>
+  <circle r="24" fill="#fffdf0"/>
+  <g stroke="none" fill="#191347">
+    <ellipse cx="-7" cy="-5" rx="2.8" ry="6.5"/>
+    <ellipse cx="7" cy="-5" rx="2.8" ry="6.5"/>
+  </g>
+  <path d="M-12 5Q0 22 12 5" stroke-linecap="round" stroke-width="3" fill="none"/>
+</svg>
