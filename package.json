@@ -50,7 +50,7 @@
     "@types/markdown-it": "^14.1.2",
     "miniflare": "^5.20261217.1",
     "tailwindcss": "^4.3.1",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^4.1.12",
     "wrangler": "^4.177.0"
   },
