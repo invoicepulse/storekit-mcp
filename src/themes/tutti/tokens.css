@@ -1495,12 +1495,12 @@
   color: var(--color-ink, #191347);
 }
 
-.tutti-pdp-desc a {
+.tutti-pdp-desc.markdown-content a {
   color: var(--color-ink, #191347);
   font-weight: 700;
 }
 
-.tutti-pdp-desc blockquote {
+.tutti-pdp-desc.markdown-content blockquote {
   border-left-color: var(--color-ink, #191347);
   color: var(--color-ink, #191347);
 }
