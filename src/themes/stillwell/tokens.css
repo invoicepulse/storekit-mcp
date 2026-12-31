@@ -304,7 +304,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2.4rem 1.6vw;
 }
-.page-shell > .sw-grid,
+.page-shell:has(> :is(.sw-shop-bar, .sw-cat-head)) > .sw-grid,
 .sw-related,
 .sw-empty {
   padding-inline: var(--sw-pad);
@@ -433,7 +433,9 @@
   .sw-search {
     display: none;
   }
-  .sw-nav-disclosure:not(.sw-nav-disclosure-always),
+  .sw-nav-disclosure:not(.sw-nav-disclosure-always) {
+    display: block;
+  }
   .sw-search-link {
     display: flex;
     align-items: center;
@@ -556,4 +558,8 @@
   .sw-shop-title {
     font-size: 2.1rem;
   }
+}
+
+.sw-buy [data-options-form] {
+  max-width: none;
 }
