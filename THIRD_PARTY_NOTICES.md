@@ -91,3 +91,9 @@ The website uses Make, Zapier and n8n brand marks from the same Lobe Icons packa
 The Google Sheets icon comes from [Google's asset CDN](https://www.gstatic.com/images/branding/product/2x/sheets_2020q4_48dp.png).
 The Printify and Resend marks come from the [Printify press kit](https://printify.com/press-kit/)
 and the [Resend brand kit](https://resend.com/brand). The marks belong to their respective owners.
+
+## Stillwell typography
+
+Latin WOFF2 files from @fontsource/instrument-serif 6.0.1 and
+@fontsource-variable/dm-sans 6.0.2 are distributed under the SIL Open Font
+License 1.1. Copyright notices and licences are in src/themes/stillwell/fonts/.

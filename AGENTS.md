@@ -25,6 +25,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Done |
 | 10 | Build the official StoreKit MCP website | After 9 | Done |
 | 11 | Optional setup and management skills | After 9 | Done |
+| 12 | Design and build flagship storefronts: 01 Stillwell then 02 Tutti (numbered design registry) | After 11; sequential, remote only | In progress |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -160,6 +161,15 @@ The standalone site, six responsive storefront previews and assistant walkthroug
 
 Edit the skills in `.agents/skills/`. Claude Code discovers them through relative links in `.claude/skills/`. The setup skill uses the existing provisioning and demo checkout paths. The management skill uses the authenticated operator tools.
 
+### Task 12: Flagship storefronts
+
+Build Design 01 Stillwell first, then 02 Tutti. Both mockups were approved on desktop and phone for the homepage, collection and product page. Continue with 04, 05, 06, 09, 10 and 11 in order. Skip 03, 07, 08 and 12. Design numbers are independent of task numbers.
+
+- Start each design chat with [the registry](docs/designs/README.md), its numbered brief, CUSTOMIZING.md and the Admin design switch. Use one remote checkout, one branch and PR per design, sequentially. This overrides the local worktree rule for this task. Never clone, install, build or test StoreKit on the maintainer’s device.
+- Study reference stores for shopping patterns. Create original designs using existing settings and Astro controls. Preserve design IDs, merchant data, cart and checkout. For new imagery use Neon gemini-nano-banana-3 first, then licensed Pexels assets. Never use ChatGPT image generation or put secrets in handoffs.
+- Verify switching without rebuilding, keyboard focus, mobile menus, variants, sold-out and sparse catalogs and a no-charge demo order. Include phone and desktop captures, a README preview and verification results.
+- Design 01 is implemented on task/12-stillwell. The regression test in test/integration/flagship-designs.mjs exercises the built Worker. Extend its design list as designs ship.
+
 ## Keep the maintainer posted
 
 - **Do your one task, then stop and report**: what is done, what is not, and what should go to another chat.
@@ -170,8 +180,8 @@ Edit the skills in `.agents/skills/`. Claude Code discovers them through relativ
 
 ## Subagents and skills
 
-- **Use only Kimi K3.1 Pro Fast on Claude Agent 3 for every subagent.** In T3, use `delegate_task` with `target` set to `{"providerInstanceId":"claudeAgent_3","model":"kimi-k3-1-pro-fast","options":{"effort":"max","ultracode":true}}`.
-- **Keep reasoning at maximum.** The orchestrator may turn off UltraCode for a simple subtask. If the required model or settings are unavailable, report it and do not substitute another model.
+- **Use only Kimi K3.2 Flash on Fireworks Nexus for every subagent.** In T3 call `delegate_task` with `target` set to `{"providerInstanceId":"codex_fireworks_nexus","model":"accounts/fireworks/models/kimi-k3p2-flash","options":{"reasoningEffort":"max"}}`.
+- **Set every subagent explicitly to maximum reasoning.** Fireworks Nexus exposes its highest setting as `max`. Use it for every subagent, including simple assignments, regardless of the parent chat’s reasoning setting. If this exact profile, model or setting is unavailable, report it and do not substitute.
 - **Run subagents in parallel** when a task has independent parts, such as separate files, or code and its review. Give each its own files to change. Do small or sequential work yourself.
 - **Use a skill when it fits the work**, and carry on without one when it would not help. `/ask-matt` maps which skill suits which situation. Usual fits: `/implement` for a task, `/tdd` for logic, `/impeccable` for storefront design, `/diagnosing-bugs` for a stubborn bug, `/code-review` before merging, `/security-review` for admin access, payments and MCP tokens.
 - Some skills only run when the maintainer types them. When one of those would help, say which and why.
@@ -188,7 +198,7 @@ Edit the skills in `.agents/skills/`. Claude Code discovers them through relativ
 Several chats work on this repo at once, some in Claude Code and some in Codex, and none can see another's transcript. The repo is the only shared memory.
 
 - **Before starting, run `git fetch` and look for an existing `task/<number>-...` branch or pull request for your task.** If there is one, another chat has it: stop and tell the maintainer. Otherwise push your branch straight away to claim the task.
-- **Build in your own worktree**, on a branch named `task/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request.
+- **Build in your own worktree**, on a branch named `task/<number>-<slug>` cut from the latest `origin/main`. Finish with a pull request. (Exception: **Task 12** works remote-only in the single existing checkout — see Task 12.)
 - **Keep disk use small; this machine is nearly full.** Check `df -h /` before installing. Get packages by copying another worktree's `node_modules` with `cp -al`, which shares the files, then run `npm install` only if the versions differ. Use one working copy per task, and put screenshots, logs and test stores in one folder, `/tmp/task-<number>/`.
 - **Clean up before your final report**: stop the servers you started, then delete your `/tmp/task-<number>/` folder and any extra worktrees whose work is committed. Remove your main worktree once its pull request is merged. Touch only what your own chat created.
 - **Write down what you settle, in the same piece of work.** A term goes in `CONTEXT.md`, a hard-to-reverse choice in `docs/adr/`, a change of scope in `docs/brief.md`.

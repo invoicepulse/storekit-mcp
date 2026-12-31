@@ -1,0 +1,48 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Stillwell product grid.
+ * - `four` (default): four columns on desktop, two on phones — shop-all, search
+ *   and related products.
+ * - `three`: three columns on desktop arranged on a six-column track so a final
+ *   pair (five products, two products, etc.) runs two wide tiles instead of
+ *   leaving a hole; two columns on phones.
+ */
+interface Props {
+  cards: ProductCardModel[];
+  headingLevel?: 'h2' | 'h3';
+  layout?: 'four' | 'three';
+}
+
+const { cards, headingLevel = 'h2', layout = 'four' } = Astro.props;
+const total = cards.length;
+
+function isWide(place: number): boolean {
+  if (layout !== 'three') return false;
+  if (total === 1) return true;
+  return total % 3 === 2 && place >= total - 1;
+}
+
+const sizesFor = (wide: boolean) =>
+  layout === 'three'
+    ? wide
+      ? '(min-width: 1024px) 46vw, 92vw'
+      : '(min-width: 1024px) 30vw, 46vw'
+    : '(min-width: 1024px) 24vw, 46vw';
+---
+
+<ul class:list={['sw-grid', layout === 'three' ? 'sw-grid-three' : 'sw-grid-four']}>
+  {
+    cards.map((card, i) => (
+      <ProductCard
+        card={card}
+        index={i}
+        headingLevel={headingLevel}
+        wide={isWide(i + 1)}
+        sizes={sizesFor(isWide(i + 1))}
+      />
+    ))
+  }
+</ul>

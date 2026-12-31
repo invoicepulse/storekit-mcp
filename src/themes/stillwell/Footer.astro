@@ -1,0 +1,47 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Stillwell footer: the fan-leaf mark and store name beside the merchant's
+ * footer links, over a quiet copyright line.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="sw-footer">
+  <div class="sw-footer-top">
+    <div class="sw-footer-brand">
+      <svg
+        class="sw-footer-emblem"
+        viewBox="0 0 48 48"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M24 45c0-5.2-.4-9.6 0-14.5" />
+        <path d="M24 30.5C17.5 29 10.4 25.4 6.5 18.8 5 16.2 5.4 13.4 7.2 12c2.2-1.7 5.4-.9 8.3-1.8 3.2-1 5.4-3.8 8.5-4.2 1.6.1 1.5 2.4 0 5.2-.7 1.3-.4 2.6.2 2.6s.9-1.3.2-2.6c-1.5-2.8-1.6-5.1 0-5.2 3.1.4 5.3 3.2 8.5 4.2 2.9.9 6.1.1 8.3 1.8 1.8 1.4 2.2 4.2.7 6.8-3.9 6.6-11 10.2-17.5 11.7" />
+      </svg>
+      <p class="sw-footer-name">{model.storeName}</p>
+    </div>
+    {
+      model.footerLinks.length > 0 && (
+        <nav aria-label="Footer" class="sw-footer-nav">
+          {model.footerLinks.map((link) => (
+            <a href={link.href} class="sw-footer-link">
+              {link.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+  <p class="sw-footer-copy">&copy; {model.storeName}</p>
+</footer>

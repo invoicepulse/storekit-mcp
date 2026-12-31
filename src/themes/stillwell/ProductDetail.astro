@@ -1,0 +1,128 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Stillwell product page: a square gallery on the left 54%, and a calm reading
+ * column on the right with a large serif name, live price, description,
+ * purchase controls and share; related products follow in a four-up grid.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="sw-pdp">
+  <div class="sw-pdp-gallery">
+    <ProductGallery
+      images={model.images}
+      hero={model.heroImage}
+      soldOut={model.soldOut}
+      sizes="(min-width: 900px) 54vw, 100vw"
+      class="sw-gallery"
+    />
+  </div>
+
+  <div class="sw-pdp-info">
+    <div class="sw-pdp-topline">
+      <a href={model.backHref} class="sw-pdp-back">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12.5 8h-9M7.5 3.5 3 8l4.5 4.5" />
+        </svg>
+        <span>Back to shop</span>
+      </a>
+      {
+        model.categories.length > 0 && (
+          <div class="sw-pdp-cats">
+            {model.categories.map((category) => (
+              <a href={category.href} class="sw-pdp-cat">
+                {category.text}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    {model.error && <p class="sw-pdp-error" role="alert">{model.error}</p>}
+
+    <h1 class="sw-pdp-title">{model.name}</h1>
+    {model.digitalDelivery && <p class="sw-pdp-digital">Digital download</p>}
+
+    <p
+      class="sw-pdp-price"
+      data-price-display
+      data-base={model.priceCents}
+      data-currency={model.currency}
+    >
+      {model.priceVaries && <span class="sw-pdp-from">from </span>}
+      {model.formattedPrice}
+    </p>
+
+    {model.lowStock && <p data-low-stock class="sw-pdp-low">Low stock — order soon</p>}
+
+    {
+      model.descriptionHtml && (
+        <div class="markdown-content sw-pdp-desc" set:html={model.descriptionHtml} />
+      )
+    }
+
+    <div class:list={['sw-buy', !model.priceVaries && 'sw-buy-fixed']}>
+      <ProductPurchaseForm model={purchase} />
+    </div>
+
+    <button
+      type="button"
+      data-share
+      data-share-title={model.name}
+      class="sw-share hidden items-center gap-2"
+    >
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+      </svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</div>
+
+{
+  model.related.length > 0 && (
+    <section class="sw-related" aria-labelledby="sw-related-title">
+      <div class="sw-related-head">
+        <h2 id="sw-related-title" class="sw-related-title">
+          You may also like
+        </h2>
+      </div>
+      <ProductGrid cards={model.related} headingLevel="h3" layout="four" />
+    </section>
+  )
+}
