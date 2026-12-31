@@ -52,7 +52,7 @@ export const DESIGNS: readonly Design[] = [
   },
   {
     id: 'tutti',
-    name: 'Tutti',
+    name: 'Dotparade',
     description: 'Illustrated category links and bright colour bands for gift shops and mixed collections.',
   },
 ];

@@ -1,6 +1,6 @@
 # 04 — Pantry (`pantry`)
 
-- **Status** Queued after Stillwell and Tutti. Use the shared remote checkout when this design is next.
+- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
 - **Theme id:** `pantry` (folder `src/themes/pantry/`), appended to `DESIGNS` (`name: 'Pantry'`).
 - **Direction:** warm, appetising table-to-shelf shopping — generous food/craft photography, rounded tactile tiles, effortless category hopping and a reassuring warm purchase panel.
 
@@ -51,9 +51,9 @@ Check `#a63620` with `#fffaf2` (~6.4:1) and `#365c3a` on `#fbf6ec` (~7:1). Keep 
 - **Product detail:** two-column `lg` layout (`7fr 5fr` or `1fr 1fr` with warm panel). Left: `<ProductGallery>` on `--color-surface` rounded-3xl frame (`sizes="(min-width: 64rem) 54vw, 100vw"`). Right: sticky-on-desktop warm `--color-surface` card (`position: sticky; top: 1.5rem` inside `.pantry-buy-panel` only at `min-width: 64rem`, plain static card on phone — never let sticky panel cover footer or clip keyboard focus outline), category links as tiny herb-green text links (`model.categories`), `h1` serif `text-3xl md:text-4xl`, price block with `data-price-display`, `data-base={model.priceCents}`, `data-currency={model.currency}` and `priceVaries` "from " text at `text-3xl font-bold`, `data-low-stock` scarcity line with herb/terracotta warm icon + `text-[#8a3a10]` text (≥ 4.5:1 on `#fffdf8`), `model.error` in warm red-tinted alert, `digitalDelivery` badge when true, `<ProductPurchaseForm model={purchase} />` with `.pantry-buy` styling in `tokens.css` giving large rounded-full/rounded-xl submit buttons (`min-height: 3rem`) and pill-shaped variant radios/selects (verify exact selectors from rendered form in dev). Below: `model.descriptionHtml` in `.markdown-content` with generous measure (`--prose-measure: 44rem`) and warm serif subheads. Related: "More to explore" (generic label) with `ProductCard` `headingLevel="h3"`.
 - **Content page & Footer:** content page follows `default/ContentPage.astro` markers (`class="markdown-content"`, `style={model.layoutStyle}`) with warm cream surface card around prose only when `layout` allows merchant width (`style` inline custom props win — do not override `model.layoutStyle` width with `!important`). Footer in soft oat `#f3eadb` with ink text (high contrast, keeps checkout calm) and clean columns for `model.footerLinks`.
 
-## How it differs from shipped designs and Stillwell/Tutti
+## How it differs from shipped designs and Stillwell/Dotparade
 
-`default` is restrained thin-line classic; Stillwell is dramatic editorial italic serif + photo hero; Tutti is neon-pop 2px ink stickers. Pantry is **soft rounded culinary/retail warmth, paprika + herb accents, pill filter shelf and a card-elevated reassuring purchase panel** — built for food, drink, ceramics and craft consumables without copying East Fork's words or Crave's sections.
+`default` is restrained thin-line classic; Stillwell is dramatic editorial italic serif + photo hero; Dotparade is neon-pop 2px ink stickers. Pantry is **soft rounded culinary/retail warmth, paprika + herb accents, pill filter shelf and a card-elevated reassuring purchase panel** — built for food, drink, ceramics and craft consumables without copying East Fork's words or Crave's sections.
 
 ## Edge cases & specific checks
 

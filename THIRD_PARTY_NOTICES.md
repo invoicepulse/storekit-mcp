@@ -98,7 +98,7 @@ Latin WOFF2 files from @fontsource/instrument-serif 6.0.1 and
 @fontsource-variable/dm-sans 6.0.2 are distributed under the SIL Open Font
 License 1.1. Copyright notices and licences are in src/themes/stillwell/fonts/.
 
-## Tutti typography
+## Dotparade typography
 
 Latin WOFF2 files from @fontsource-variable/bricolage-grotesque 6.0.3 and
 @fontsource-variable/dm-sans 6.0.2 are distributed under the SIL Open Font

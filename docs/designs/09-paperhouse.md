@@ -1,6 +1,6 @@
 # 09 — Paperhouse (`paperhouse`)
 
-- **Status** Queued after Stillwell and Tutti. Use the shared remote checkout when this design is next.
+- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
 - **Theme id:** `paperhouse` (folder `src/themes/paperhouse/`), appended to `DESIGNS` (`name: 'Paperhouse'`).
 - **Direction:** tactile stationery, paper goods and leather craft — deckle-warm paper stock, fine ledger rules, book serif with small-caps-style labels and warm cognac accents.
 

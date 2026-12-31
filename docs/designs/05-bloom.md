@@ -1,6 +1,6 @@
 # 05 — Bloom (`bloom`)
 
-- **Status** Queued after Stillwell and Tutti. Use the shared remote checkout when this design is next.
+- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
 - **Theme id:** `bloom` (folder `src/themes/bloom/`), appended to `DESIGNS` (`name: 'Bloom'`).
 - **Direction:** luminous botanical wellness — misty sage-tinted light, petal accents, generous breathing room and soft "morning glow" radial light washes made purely in CSS.
 

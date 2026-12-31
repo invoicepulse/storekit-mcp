@@ -1,6 +1,6 @@
 # 06 — Terrain (`terrain`)
 
-- **Status** Queued after Stillwell and Tutti. Use the shared remote checkout when this design is next.
+- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
 - **Theme id:** `terrain` (folder `src/themes/terrain/`), appended to `DESIGNS` (`name: 'Terrain'`).
 - **Direction:** rugged outdoor and technical utility — stone, pine and charcoal surfaces, high-visibility signal accents, crisp utilitarian type and an unmissable, spec-clear purchase stage.
 
