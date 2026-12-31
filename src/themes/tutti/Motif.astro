@@ -1,0 +1,169 @@
+---
+interface Props {
+  name?: string;
+  class?: string;
+}
+
+type MotifKind =
+  | 'shirt'
+  | 'pan'
+  | 'mountain'
+  | 'headphones'
+  | 'lamp'
+  | 'pencil'
+  | 'bag'
+  | 'spark'
+  | 'gift';
+
+const { name = '', class: className = 'tutti-motif' } = Astro.props;
+
+function motifFor(raw: string): MotifKind {
+  const n = raw.toLowerCase();
+  if (/apparel|shirt|tee|cloth|fashion|wear|dress|jacket|hoodie|denim|knit|sweater|scarf/.test(n)) {
+    return 'shirt';
+  }
+  if (/kitchen|cook|pan\b|pot\b|bak|food|chef|tableware|dining|mug|coffee|tea\b|drink/.test(n)) {
+    return 'pan';
+  }
+  if (/outdoor|mountain|camp|hik|trail|adventure|sport|nature|forest|travel|garden/.test(n)) {
+    return 'mountain';
+  }
+  if (/electronic|headphone|audio|tech|music|sound|gadget|phone|speaker|earbud|computer|gaming/.test(n)) {
+    return 'headphones';
+  }
+  if (/home|living|lamp|light|decor|furnitur|interior|room|house|bed|sofa/.test(n)) {
+    return 'lamp';
+  }
+  if (/stationer|pencil|pen\b|paper|art\b|craft|office|school|writ|desk|book|notebook|journal|print/.test(n)) {
+    return 'pencil';
+  }
+  // Unknown category names get one of three general shop doodles, chosen
+  // deterministically so a category keeps its own motif across page loads.
+  const general: MotifKind[] = ['bag', 'spark', 'gift'];
+  let hash = 0;
+  for (let i = 0; i < n.length; i += 1) {
+    hash = (hash + n.charCodeAt(i) * (i + 1)) % 997;
+  }
+  return general[hash % general.length];
+}
+
+const kind = motifFor(name);
+---
+
+<svg
+  viewBox="0 0 64 64"
+  width="55"
+  height="55"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="3.3"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  class={className}
+>
+  {
+    kind === 'shirt' && (
+      <g>
+        <path d="M22 13.5C18 14.5 12.5 18 8.5 22.5L14 31.5L19 28.5C19.5 36.5 19 44 20 51C27 52.5 37.5 52 44.5 50.8C45.2 43.5 44.5 36 45 28.5L50 31.5L55.5 22.5C51 18 46 14.5 42 13.5C37.5 19.5 26.5 19.5 22 13.5Z" />
+        <path d="M23 14C27 21 37 21 41 14" stroke-width="2.7" />
+        <path d="M35.5 29.5L41.5 29.5L41 35.5C39.2 36.8 37.6 36.8 36 35.5Z" stroke-width="2.4" />
+        <path d="M24 45.5L29.5 45.2" stroke-width="2.4" />
+        <path d="M54 8L54 13M51.5 10.5L56.5 10.5" stroke-width="2.5" />
+      </g>
+    )
+  }
+  {
+    kind === 'pan' && (
+      <g>
+        <path d="M22.5 24C19.5 20 25.5 18 22.5 12.5M31 23.5C28 19.5 34.5 17.5 31.5 11M39.5 24.5C36.5 20.5 42.5 19 39.8 14" stroke-width="2.8" />
+        <path d="M9.5 37.5C9.5 29.5 50.5 29 51 37C51.5 44.5 10 45.5 9.5 37.5Z" />
+        <path d="M11 40.5C14 51 45 51 49 40.5" />
+        <path d="M50.5 34.5L59.5 31C62 30.5 62.5 34.5 60.5 35.5L51.5 39.5" />
+        <path d="M21 37.5C20 33.5 25.5 32.5 28.5 34C32 31.5 38.5 33.5 38 37.5C37.5 41.5 22.5 42 21 37.5Z" stroke-width="2.4" />
+        <path d="M27.5 37C27.5 34.8 32 34.8 32 37.2C32 39.6 27.5 39.6 27.5 37Z" fill="currentColor" stroke="none" />
+      </g>
+    )
+  }
+  {
+    kind === 'mountain' && (
+      <g>
+        <path d="M5.5 50L21 21.5C22 20 23.5 20 24.5 21.5L40 50" />
+        <path d="M20 50L38.5 16C39.5 14.5 41 14.5 42 16L58.5 50" />
+        <path d="M33 26.5L37.2 30L40.5 26L44.5 29.8L46 25.5" stroke-width="2.7" />
+        <path d="M17.5 30.5L21 33.5L24.5 30" stroke-width="2.5" />
+        <path d="M4.5 50.5C20 52 44 50 59.5 51" stroke-width="2.7" />
+        <path d="M13.5 6.5A4.5 4.5 0 1 0 13.5 15.5A4.5 4.5 0 1 0 13.5 6.5" stroke-width="2.5" />
+        <path d="M15 49.5L15 43M11.8 47L15 42.8L18.2 47" stroke-width="2.3" />
+      </g>
+    )
+  }
+  {
+    kind === 'headphones' && (
+      <g>
+        <path d="M13 36.5C10.5 13 53.5 13 51 36.5" />
+        <path d="M18 33C18.5 20 45.5 20 46 33" stroke-width="2.7" />
+        <path d="M10.5 32.5C8 32.5 7.5 35 8 44.5C8.5 50.5 16.5 51.5 17.5 46.5L18 35.5C18 32.5 13 32.5 10.5 32.5Z" />
+        <path d="M46 35.5L46.5 46.5C47.5 51.5 55.5 50.5 56 44.5C56.5 35 56 32.5 53.5 32.5C51 32.5 46 32.5 46 35.5Z" />
+        <path d="M26 35.5Q32 29.5 38 35.5M28.5 41.5Q32 38.5 35.5 41.5" stroke-width="2.8" />
+        <path d="M4.5 18L3 14.5M59.5 18L61 14.5" stroke-width="2.5" />
+      </g>
+    )
+  }
+  {
+    kind === 'lamp' && (
+      <g>
+        <path d="M31.8 16.5L32 7.5" />
+        <path d="M32 4.5A2.4 2.4 0 1 0 32 9.3A2.4 2.4 0 1 0 32 4.5" stroke-width="2.4" />
+        <path d="M14.5 30C15.5 15.5 48.5 14.5 49.5 30C38 33.5 26 33.5 14.5 30Z" />
+        <path d="M26.5 34C27 40 37 40 37.5 34" stroke-width="2.8" />
+        <path d="M43 32.5L43.2 41" stroke-width="2.3" />
+        <path d="M43.2 40.5A1.8 1.8 0 1 0 43.2 44.1A1.8 1.8 0 1 0 43.2 40.5" fill="currentColor" stroke="none" />
+        <path d="M21 41L16.5 47M31.5 44L31.5 52.5M42.5 41L47.5 47" stroke-width="2.9" />
+        <path d="M9 52.5L12 50" stroke-width="2.4" />
+      </g>
+    )
+  }
+  {
+    kind === 'pencil' && (
+      <g>
+        <path d="M11 53L18 38L38 19Q42 15 46 18Q50 22 46 27L26 46Z" />
+        <path d="M23 33L31 41M26.5 29.5L34.5 37.5" stroke-width="2.6" />
+        <path d="M21 42L34.5 28.5" stroke-width="2.3" />
+        <path d="M13.3 48L11 53L16 50.7Z" fill="currentColor" stroke="none" />
+        <path d="M9 59C15 55.8 20 61 27 58C34 55 40 60 48.5 56.8" stroke-width="2.7" />
+        <path d="M11 19L12.3 23.2L16.5 24.5L12.3 25.8L11 30L9.7 25.8L5.5 24.5L9.7 23.2Z" stroke-width="2.2" />
+      </g>
+    )
+  }
+  {
+    kind === 'bag' && (
+      <g>
+        <path d="M14 24C22 23 42 23 50 24L52.5 51C40 53 24 53 11.5 51Z" />
+        <path d="M23 24L23 18C23 9 41 9 41 18L41 24" />
+        <path d="M27 23.5L27 18.5C27 14 37 14 37 18.5L37 23.5" stroke-width="2.4" />
+        <path d="M25 36.5Q32 43.5 39 36.5" stroke-width="3" />
+        <path d="M26.5 31.5L26.6 31.5M37.5 31.5L37.6 31.5" stroke-width="4.5" />
+      </g>
+    )
+  }
+  {
+    kind === 'spark' && (
+      <g>
+        <path d="M32 7.5C36 15 39 16 46.5 11.5C49 19 50 22 57.5 26C51 31 51 34 56 41.5C47.5 43 45 45 43 53.5C35 49 32 50 26.5 56.5C23 49 20.5 47.5 11.5 49C13 40.5 12 37.5 6.5 32C14 28 15 25 14 15.5C22 18.5 25 17 32 7.5Z" />
+        <path d="M32 24.5A7.5 7.5 0 1 0 32 39.5A7.5 7.5 0 1 0 32 24.5" stroke-width="2.8" />
+        <path d="M31.8 32L32 32" stroke-width="4.5" />
+      </g>
+    )
+  }
+  {
+    kind === 'gift' && (
+      <g>
+        <path d="M14 28.5L50 28.5L49 52L15 52.5Z" />
+        <path d="M11 20.5C22 19.5 42 19.5 53 20.5L52 28.5L12 28.5Z" />
+        <path d="M29.5 20.5L29.5 52M34.5 20.5L34.5 52" stroke-width="2.6" />
+        <path d="M32 20.5C22 8 13 12.5 18.5 18.5C22 21.5 27 20.5 32 20.5C42 20.5 48 21 51 17C54 11 42 7.5 32 20.5Z" />
+      </g>
+    )
+  }
+</svg>

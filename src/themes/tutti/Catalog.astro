@@ -1,0 +1,224 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+import ProductGrid from './ProductGrid.astro';
+import Flower from './Flower.astro';
+import Motif from './Motif.astro';
+
+/**
+ * Tutti catalog and category pages.
+ * Shop root: a full-bleed 49/51 split — right, flush colour bands for the
+ * merchant's live categories with hand-drawn motifs; left, the square lead
+ * photograph with a cream name/price pill and a tilted flower sticker. Phones
+ * stack the 280px photo first, then 64px bands. Below, "Shop all" with sort and
+ * a four-column grid that leaves the hero product out.
+ * Category pages: wide pink strip with breadcrumb, giant title and a tilted
+ * motif sticker, then sort and the category grid.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const isCategory = model.trail.length > 0;
+const onFirstPage = model.pagination.page === 1;
+
+// Only page one gets the split opening spread; deeper pages show every item
+// on that page in the grid rather than repeating an opening photo above it.
+const newest = model.sort.options[0];
+const showHero = !isCategory && onFirstPage && model.products.length > 1 &&
+  newest?.current && newest.direction === 'desc';
+const lead = showHero ? model.products[0] : undefined;
+const shopCards = lead ? model.products.slice(1) : model.products;
+
+const categories = model.categories;
+const manyBands = categories.length > 6;
+const showPillNav = !isCategory && !showHero && categories.length > 0;
+---
+
+<div class="tutti-catalog">
+  {
+    lead && (
+      <section class="tutti-cat-hero" aria-label="Shop categories and featured product">
+        <div class="tutti-cat-photo">
+          <a href={lead.href} class="tutti-cat-photo-link">
+            <StoreImage
+              image={lead.image}
+              sizes="(min-width: 900px) 49vw, 100vw"
+              class="tutti-cat-hero-img"
+            />
+            <span class="tutti-cat-flower-sticker">
+              <Flower class="tutti-cat-flower-svg" />
+            </span>
+            <span class="tutti-cat-hero-pill">
+              <span class="tutti-cat-hero-pill-body">
+                <span class="tutti-cat-hero-name">{lead.name}</span>
+                <span class="tutti-cat-hero-price">
+                  {!lead.inStock && <span class="tutti-cat-sold">Sold out · </span>}
+                  {lead.formattedPrice}
+                </span>
+              </span>
+              <span class="tutti-cat-hero-pill-arrow">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 12H19M13.5 6L19.5 12L13.5 18" />
+                </svg>
+              </span>
+            </span>
+          </a>
+        </div>
+
+        <div class:list={['tutti-cat-bands', manyBands && 'tutti-cat-bands-many']}>
+          {
+            categories.length === 0 ? (
+              <a href="#tutti-cat-shop" class="tutti-cat-band tutti-cat-tone-0">
+                <Motif name="" class="tutti-cat-band-icon" />
+                <span class="tutti-cat-band-title">Shop all</span>
+                <span class="tutti-cat-band-arrow">
+                  <svg
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 16C12 15.5 20 16.5 26.5 16" />
+                    <path d="M20.5 9.5C22.5 12 25 14 27.5 16C25 18 22.5 20.5 20.5 23" />
+                  </svg>
+                </span>
+              </a>
+            ) : (
+              categories.map((category, index) => (
+                <a
+                  href={category.href}
+                  class:list={['tutti-cat-band', 'tutti-cat-tone-' + (index % 6)]}
+                >
+                  <Motif name={category.text} class="tutti-cat-band-icon" />
+                  <span class="tutti-cat-band-title">{category.text}</span>
+                  <span class="tutti-cat-band-arrow">
+                    <svg
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 16C12 15.5 20 16.5 26.5 16" />
+                      <path d="M20.5 9.5C22.5 12 25 14 27.5 16C25 18 22.5 20.5 20.5 23" />
+                    </svg>
+                  </span>
+                </a>
+              ))
+            )
+          }
+        </div>
+      </section>
+    )
+  }
+
+  {
+    isCategory ? (
+      <header class="tutti-cat-strip">
+        <div class="tutti-cat-strip-inner">
+          <CatalogTrail links={model.trail} class="tutti-cat-trail" />
+          <div class="tutti-cat-strip-main">
+            <h1 class="tutti-cat-strip-title">{model.heading}</h1>
+            <div class="tutti-cat-strip-art">
+              <Motif name={model.heading} class="tutti-cat-strip-icon" />
+            </div>
+          </div>
+          {
+            model.categories.length > 0 && (
+              <nav aria-label="Subcategories" class="tutti-cat-subcats">
+                {model.categories.map((category) => (
+                  <a href={category.href} class="tutti-cat-subcat-pill">
+                    <span>{category.text}</span>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12H19M13 6L19 12L13 18" />
+                    </svg>
+                  </a>
+                ))}
+              </nav>
+            )
+          }
+        </div>
+      </header>
+    ) : (
+      !lead && (
+        <div class="tutti-cat-shop-top">
+          {showPillNav && (
+            <nav aria-label="Categories" class="tutti-cat-pill-nav">
+              {categories.map((category) => (
+                <a href={category.href} class="tutti-cat-pill-link">
+                  {category.text}
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      )
+    )
+  }
+
+  <div class="tutti-cat-shop" id="tutti-cat-shop" tabindex="-1">
+    {
+      !isCategory && (
+        <div class="tutti-cat-shop-bar">
+          <div class="tutti-cat-shop-heading">
+            <span class="sr-only">{model.eyebrow}</span>
+            <h1 class="tutti-cat-shop-title">{model.heading}</h1>
+          </div>
+          <CatalogSort model={model.sort} class="tutti-cat-sort" />
+        </div>
+      )
+    }
+
+    {
+      isCategory && (
+        <div class="tutti-cat-sort-row">
+          <CatalogSort model={model.sort} class="tutti-cat-sort" />
+        </div>
+      )
+    }
+
+    {
+      model.products.length === 0 ? (
+        <p role="status" class="tutti-cat-empty">
+          {isCategory
+            ? 'Nothing on this shelf yet — try another category or check back soon.'
+            : 'No products in the shop yet.'}
+        </p>
+      ) : (
+        <ProductGrid cards={shopCards} category={isCategory} />
+      )
+    }
+
+    <CatalogPagination model={model.pagination} class="tutti-cat-pagination" />
+  </div>
+</div>

@@ -25,7 +25,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 9 | Public launch and v0.1 release | After 8 and explicit maintainer approval | Done |
 | 10 | Build the official StoreKit MCP website | After 9 | Done |
 | 11 | Optional setup and management skills | After 9 | Done |
-| 12 | Design and build flagship storefronts: 01 Stillwell then 02 Tutti (numbered design registry) | After 11; sequential, remote only | In progress |
+| 12 | Design and build flagship storefronts: 01 Stillwell then 02 Tutti (numbered design registry) | After 11; sequential, remote only | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -168,7 +168,7 @@ Build Design 01 Stillwell first, then 02 Tutti. Both mockups were approved on de
 - Start each design chat with [the registry](docs/designs/README.md), its numbered brief, CUSTOMIZING.md and the Admin design switch. Use one remote checkout, one branch and PR per design, sequentially. This overrides the local worktree rule for this task. Never clone, install, build or test StoreKit on the maintainer’s device.
 - Study reference stores for shopping patterns. Create original designs using existing settings and Astro controls. Preserve design IDs, merchant data, cart and checkout. For new imagery use Neon gemini-nano-banana-3 first, then licensed Pexels assets. Never use ChatGPT image generation or put secrets in handoffs.
 - Verify switching without rebuilding, keyboard focus, mobile menus, variants, sold-out and sparse catalogs and a no-charge demo order. Include phone and desktop captures, a README preview and verification results.
-- Design 01 is implemented on task/12-stillwell. The regression test in test/integration/flagship-designs.mjs exercises the built Worker. Extend its design list as designs ship.
+- 01 Stillwell and 02 Tutti are complete. Start 04 Pantry next in the same remote checkout. The regression test in test/integration/flagship-designs.mjs exercises the built Worker. Extend its design list as designs ship.
 
 ## Keep the maintainer posted
 

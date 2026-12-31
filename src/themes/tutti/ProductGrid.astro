@@ -1,0 +1,38 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Tutti product grid.
+ * - Default: four columns on desktop, two on phones (catalog, search, related).
+ * - `category`: three columns on desktop with a centred final pair on five items;
+ *   two on phones with a full-width fifth card.
+ * Outer page gutters belong to the caller, never to this list.
+ */
+interface Props {
+  cards: ProductCardModel[];
+  category?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { cards, category = false, headingLevel = 'h2' } = Astro.props;
+
+function sizesFor(index: number): string {
+  if (!category) return '(min-width: 1024px) 23vw, (min-width: 768px) 46vw, 46vw';
+  const phone = index === 4 && cards.length === 5 ? '92vw' : '46vw';
+  return `(min-width: 1024px) 31vw, (min-width: 768px) 31vw, ${phone}`;
+}
+---
+
+<ul class:list={['tutti-grid', category ? 'tutti-grid-category' : 'tutti-grid-four']}>
+  {
+    cards.map((card, i) => (
+      <ProductCard
+        card={card}
+        index={i}
+        headingLevel={headingLevel}
+        sizes={sizesFor(i)}
+      />
+    ))
+  }
+</ul>

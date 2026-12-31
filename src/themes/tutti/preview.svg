@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+<rect width="320" height="200" fill="#fffcf0"/><text x="10" y="25" fill="#3630ed" font-family="sans-serif" font-size="26" font-weight="bold">tutti</text>
+<g transform="translate(320 0) scale(-1 1)"><g stroke="#191347" stroke-width="2"><path fill="#ffea65" d="M0 34h160v28H0z"/><path fill="#ff9cca" d="M0 62h160v28H0z"/><path fill="#85e6bc" d="M0 90h160v28H0z"/><path fill="#bfafff" d="M0 118h160v28H0z"/><path fill="#ff8659" d="M0 146h160v28H0z"/><path fill="#3630ed" d="M0 174h160v26H0z"/><path fill="#b67e16" d="M160 34h160v166H160z"/><circle cx="192" cy="67" r="20" fill="#ffea65"/></g>
+<path stroke="#191347" stroke-width="7" d="M16 48h88M16 76h75M16 104h92M16 132h63M16 160h106M16 188h81"/>
+<path fill="#ffd452" d="M192 147Q200 79 255 79T315 147Z"/><rect x="185" y="141" width="132" height="22" rx="6" fill="#ebac28"/></g></svg>
