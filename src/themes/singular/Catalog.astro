@@ -1,0 +1,149 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Singular catalog, two deliberate modes chosen only from the model:
+ *
+ * Spotlight — default newest-first shop opening page only (`trail` empty,
+ * page 1, current sort Newest descending, at least 1 product): a dark theatrical
+ * stage around `products[0]` with its real name (`h2`), price and a "View product"
+ * link (never a cart claim), floating in a cool-white radial light pool on a
+ * pearl mat. Categories, sort and pagination stay around it, and any remaining
+ * products on the page follow under an `h2` "More pieces" with `h3` card headings.
+ *
+ * Listing — category pages (`trail` non-empty), deeper shop pages and non-default
+ * sort orders: pearl pool header with breadcrumb on categories (or eyebrow on
+ * top-level listings), `h1` heading, child/top-level category links, sort, every
+ * product on this page in a `h2`-card grid, and pagination. Both `/` and
+ * `/products` have an empty `trail` by contract, so both share the top-level
+ * layout. Empty catalogs keep their `h1` and category/sort chrome and announce a
+ * truthful `role="status"` without pointing at categories that may not exist.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const isCategory = model.trail.length > 0;
+const onFirstPage = model.pagination.page === 1;
+const newest = model.sort.options[0];
+const defaultNewest = Boolean(newest?.current && newest.direction === 'desc');
+const hasProducts = model.products.length > 0;
+
+// Only the default newest-first first page opens with the theatrical stage;
+// page 2+ and other sort orders render every product in the grid below.
+const showHero = !isCategory && onFirstPage && defaultNewest && hasProducts;
+const lead = showHero ? model.products[0] : undefined;
+const rest = lead ? model.products.slice(1) : model.products;
+---
+
+{
+  lead ? (
+    <>
+      <section class="singular-stage" aria-labelledby="singular-stage-heading">
+        <div class="singular-stage-copy">
+          {model.eyebrow && <p class="singular-eyebrow">{model.eyebrow}</p>}
+          <h1 id="singular-stage-heading" class="singular-stage-title">{model.heading}</h1>
+          <h2 class="singular-stage-name">{lead.name}</h2>
+          <p class="singular-stage-price">
+            <span>{lead.formattedPrice}</span>
+            {!lead.inStock && <span class="singular-stage-sold"> · Sold out</span>}
+          </p>
+          <a href={lead.href} class="singular-stage-cta">
+            <span>View product</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="singular-stage-visual">
+          <div class="singular-pool singular-stage-pool">
+            <a href={lead.href} class="singular-stage-mat" aria-label={lead.name}>
+              <StoreImage
+                image={lead.image}
+                sizes="(min-width: 64rem) 50vw, 92vw"
+                class="singular-stage-img"
+              />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div class="singular-strip">
+        {model.categories.length > 0 && (
+          <nav aria-label="Categories" class="singular-cats">
+            {model.categories.map((category) => (
+              <a href={category.href} class="singular-cat-link">
+                {category.text}
+              </a>
+            ))}
+          </nav>
+        )}
+        <CatalogSort model={model.sort} class="singular-sort" />
+      </div>
+
+      {rest.length > 0 && (
+        <section class="singular-rest" aria-labelledby="singular-rest-title">
+          <h2 id="singular-rest-title" class="singular-section-title">
+            More pieces
+          </h2>
+          <div class="singular-rest-grid">
+            <ProductGrid cards={rest} headingLevel="h3" />
+          </div>
+        </section>
+      )}
+    </>
+  ) : (
+    <>
+      <header class="singular-pool singular-cat-head">
+        {isCategory ? (
+          <CatalogTrail links={model.trail} class="singular-trail" />
+        ) : (
+          model.eyebrow && <p class="singular-eyebrow">{model.eyebrow}</p>
+        )}
+        <h1 class="singular-page-title">{model.heading}</h1>
+      </header>
+
+      <div class="singular-strip singular-strip-cat">
+        {model.categories.length > 0 && (
+          <nav aria-label="Categories" class="singular-cats">
+            {model.categories.map((category) => (
+              <a href={category.href} class="singular-cat-link">
+                {category.text}
+              </a>
+            ))}
+          </nav>
+        )}
+        <CatalogSort model={model.sort} class="singular-sort" />
+      </div>
+
+      {hasProducts ? (
+        <ProductGrid cards={model.products} headingLevel="h2" />
+      ) : (
+        <p role="status" class="singular-empty-status">
+          {isCategory
+            ? 'No products in this category yet. Please check back soon.'
+            : 'No products are available right now. Please check back soon.'}
+        </p>
+      )}
+    </>
+  )
+}
+
+<CatalogPagination model={model.pagination} class="singular-pagination" />

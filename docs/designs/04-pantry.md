@@ -1,6 +1,19 @@
 # 04 — Pantry (`pantry`)
 
-- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
+[Design registry](README.md) · [Desktop preview](pantry/preview.webp)
+
+These screenshots show the opening sections of the same disposable demo store at 1440 and 390 pixels. The demo puts the Merino Wool Beanie first and uses three merchant navigation links. The theme uses store data and the existing checkout controls.
+
+| Page | Desktop | Phone |
+| --- | --- | --- |
+| Home | ![Pantry Home on desktop](pantry/home-desktop.webp) | ![Pantry Home on phone](pantry/home-phone.webp) |
+| Collection | ![Pantry Collection on desktop](pantry/category-desktop.webp) | ![Pantry Collection on phone](pantry/category-phone.webp) |
+| Product | ![Pantry Product on desktop](pantry/product-desktop.webp) | ![Pantry Product on phone](pantry/product-phone.webp) |
+
+## Original design brief
+
+
+- **Status** Implemented. The following notes describe the initial direction. See the screenshots above and [source](../../src/themes/pantry) for the finished layout.
 - **Theme id:** `pantry` (folder `src/themes/pantry/`), appended to `DESIGNS` (`name: 'Pantry'`).
 - **Direction:** warm, appetising table-to-shelf shopping — generous food/craft photography, rounded tactile tiles, effortless category hopping and a reassuring warm purchase panel.
 

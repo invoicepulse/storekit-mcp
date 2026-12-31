@@ -1,0 +1,38 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Paperhouse footer: warm dark espresso stock with cream small-caps links,
+ * double hairline rules and a bright gold focus ring on dark ground.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="paperhouse-footer">
+  <div class="paperhouse-footer-inner">
+    <div class="paperhouse-footer-top">
+      <div class="paperhouse-footer-brand">
+        <span class="paperhouse-footer-rule" aria-hidden="true"></span>
+        <p class="paperhouse-footer-name">{model.storeName}</p>
+      </div>
+      {
+        model.footerLinks.length > 0 && (
+          <nav aria-label="Footer" class="paperhouse-footer-nav">
+            {model.footerLinks.map((link) => (
+              <a href={link.href} class="paperhouse-footer-link">
+                {link.text}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+    <div class="paperhouse-footer-bottom">
+      <p class="paperhouse-footer-copy">&copy; {model.storeName}</p>
+    </div>
+  </div>
+</footer>

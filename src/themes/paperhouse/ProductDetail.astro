@@ -1,0 +1,141 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+
+/**
+ * Paperhouse product page: a museum-matted gallery on the left and an artisan
+ * folio buy panel on the right, wrapped in a stitched border inside card stock.
+ * The description sits below the grid on a centred book column, with related
+ * pieces under a letterpress double rule. All availability, pricing and form
+ * behaviour come from the models and upstream controls.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+const showPurchasePanel = purchase.showAddToCart || purchase.showBuyNow;
+---
+
+<div class="paperhouse-pdp-top">
+  <a href={model.backHref} class="paperhouse-back">
+    <span aria-hidden="true">&larr;</span>
+    <span>Back to shop</span>
+  </a>
+</div>
+
+<div class="paperhouse-pdp-grid">
+  <div class="paperhouse-pdp-gallery-col">
+    <div class="paperhouse-gallery-mat">
+      <ProductGallery
+        images={model.images}
+        hero={model.heroImage}
+        soldOut={model.soldOut}
+        sizes="(min-width: 64rem) 48vw, 92vw"
+        class="paperhouse-gallery"
+      />
+    </div>
+  </div>
+
+  <div class="paperhouse-pdp-info">
+    {
+      model.categories.length > 0 && (
+        <div class="paperhouse-pdp-cats">
+          {model.categories.map((category, i) => (
+            <Fragment>
+              {i > 0 && (
+                <span class="paperhouse-pdp-cat-sep" aria-hidden="true">
+                  /
+                </span>
+              )}
+              <a href={category.href} class="paperhouse-pdp-cat">
+                {category.text}
+              </a>
+            </Fragment>
+          ))}
+        </div>
+      )
+    }
+
+    <h1 class="paperhouse-pdp-title">{model.name}</h1>
+
+    {model.digitalDelivery && <p class="paperhouse-digital">Digital download</p>}
+
+    <p
+      class="paperhouse-price"
+      data-price-display
+      data-base={model.priceCents}
+      data-currency={model.currency}
+    >
+      {model.priceVaries && <span class="paperhouse-from">from </span>}
+      {model.formattedPrice}
+    </p>
+
+    {model.lowStock && <p data-low-stock class="paperhouse-low-stock">Low stock — order soon</p>}
+
+    {model.error && <p role="alert" class="paperhouse-error">{model.error}</p>}
+
+    {
+      showPurchasePanel ? (
+        <div class="paperhouse-buy">
+          <div class="paperhouse-sheet paperhouse-buy-sheet">
+            <div class="paperhouse-stitch">
+              <ProductPurchaseForm model={purchase} />
+            </div>
+          </div>
+        </div>
+      ) : (
+        model.soldOut && <p class="paperhouse-unavailable">Sold out</p>
+      )
+    }
+
+    <button type="button" data-share data-share-title={model.name} class="paperhouse-share hidden">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+      </svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</div>
+
+{
+  model.descriptionHtml && (
+    <div class="paperhouse-desc-wrap">
+      <div class="paperhouse-rule-double" aria-hidden="true"></div>
+      <div class="markdown-content paperhouse-prose" set:html={model.descriptionHtml} />
+    </div>
+  )
+}
+
+{
+  model.related.length > 0 && (
+    <section class="paperhouse-related" aria-labelledby="paperhouse-related-title">
+      <div class="paperhouse-rule-double" aria-hidden="true"></div>
+      <h2 id="paperhouse-related-title" class="paperhouse-related-title">
+        You may also like
+      </h2>
+      <ul class="paperhouse-grid">
+        {model.related.map((card) => (
+          <ProductCard card={card} headingLevel="h3" />
+        ))}
+      </ul>
+    </section>
+  )
+}

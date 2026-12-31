@@ -18,7 +18,7 @@ const hiddenFields = (formHtml) => {
 };
 
 // One built Worker per design. The helper isolates D1 and blocks external services.
-for (const design of ['stillwell', 'tutti']) {
+for (const design of ['stillwell', 'tutti', 'pantry', 'bloom', 'terrain', 'paperhouse', 'gallery', 'singular']) {
   const { db, mf, post, send } = await startTestStore();
   try {
     const html = async (path) => {
@@ -54,7 +54,7 @@ for (const design of ['stillwell', 'tutti']) {
     assert.match(page, /<input[^>]+value="var_9876543210"[^>]+disabled/);
     assert.match(page, /data-price-display/);
 
-    if (design === 'tutti') {
+    {
       const addedSecond = await post('/api/admin/products', {
         name: 'Test tote', description: 'A second isolated fixture', price: '20.00', stock: '3', active: 'on', currency: 'usd',
       });
@@ -62,16 +62,26 @@ for (const design of ['stillwell', 'tutti']) {
       const second = await db.prepare('SELECT * FROM products WHERE name = ?').bind('Test tote').first();
       assert.ok(second);
       const twoHome = await html('/');
-      const hero = twoHome.match(/<section[^>]*class="[^"]*\btutti-cat-hero\b[^"]*"[\s\S]*?<\/section>/)?.[0];
-      assert.ok(hero, 'two-product Dotparade home renders the hero section');
-      assert.match(hero, /tutti-cat-hero-name/);
-      assert.ok(
-        [product, second].some((item) => hero.includes('/products/' + item.slug)),
-        'Dotparade hero features one of the two products',
-      );
+      const sortedHome = await html('/products?sort=price&dir=asc');
+      if (design === 'singular') {
+        assert.match(singleHome, /class="singular-stage"/);
+        assert.match(twoHome, /class="singular-stage"/);
+        assert.doesNotMatch(sortedHome, /class="singular-stage"/);
+      }
+      if (design === 'tutti') {
+        assert.doesNotMatch(sortedHome, /class="tutti-cat-hero"/);
+        const hero = twoHome.match(/<section[^>]*class="[^"]*\btutti-cat-hero\b[^"]*"[\s\S]*?<\/section>/)?.[0];
+        assert.ok(hero, 'two-product Dotparade home renders the hero section');
+        assert.match(hero, /tutti-cat-hero-name/);
+        assert.ok(
+          [product, second].some((item) => hero.includes('/products/' + item.slug)),
+          'Dotparade hero features one of the two products',
+        );
+      }
       for (const item of [product, second]) {
-        assert.ok(twoHome.includes('/products/' + item.slug), `Dotparade home links to ${item.name}`);
-        assert.ok(twoHome.includes(item.name), `Dotparade home shows ${item.name}`);
+        assert.ok(twoHome.includes('/products/' + item.slug), `${design} home links to ${item.name}`);
+        assert.ok(sortedHome.includes('/products/' + item.slug), `${design} sorted catalog links to ${item.name}`);
+        assert.ok(twoHome.includes(item.name), `${design} home shows ${item.name}`);
       }
     }
 

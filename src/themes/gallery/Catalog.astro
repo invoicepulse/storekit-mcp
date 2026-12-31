@@ -1,0 +1,79 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Gallery catalog: exhibition title with wrapped trail or red index eyebrow,
+ * a numbered floorplan-style collection index (no image cards), then the matted
+ * print wall. Sort and pagination stay upstream so canonical URLs, direction
+ * flips and aria-current keep their exact semantics.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const isCategory = model.trail.length > 0;
+const hasIndex = model.categories.length > 0;
+const shopHref = model.trail[0]?.href;
+---
+
+<header class="gallery-cat-head">
+  {
+    model.trail.length > 0 ? (
+      <CatalogTrail links={model.trail} class="gallery-trail" />
+    ) : (
+      model.eyebrow && <p class="gallery-eyebrow">{model.eyebrow}</p>
+    )
+  }
+  <h1 class="gallery-heading">{model.heading}</h1>
+</header>
+
+{
+  model.categories.length > 0 && (
+    <nav aria-label="Categories" class="gallery-rooms">
+      <p class="gallery-rooms-label">Collection index</p>
+      <ul class="gallery-index">
+        {model.categories.map((category, i) => (
+          <li class="gallery-index-item">
+            <a href={category.href} class="gallery-index-link">
+              <span class="gallery-index-num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="gallery-index-name">{category.text}</span>
+              <span class="gallery-index-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<CatalogSort model={model.sort} class="gallery-sort" />
+
+{
+  model.products.length === 0 ? (
+    <p role="status" class="gallery-empty">
+      <span class="gallery-empty-text">
+        {isCategory
+          ? hasIndex
+            ? 'Nothing is on view in this category yet. Explore a related collection from the index or see the full shop.'
+            : 'Nothing is on view in this category yet. See the full shop or check back soon.'
+          : hasIndex
+            ? 'Nothing is on view here yet. Browse the collection index or search for a specific piece.'
+            : 'Nothing is on view here yet. Search for a specific piece or check back soon.'}
+      </span>
+      {isCategory && shopHref && (
+        <a href={shopHref} class="gallery-empty-link">
+          View the full shop
+        </a>
+      )}
+    </p>
+  ) : (
+    <ProductGrid cards={model.products} />
+  )
+}
+
+<CatalogPagination model={model.pagination} class="gallery-pagination" />

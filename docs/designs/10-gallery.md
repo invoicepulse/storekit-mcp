@@ -1,6 +1,19 @@
 # 10 — Gallery (`gallery`)
 
-- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
+[Design registry](README.md) · [Desktop preview](gallery/preview.webp)
+
+These screenshots show the opening sections of the same disposable demo store at 1440 and 390 pixels. The demo puts the Merino Wool Beanie first and uses three merchant navigation links. The theme uses store data and the existing checkout controls.
+
+| Page | Desktop | Phone |
+| --- | --- | --- |
+| Home | ![Gallery Home on desktop](gallery/home-desktop.webp) | ![Gallery Home on phone](gallery/home-phone.webp) |
+| Collection | ![Gallery Collection on desktop](gallery/category-desktop.webp) | ![Gallery Collection on phone](gallery/category-phone.webp) |
+| Product | ![Gallery Product on desktop](gallery/product-desktop.webp) | ![Gallery Product on phone](gallery/product-phone.webp) |
+
+## Original design brief
+
+
+- **Status** Implemented. The following notes describe the initial direction. See the screenshots above and [source](../../src/themes/gallery) for the finished layout.
 - **Theme id:** `gallery` (folder `src/themes/gallery/`), appended to `DESIGNS` (`name: 'Gallery'`).
 - **Direction:** daylight museum-white poster and print shop — crisp black thin-line frames with generous white mats, exhibition placard captions and numbered room/index typography.
 

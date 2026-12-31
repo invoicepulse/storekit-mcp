@@ -1,0 +1,83 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+
+/**
+ * Gallery directory header: an optional exhibition banner on brand with a
+ * museum-paper masthead and a 1px ink rule. Logo or neo-grotesk store name on
+ * the left, merchant index links in StoreNav, sharp search box, cart and account
+ * controls on the right. Below 80rem the inline row gives way to StoreNav's native
+ * disclosure in visual and DOM order: brand and menu on row one, full-width
+ * search beneath, then account and cart tools.
+ *
+ * Renders on checkout, payment and sign-in routes too, so the controls keep all
+ * of their upstream hooks and landmarks.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+{
+  model.announcement && (
+    <div class="gallery-announce">
+      {model.announcement.href ? (
+        <a href={model.announcement.href} class="gallery-announce-link">
+          {model.announcement.text}
+        </a>
+      ) : (
+        <span>{model.announcement.text}</span>
+      )}
+    </div>
+  )
+}
+
+<header class="gallery-header">
+  <div class="gallery-masthead">
+    <a href="/" aria-label={model.storeName} class="gallery-brand">
+      {
+        model.logo ? (
+          <StoreImage image={model.logo} class="gallery-logo" />
+        ) : (
+          <span class:list={['gallery-wordmark', model.storeName.length > 24 && 'gallery-wordmark-long']}>
+            {model.storeName}
+          </span>
+        )
+      }
+    </a>
+
+    {
+      model.headerLinks.length > 0 && (
+        <nav aria-label="Primary" class="gallery-nav">
+          <StoreNav
+            links={model.headerLinks}
+            class="gallery-nav-inline"
+            disclosureClass="gallery-nav-disclosure"
+          />
+        </nav>
+      )
+    }
+
+    <StoreSearch
+      action={model.search.action}
+      query={model.search.query}
+      class="gallery-search"
+      inputClass="gallery-search-input"
+    />
+
+    {
+      (model.account.enabled || model.cart.enabled) && (
+        <div class="gallery-tools">
+          {model.account.enabled && <StoreAccountControl href={model.account.href} class="gallery-tool-link gallery-account" />}
+          {model.cart.enabled && <StoreCartControl href={model.cart.href} class="gallery-tool-link gallery-cart" />}
+        </div>
+      )
+    }
+  </div>
+</header>

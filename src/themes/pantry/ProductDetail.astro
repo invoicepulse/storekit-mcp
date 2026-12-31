@@ -1,0 +1,130 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Pantry product page: framed square gallery on the left and a warm raised
+ * purchase panel on the right (sticky on desktop only inside its own grid row,
+ * so it can never cover the footer). Purchase controls come before the
+ * merchant description in both DOM and visual order. Related items follow.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="pantry-pdp">
+  <div class="pantry-pdp-grid">
+    <div class="pantry-pdp-gallery-frame">
+      <ProductGallery
+        images={model.images}
+        hero={model.heroImage}
+        soldOut={model.soldOut}
+        sizes="(min-width: 64rem) 54vw, 100vw"
+        class="pantry-gallery"
+      />
+    </div>
+
+    <div class="pantry-buy-panel">
+      <a href={model.backHref} class="pantry-pdp-back">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12.5 8h-9M7.5 3.5 3 8l4.5 4.5" />
+        </svg>
+        <span>Back to shop</span>
+      </a>
+
+      {
+        model.categories.length > 0 && (
+          <div class="pantry-pdp-cats">
+            {model.categories.map((category) => (
+              <a href={category.href} class="pantry-pdp-cat">
+                {category.text}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <h1 class="pantry-pdp-title">{model.name}</h1>
+
+      <p
+        class="pantry-pdp-price"
+        data-price-display
+        data-base={model.priceCents}
+        data-currency={model.currency}
+      >
+        {model.priceVaries && <span class="pantry-pdp-from">from </span>}
+        {model.formattedPrice}
+      </p>
+
+      {model.lowStock && <p data-low-stock class="pantry-pdp-low">Low stock — order soon</p>}
+
+      {model.digitalDelivery && <p class="pantry-pdp-digital">Digital download</p>}
+
+      {model.error && <p class="pantry-pdp-error" role="alert">{model.error}</p>}
+
+      <div class="pantry-buy">
+        <ProductPurchaseForm model={purchase} />
+      </div>
+
+      <button
+        type="button"
+        data-share
+        data-share-title={model.name}
+        class="pantry-pdp-share hidden items-center gap-2"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+          <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+        </svg>
+        <span data-share-label>Share</span>
+      </button>
+    </div>
+  </div>
+
+  {
+    model.descriptionHtml && (
+      <section class="pantry-pdp-desc-section" aria-labelledby="pantry-desc-title">
+        <h2 id="pantry-desc-title" class="pantry-pdp-desc-title">Details</h2>
+        <div class="markdown-content pantry-pdp-desc" set:html={model.descriptionHtml} />
+      </section>
+    )
+  }
+
+  {
+    model.related.length > 0 && (
+      <section class="pantry-related" aria-labelledby="pantry-related-title">
+        <h2 id="pantry-related-title" class="pantry-related-title">More to explore</h2>
+        <ProductGrid cards={model.related} headingLevel="h3" />
+      </section>
+    )
+  }
+</div>

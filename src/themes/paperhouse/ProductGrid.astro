@@ -1,0 +1,20 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Paperhouse product grid: two columns on phones, three generous folio columns
+ * on desktop. Used for the catalog, category pages and search results, and looks
+ * deliberate from one item to a full shelf.
+ */
+interface Props {
+  cards: ProductCardModel[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { cards, headingLevel = 'h2' } = Astro.props;
+---
+
+<ul class="paperhouse-grid">
+  {cards.map((card) => <ProductCard card={card} headingLevel={headingLevel} />)}
+</ul>

@@ -1,0 +1,174 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Terrain product page: a squared expedition buy station. Gallery in a framed
+ * technical panel on the left seven columns, non-sticky buy column on the right
+ * five (so tall variant/extra lists never trap controls below the fold), then a
+ * white technical-sheet description panel and a four-up related grid.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="terrain-pdp">
+  <div class="terrain-pdp-grid">
+    <div class="terrain-pdp-gallery">
+      <div class="terrain-gallery-frame">
+        <ProductGallery
+          images={model.images}
+          hero={model.heroImage}
+          soldOut={model.soldOut}
+          sizes="(min-width: 64rem) 56vw, 100vw"
+          class="terrain-gallery"
+        />
+      </div>
+    </div>
+
+    <div class="terrain-pdp-info">
+      <div class="terrain-pdp-navline">
+        <a href={model.backHref} class="terrain-back">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <path d="M12.5 8h-9M7.5 3.5 3 8l4.5 4.5" />
+          </svg>
+          <span>Back to shop</span>
+        </a>
+        {
+          model.categories.length > 0 && (
+            <div class="terrain-pdp-cats">
+              {model.categories.map((category) => (
+                <a href={category.href} class="terrain-pdp-cat">
+                  {category.text}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <h1 class="terrain-pdp-title">{model.name}</h1>
+
+      <p
+        class="terrain-price"
+        data-price-display
+        data-base={model.priceCents}
+        data-currency={model.currency}
+      >
+        {model.priceVaries && <span class="terrain-price-from">from </span>}
+        {model.formattedPrice}
+      </p>
+
+      {
+        model.error && (
+          <p class="terrain-error" role="alert">
+            {model.error}
+          </p>
+        )
+      }
+
+      <div class="terrain-availability">
+        {
+          !model.soldOut && (
+            <p class="terrain-status-line terrain-instock">
+              <span class="terrain-card-dot" aria-hidden="true" />
+              <span>In stock</span>
+            </p>
+          )
+        }
+        {
+          model.lowStock && (
+            <div class="terrain-low-row">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M8 2 14.5 13.5h-13L8 2Z" fill="#f26a1b" stroke="#1a1e19" stroke-width="1.2" />
+              </svg>
+              <p data-low-stock class="terrain-low-text">Low stock — order soon</p>
+            </div>
+          )
+        }
+        {
+          model.digitalDelivery && (
+            <p class="terrain-digital">Digital download</p>
+          )
+        }
+      </div>
+
+      <div class="terrain-buy">
+        <ProductPurchaseForm model={purchase} />
+      </div>
+
+      <button
+        type="button"
+        data-share
+        data-share-title={model.name}
+        class="terrain-share hidden items-center gap-2"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="square"
+          aria-hidden="true"
+        >
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+          <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+        </svg>
+        <span data-share-label>Share</span>
+      </button>
+    </div>
+  </div>
+
+  {
+    model.descriptionHtml && (
+      <section class="terrain-sheet" aria-label="Product description">
+        <div class="terrain-sheet-bar">
+          <span class="terrain-sheet-signal" aria-hidden="true" />
+          <h2 class="terrain-sheet-label">Details</h2>
+        </div>
+        <div class="markdown-content terrain-prose" set:html={model.descriptionHtml} />
+      </section>
+    )
+  }
+
+  {
+    model.related.length > 0 && (
+      <section class="terrain-related" aria-labelledby="terrain-related-title">
+        <div class="terrain-related-head">
+          <span class="terrain-sheet-signal" aria-hidden="true" />
+          <h2 id="terrain-related-title" class="terrain-related-title">
+            You may also like
+          </h2>
+        </div>
+        <ProductGrid cards={model.related} headingLevel="h3" />
+      </section>
+    )
+  }
+</div>

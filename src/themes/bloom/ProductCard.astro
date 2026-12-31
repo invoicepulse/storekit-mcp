@@ -1,0 +1,35 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Bloom product card: a soft porcelain tile with a rounded image well, crisp
+ * medium-weight product name and tabular muted price. Sold-out items keep full
+ * opacity and carry an opaque high-contrast pill over the photo.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { card, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="bloom-card-item">
+  <a href={card.href} class="bloom-card">
+    <div class="bloom-card-media">
+      <StoreImage
+        image={card.image}
+        sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 44vw, 44vw"
+        class="bloom-card-img"
+      />
+      {!card.inStock && <span class="bloom-card-sold">Sold out</span>}
+    </div>
+    <div class="bloom-card-body">
+      <Heading class="bloom-card-title">{card.name}</Heading>
+      <p class="bloom-card-price">{card.formattedPrice}</p>
+    </div>
+  </a>
+</li>

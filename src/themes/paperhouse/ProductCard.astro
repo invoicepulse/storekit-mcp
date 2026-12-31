@@ -1,0 +1,46 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Paperhouse product card: a flat card-stock folio sheet holding a matted print
+ * on white paper, a hairline rule, a book-serif name and a crisp price row with
+ * a high-contrast bordered sold-out label when unavailable. Availability is
+ * shown with text and border, never colour alone and never a quantity.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const {
+  card,
+  headingLevel = 'h2',
+  sizes = '(min-width: 1024px) 26vw, (min-width: 640px) 40vw, 40vw',
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="paperhouse-card-item">
+  <a href={card.href} class="paperhouse-sheet paperhouse-card-link">
+    <div class="paperhouse-mat">
+      <div class="paperhouse-img-clip">
+        <StoreImage
+          image={card.image}
+          sizes={sizes}
+          fade
+          class={`paperhouse-card-img${card.inStock ? '' : ' opacity-60'}`}
+        />
+      </div>
+    </div>
+    <div class="paperhouse-card-body">
+      <Heading class="paperhouse-card-title">{card.name}</Heading>
+      <div class="paperhouse-card-meta">
+        <p class="paperhouse-card-price">{card.formattedPrice}</p>
+        {!card.inStock && <span class="paperhouse-sold-badge">Sold out</span>}
+      </div>
+    </div>
+  </a>
+</li>

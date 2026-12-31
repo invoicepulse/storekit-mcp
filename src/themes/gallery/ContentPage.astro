@@ -1,0 +1,20 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * Gallery content page: merchant Markdown already rendered and sanitized
+ * upstream. Keeps `markdown-content` and `style={model.layoutStyle}` so the
+ * prose tokens and the merchant's layout preset both apply; the exact h1 stays
+ * unadorned so layout presets control its alignment.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content gallery-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

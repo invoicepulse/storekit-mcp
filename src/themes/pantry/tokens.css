@@ -1,0 +1,1472 @@
+/*
+ * Pantry — warm table-to-shelf storefront.
+ * Oat-milk cream ground, cocoa ink, paprika primary buttons, herb-green links
+ * and accents, generous radii and pill-shaped browsing controls.
+ * All design CSS lives here; templates keep markup and structure only.
+ */
+
+@theme {
+  --color-brand: #a63620;
+  --color-brand-hover: #862916;
+  --color-ink: #2a1d16;
+  --color-accent: #365c3a;
+  --color-paper: #fbf6ec;
+  --color-line: #e8dccb;
+  --color-surface: #fffdf8;
+  --color-muted: #58493d;
+  --color-faint: #6d5c4e;
+  --color-on-brand: #fffaf2;
+  --font-sans:
+    "Avenir Next", "Segoe UI", ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --radius-md: 0.85rem;
+  --radius-lg: 1.5rem;
+}
+
+:root {
+  --page-max: 80rem;
+  --page-pad-x: 1.25rem;
+  --page-pad-y: 2.25rem;
+  --focus-ring: #365c3a;
+  --prose-measure: 44rem;
+  --prose-leading: 1.72;
+  --prose-h1-size: 2.2rem;
+  --prose-h1-tracking: -0.02em;
+  --prose-h2-size: 1.6rem;
+  --prose-h2-tracking: -0.015em;
+  --prose-h3-size: 1.15rem;
+  --pantry-oat: #f3eadb;
+  --pantry-pill-hover: #f1e5d2;
+  --pantry-herb-tint: #e6efe2;
+  --pantry-herb-deep: #243f27;
+  --pantry-clay-tint: #f8e3dc;
+  --pantry-clay-ink: #7c2414;
+  --pantry-paprika-tint: #f9ede6;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --page-pad-x: 2rem;
+    --page-pad-y: 2.75rem;
+  }
+}
+
+@layer base {
+  ::selection {
+    background: #f1d5c8;
+    color: var(--color-ink);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+/* ── Shared brand mark ─────────────────────────────────────────────────── */
+
+.pantry-brand-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: var(--pantry-herb-tint);
+  color: var(--color-accent);
+}
+
+/* ── Announcement & header ─────────────────────────────────────────────── */
+
+.pantry-announce {
+  overflow-wrap: anywhere;
+  background: var(--pantry-herb-tint);
+  color: var(--pantry-herb-deep);
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 0.55rem var(--page-pad-x);
+}
+
+.pantry-announce-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.pantry-announce-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.pantry-header {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.pantry-header-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 0.85rem var(--page-pad-x) 0.95rem;
+}
+
+.pantry-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.85rem;
+}
+
+.pantry-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin-right: auto;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.pantry-brand:hover {
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.pantry-brand-name {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.pantry-brand-name-long {
+  font-size: 1.2rem;
+}
+
+.pantry-logo {
+  display: block;
+  height: 2.6rem;
+  width: auto;
+  max-width: 11rem;
+  object-fit: contain;
+}
+
+.pantry-nav {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pantry-nav-links {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pantry-nav-links a {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 40px;
+  max-width: 16rem;
+  padding: 0.4rem 0.85rem;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.pantry-nav-links a:hover {
+  background: var(--pantry-pill-hover);
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.pantry-nav-disclosure {
+  position: relative;
+  display: block;
+}
+
+.pantry-nav-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pantry-nav-disclosure > summary:hover {
+  background: var(--pantry-pill-hover);
+  color: var(--color-ink);
+}
+
+.pantry-nav-disclosure[open] > summary {
+  background: var(--pantry-pill-hover);
+  border-color: #d5c2a5;
+}
+
+.pantry-nav-disclosure > div {
+  position: absolute;
+  right: 0;
+  z-index: 50;
+  margin-top: 0.55rem;
+  width: max-content;
+  min-width: 13rem;
+  max-width: min(22rem, 86vw);
+  padding: 0.55rem;
+  gap: 0.15rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 1.1rem;
+  background: var(--color-surface);
+  box-shadow: 0 20px 40px -22px rgb(42 29 22 / 0.32);
+  overflow-wrap: anywhere;
+}
+
+.pantry-nav-disclosure > div a {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.7rem;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.pantry-nav-disclosure > div a:hover {
+  background: var(--pantry-pill-hover);
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+/* Open menu flows in document order instead of overlaying later controls, so
+   Tab out of the menu never lands on a link or button hidden behind it. */
+.pantry-nav:has([data-nav-disclosure][open]) {
+  flex: 1 1 100%;
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.pantry-nav:has([data-nav-disclosure][open]) .pantry-nav-disclosure {
+  width: 100%;
+}
+
+.pantry-nav:has([data-nav-disclosure][open]) .pantry-nav-disclosure > summary {
+  margin-left: auto;
+}
+
+.pantry-nav-disclosure[open] > div {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  box-shadow: none;
+}
+
+.pantry-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1 1 100%;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.pantry-search {
+  flex: 1 1 6rem;
+  min-width: 0;
+  display: block;
+}
+
+.pantry-search-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.3;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pantry-search-input:hover {
+  border-color: #d2bea2;
+}
+
+.pantry-search-input:focus-visible {
+  border-color: var(--color-accent);
+}
+
+.pantry-account {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pantry-account:hover {
+  background: var(--pantry-pill-hover);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.pantry-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  gap: 0.15rem;
+  padding: 0.5rem 1.15rem;
+  border: 1.5px solid var(--color-brand);
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pantry-cart:hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  color: var(--color-on-brand);
+  text-decoration: none;
+}
+
+.pantry-cart span:empty {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .pantry-tools {
+    flex: 0 1 auto;
+  }
+
+  .pantry-search {
+    flex: 0 1 13rem;
+  }
+
+  .pantry-search-input {
+    width: 12rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .pantry-header-inner {
+    padding-block: 1.05rem 1.1rem;
+  }
+
+  .pantry-nav-links {
+    display: flex;
+  }
+
+  .pantry-nav-links.pantry-nav-links-off {
+    display: none;
+  }
+
+  .pantry-nav-disclosure:not(.pantry-nav-disclosure-always) {
+    display: none;
+  }
+
+  .pantry-tools {
+    flex: none;
+    flex-wrap: nowrap;
+    margin-left: 0;
+  }
+
+  .pantry-search {
+    flex: 0 1 14rem;
+  }
+
+  .pantry-search-input {
+    width: 13rem;
+  }
+}
+
+/* ── Catalog header, category pills and sort ───────────────────────────── */
+
+.pantry-catalog {
+  display: block;
+}
+
+.pantry-cat-head {
+  margin-bottom: 1.25rem;
+}
+
+.pantry-cat-head-root {
+  margin-bottom: 1.35rem;
+}
+
+.pantry-trail {
+  margin-bottom: 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-faint);
+  text-transform: none;
+  letter-spacing: 0;
+  gap: 0.35rem;
+  row-gap: 0.25rem;
+}
+
+.pantry-trail a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.pantry-trail a:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pantry-trail a[aria-current="page"] {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.pantry-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.55rem;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pantry-eyebrow-icon {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.pantry-cat-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.pantry-cat-head-root .pantry-cat-title {
+  font-size: clamp(2.3rem, 5vw, 3.75rem);
+}
+
+.pantry-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.pantry-cat-head-root + .pantry-cats .pantry-cat-pill {
+  font-size: 0.96rem;
+  padding: 0.55rem 1.15rem;
+}
+
+.pantry-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgb(90 50 20 / 0.04);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pantry-cat-pill:hover {
+  background: var(--pantry-pill-hover);
+  border-color: #d5c2a5;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.pantry-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 1.4rem;
+  padding-top: 0.25rem;
+}
+
+.pantry-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.pantry-sort > span {
+  margin-right: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.pantry-sort a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.4rem 0.95rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.pantry-sort a:hover {
+  background: var(--pantry-pill-hover);
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.pantry-sort a[aria-current="true"],
+.pantry-sort a[aria-current="true"]:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-brand);
+  font-weight: 700;
+}
+
+.pantry-empty {
+  margin: 0.5rem 0 1rem;
+  padding: 2.75rem 1.75rem;
+  border: 2px dashed #dccab0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pantry-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 2.75rem 0 0.5rem;
+}
+
+.pantry-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0.4rem 0.85rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+}
+
+.pantry-pagination a:hover {
+  background: var(--pantry-pill-hover);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.pantry-pagination a[aria-current="page"],
+.pantry-pagination a[aria-current="page"]:hover {
+  background: var(--pantry-herb-tint);
+  border-color: var(--color-accent);
+  color: var(--pantry-herb-deep);
+  font-weight: 700;
+}
+
+.pantry-pagination span {
+  color: var(--color-faint);
+  font-size: 0.9rem;
+}
+
+/* ── Product grid and cards ────────────────────────────────────────────── */
+
+.pantry-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem 0.85rem;
+}
+
+.pantry-card {
+  min-width: 0;
+  margin: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: 0.5rem 0.5rem 0;
+  box-shadow: 0 1px 3px rgb(90 50 20 / 0.05);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.pantry-card-soldout {
+  border-color: #e3d2bf;
+}
+
+.pantry-card-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-radius: calc(var(--radius-lg) - 0.15rem);
+}
+
+.pantry-card-link:hover {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.pantry-card:hover {
+  border-color: #d8c5a9;
+  box-shadow: 0 10px 24px -16px rgb(90 50 20 / 0.28);
+  transform: translateY(-2px);
+}
+
+.pantry-card-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: var(--pantry-oat);
+  aspect-ratio: 1 / 1;
+}
+
+.pantry-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--pantry-oat);
+  transition: transform 260ms ease;
+}
+
+.pantry-card:hover .pantry-card-img {
+  transform: scale(1.025);
+}
+
+.pantry-card-sold {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: var(--pantry-clay-tint);
+  color: var(--pantry-clay-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 1px 4px rgb(42 29 22 / 0.14);
+}
+
+.pantry-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.3rem;
+  padding: 0.85rem 0.7rem 1.05rem;
+}
+
+.pantry-card-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  transition: color 150ms ease;
+}
+
+.pantry-card-link:hover .pantry-card-title {
+  color: var(--color-brand);
+}
+
+.pantry-card-price {
+  margin: auto 0 0;
+  padding-top: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 48rem) {
+  .pantry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .pantry-card {
+    padding: 0.6rem 0.6rem 0;
+  }
+
+  .pantry-card-body {
+    padding: 0.95rem 0.85rem 1.15rem;
+  }
+
+  .pantry-card-title {
+    font-size: 1.04rem;
+  }
+
+  .pantry-card-price {
+    font-size: 1.08rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .pantry-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pantry-card,
+  .pantry-card-img,
+  .pantry-card-title {
+    transition: none;
+  }
+
+  .pantry-card:hover,
+  .pantry-card:hover .pantry-card-img {
+    transform: none;
+  }
+}
+
+/* ── Product detail: gallery, warm buy panel, purchase form, prose ─────── */
+
+.pantry-pdp {
+  display: block;
+}
+
+.pantry-pdp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.75rem;
+}
+
+.pantry-pdp-gallery-frame {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 2px 6px rgb(90 50 20 / 0.04);
+}
+
+.pantry-gallery {
+  background: transparent;
+}
+
+.pantry-gallery [data-hero-track] {
+  border: 1px solid var(--color-line);
+  border-radius: 1.1rem;
+  background: var(--pantry-oat);
+}
+
+.pantry-gallery > div:first-child:not([data-hero-track]),
+.pantry-gallery.rounded-lg {
+  border-radius: 1.1rem;
+}
+
+.pantry-gallery a {
+  border-radius: 0.8rem;
+  border-color: var(--color-line);
+}
+
+.pantry-gallery a:hover {
+  border-color: var(--color-brand);
+}
+
+.pantry-buy-panel {
+  position: static;
+  min-width: 0;
+  padding: 1.5rem 1.35rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 8px 28px -22px rgb(90 50 20 / 0.22);
+}
+
+.pantry-pdp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  margin-bottom: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pantry-pdp-back:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pantry-pdp-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  margin: 0.15rem 0 0.45rem;
+}
+
+.pantry-pdp-cat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  max-width: 100%;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.pantry-pdp-cat:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pantry-pdp-title {
+  margin: 0.15rem 0 0.85rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.pantry-pdp-price {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 1.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.pantry-pdp-from {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.pantry-pdp-low {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.85rem;
+  background: #fdf1e6;
+  color: #8a3a10;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pantry-pdp-low::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #c24d17;
+}
+
+.pantry-pdp-digital {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0.9rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--pantry-herb-tint);
+  color: var(--pantry-herb-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.pantry-pdp-error {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #e3b3a1;
+  border-radius: 0.85rem;
+  background: #fbeae4;
+  color: var(--pantry-clay-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ProductPurchaseForm: form semantics, field names and hooks stay upstream. */
+.pantry-buy {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.pantry-buy [data-options-form] {
+  width: 100%;
+  max-width: none;
+  margin-top: 0;
+}
+
+.pantry-buy fieldset {
+  min-width: 0;
+  margin: 0 0 1.15rem;
+  padding: 0;
+  border: 0;
+}
+
+.pantry-buy legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  color: var(--color-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.pantry-buy label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  min-width: 0;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pantry-buy label:hover {
+  border-color: #cbb392;
+  background: var(--pantry-pill-hover);
+  color: var(--color-ink);
+}
+
+.pantry-buy label:has(input:checked),
+.pantry-buy label:has(input:checked):hover {
+  border-color: var(--color-brand);
+  background: var(--pantry-paprika-tint);
+  box-shadow: 0 0 0 1px var(--color-brand);
+  color: var(--color-ink);
+}
+
+.pantry-buy label:has(input:disabled),
+.pantry-buy label:has(input:disabled):hover {
+  background: #f4ede2;
+  border-color: var(--color-line);
+  box-shadow: none;
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+.pantry-buy label span {
+  color: inherit;
+}
+
+.pantry-buy label > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pantry-buy label > span:first-child > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pantry-buy label > span:last-child {
+  flex: 0 0 auto;
+  color: var(--color-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pantry-buy label:has(input:disabled) > span:last-child {
+  color: var(--color-faint);
+}
+
+.pantry-buy input[type="radio"],
+.pantry-buy input[type="checkbox"] {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-brand);
+}
+
+.pantry-buy > div,
+.pantry-buy [data-options-form] > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.pantry-buy form {
+  margin: 0;
+}
+
+.pantry-buy > div > form {
+  flex: 1 1 9rem;
+}
+
+.pantry-buy button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.85rem 1.4rem;
+  border: 1.5px solid var(--color-brand);
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.pantry-buy [data-options-form] > div > button {
+  flex: 1 1 10rem;
+}
+
+.pantry-buy > div > form button {
+  width: 100%;
+}
+
+.pantry-buy button:hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  color: var(--color-on-brand);
+}
+
+/* Buy now keeps its data-fullpage hook upstream; style it as secondary action. */
+.pantry-buy button[data-fullpage],
+.pantry-buy form[method="GET"] button {
+  background: var(--color-surface);
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+.pantry-buy button[data-fullpage]:hover,
+.pantry-buy form[method="GET"] button:hover {
+  background: var(--pantry-paprika-tint);
+  border-color: var(--color-brand);
+  color: var(--color-brand-hover);
+}
+
+.pantry-buy form > span,
+.pantry-buy > div > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.8rem 1.4rem;
+  border: 1.5px solid #ecc9bd;
+  border-radius: 999px;
+  background: var(--pantry-clay-tint);
+  color: var(--pantry-clay-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pantry-pdp-share {
+  margin-top: 1.1rem;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pantry-pdp-share:hover {
+  border-color: #cbb392;
+  background: var(--pantry-pill-hover);
+  color: var(--color-ink);
+}
+
+.pantry-pdp-desc-section {
+  margin-top: 2.75rem;
+  padding-top: 0.25rem;
+}
+
+.pantry-pdp-desc-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.pantry-pdp-desc.markdown-content {
+  max-width: var(--prose-measure, 44rem);
+  margin-inline: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.pantry-pdp-desc.markdown-content h1,
+.pantry-pdp-desc.markdown-content h2,
+.pantry-pdp-desc.markdown-content h3,
+.pantry-content.markdown-content h1,
+.pantry-content.markdown-content h2 {
+  font-family: var(--font-serif);
+  color: var(--color-ink);
+  line-height: 1.25;
+}
+
+.pantry-pdp-desc.markdown-content h2:first-child,
+.pantry-pdp-desc.markdown-content h3:first-child,
+.pantry-pdp-desc.markdown-content p:first-child {
+  margin-top: 0;
+}
+
+.pantry-pdp-desc.markdown-content a,
+.pantry-content.markdown-content a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pantry-pdp-desc.markdown-content a:hover,
+.pantry-content.markdown-content a:hover {
+  color: var(--color-brand-hover);
+}
+
+.pantry-pdp-desc.markdown-content blockquote,
+.pantry-content.markdown-content blockquote {
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-paper);
+  padding: 0.75rem 1rem;
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: var(--color-muted);
+}
+
+.pantry-pdp-desc.markdown-content code,
+.pantry-content.markdown-content code {
+  background: var(--pantry-oat);
+  color: var(--color-ink);
+}
+
+.pantry-pdp-desc.markdown-content pre,
+.pantry-content.markdown-content pre {
+  background: var(--pantry-oat);
+  color: var(--color-ink);
+  border-radius: 0.85rem;
+}
+
+.pantry-pdp-desc.markdown-content pre code,
+.pantry-content.markdown-content pre code {
+  background: transparent;
+  color: inherit;
+}
+
+.pantry-pdp-desc.markdown-content th,
+.pantry-pdp-desc.markdown-content td,
+.pantry-content.markdown-content th,
+.pantry-content.markdown-content td {
+  border-bottom-color: var(--color-line);
+}
+
+.pantry-pdp-desc.markdown-content img,
+.pantry-content.markdown-content img {
+  border-radius: 1rem;
+}
+
+.pantry-related {
+  margin-top: 3.25rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.pantry-related-title {
+  margin: 0 0 1.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+@media (min-width: 64rem) {
+  .pantry-pdp-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 3.5vw, 3.25rem);
+  }
+
+  .pantry-buy-panel {
+    position: sticky;
+    top: 1.5rem;
+    padding: 1.75rem 1.65rem;
+  }
+
+  .pantry-pdp-desc-section {
+    margin-top: 3rem;
+  }
+}
+
+/* ── Content page card (merchant layoutStyle still governs measure) ────── */
+
+.pantry-content.markdown-content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  color: var(--color-ink);
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+
+.pantry-footer {
+  margin-top: 3.5rem;
+  background: var(--pantry-oat);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.pantry-footer-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 2.5rem var(--page-pad-x) 2rem;
+}
+
+.pantry-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.pantry-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.pantry-footer-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.pantry-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.4rem;
+  max-width: 100%;
+}
+
+.pantry-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.pantry-footer-link:hover {
+  background: #e6dac4;
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.pantry-footer-copy {
+  margin: 1.75rem 0 0;
+  padding-top: 1.2rem;
+  border-top: 1px solid #e2d4be;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pantry-cat-head-root {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.4rem;
+  background: #f5dfbc;
+  color: #372412;
+  padding: clamp(1.4rem, 3vw, 2.6rem) 36% clamp(1.4rem, 3vw, 2.6rem)
+    clamp(1.25rem, 3vw, 2.6rem);
+}
+.pantry-cat-head-root .pantry-cat-title {
+  color: inherit;
+}
+.pantry-cat-head-root .pantry-eyebrow {
+  color: #385644;
+}
+.pantry-still-life {
+  position: absolute;
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34%;
+  max-height: 94%;
+}
+@media (max-width: 36rem) {
+  .pantry-cat-head-root .pantry-cat-title {
+    font-size: clamp(1.5rem, 6.7vw, 2.3rem);
+  }
+}

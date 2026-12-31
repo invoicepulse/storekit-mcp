@@ -1,0 +1,105 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Pantry catalog: the same template serves `/`, `/products` and every category.
+ * Prominent wrapping category pills, clean breadcrumb trail when present,
+ * pill-shaped sort links, and a warm rounded grid that gets shoppers to
+ * buyable products straight away without pushing them down the page.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const isCategory = model.trail.length > 0;
+---
+
+<div class="pantry-catalog">
+  <header class:list={['pantry-cat-head', !isCategory && 'pantry-cat-head-root']}>
+    {isCategory && <CatalogTrail links={model.trail} class="pantry-trail" />}
+
+    {
+      !isCategory && model.eyebrow && (
+        <p class="pantry-eyebrow">
+          <svg
+            class="pantry-eyebrow-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 17.5V6.5" />
+            <path d="M10 10.5c-2.8-.2-4.5-1.7-4.7-4.3 2.6-.2 4.4 1.4 4.7 4.3Z" />
+            <path d="M10 13.5c2.8-.2 4.5-1.7 4.7-4.3-2.6-.2-4.4 1.4-4.7 4.3Z" />
+          </svg>
+          <span>{model.eyebrow}</span>
+        </p>
+      )
+    }
+
+    <h1 class="pantry-cat-title">{model.heading}</h1>
+    {!isCategory && (
+      <svg class="pantry-still-life" viewBox="0 0 360 132" fill="none" aria-hidden="true">
+        <ellipse cx="172" cy="117" rx="161" ry="8" fill="#d5ac77" opacity=".52"/>
+        <path d="M33 73Q62 50 96 39T156 7M126 43Q153 22 194 27" stroke="#43572d" stroke-width="3"/>
+        <g fill="#43572d">
+          <path d="M64 55Q28 64 20 37Q49 30 64 55M78 48Q52 32 66 9Q83 18 78 48M105 36Q75 28 87 5Q102 8 105 36M129 24Q138 1 165 5Q160 22 129 24M153 31Q174 7 199 20Q184 42 153 31M89 44Q123 35 127 67Q100 67 89 44"/>
+        </g>
+        <path d="M188 48C203 48 214 53 230 45L247 47C247 65 296 58 294 94Q290 113 274 117H210C192 106 184 89 198 70Z" fill="#b94420"/>
+        <path d="M255 64C286 19 331 72 290 90" stroke="#b94420" stroke-width="11"/>
+        <path d="M192 84Q223 96 290 80M193 90Q233 103 293 86" stroke="#ffebbe" stroke-width="3"/>
+        <path d="M189 48Q225 55 246 46" stroke="#6d2715" stroke-width="3"/>
+        <circle cx="91" cy="92" r="27" fill="#ed8d22"/><path d="M90 67Q74 48 54 65Q72 79 90 67" fill="#53652e"/>
+        <circle cx="135" cy="74" r="26" fill="#e4ad31"/>
+        <circle cx="171" cy="79" r="24" fill="#ed782b"/>
+        <path d="M167 57Q182 25 210 40Q197 59 167 57" fill="#43572d"/>
+        <path d="M96 77H224Q212 117 159 117Q108 117 96 77Z" fill="#fffaf1"/>
+        <path d="M97 78H223M105 92H216M136 117H185" stroke="#385644" stroke-width="5"/>
+        <path d="M120 98L130 108M145 98L148 113M170 98L168 113M193 98L184 109" stroke="#385644" stroke-width="4"/>
+      </svg>
+    )}
+  </header>
+
+  {
+    model.categories.length > 0 && (
+      <nav
+        aria-label={isCategory ? 'Subcategories' : 'Categories'}
+        class="pantry-cats"
+      >
+        {model.categories.map((category) => (
+          <a href={category.href} class="pantry-cat-pill">
+            {category.text}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
+  <div class="pantry-toolbar">
+    <CatalogSort model={model.sort} class="pantry-sort" />
+  </div>
+
+  {
+    model.products.length === 0 ? (
+      <p role="status" class="pantry-empty">
+        {isCategory
+          ? 'There are no products in this category yet.'
+          : 'There are no products to show right now. Please check back soon.'}
+      </p>
+    ) : (
+      <ProductGrid cards={model.products} />
+    )
+  }
+
+  <CatalogPagination model={model.pagination} class="pantry-pagination" />
+</div>

@@ -1,0 +1,37 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Pantry product card: a warm raised rounded surface, softly framed square
+ * photograph, semibold cocoa name, bold tabular price and an explicit
+ * clay-tinted "Sold out" pill when unavailable (never opacity on text).
+ * Used for the catalog, categories, search and related products.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const {
+  card,
+  headingLevel = 'h2',
+  sizes = '(min-width: 64rem) 21vw, (min-width: 48rem) 29vw, 43vw',
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class:list={['pantry-card', !card.inStock && 'pantry-card-soldout']}>
+  <a href={card.href} class="pantry-card-link">
+    <div class="pantry-card-media">
+      <StoreImage image={card.image} sizes={sizes} fade class="pantry-card-img" />
+      {!card.inStock && <span class="pantry-card-sold">Sold out</span>}
+    </div>
+    <div class="pantry-card-body">
+      <Heading class="pantry-card-title">{card.name}</Heading>
+      <p class="pantry-card-price">{card.formattedPrice}</p>
+    </div>
+  </a>
+</li>

@@ -1,0 +1,24 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Singular product grid: two columns on phones and three from md up — never four
+ * narrow cards. Normal CSS grid tracks keep 1- and 2-item remainders at natural
+ * card width, aligned to the start, so partial rows never stretch.
+ */
+interface Props {
+  cards: ProductCardModel[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { cards, headingLevel = 'h2' } = Astro.props;
+---
+
+<ul class="singular-grid">
+  {
+    cards.map((card, i) => (
+      <ProductCard card={card} index={i} headingLevel={headingLevel} />
+    ))
+  }
+</ul>

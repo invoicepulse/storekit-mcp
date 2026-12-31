@@ -1,0 +1,19 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * Paperhouse content page: merchant Markdown already rendered and sanitized
+ * upstream. Keeps `markdown-content` and `style={model.layoutStyle}` so prose
+ * typography and the merchant's chosen width and title alignment both apply.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content paperhouse-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

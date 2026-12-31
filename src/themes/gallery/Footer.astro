@@ -1,0 +1,39 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Gallery footer: a bright museum directory on wall paper with a 2px carbon top
+ * rule. Black ink text and links keep contrast and keyboard focus straightforward.
+ * The nav landmark is omitted entirely when the merchant has no footer links.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="gallery-footer">
+  <div class="gallery-footer-inner">
+    <div class="gallery-footer-top">
+      <div class="gallery-footer-brand">
+        <p class="gallery-footer-kicker">Directory</p>
+        <p class="gallery-footer-name">{model.storeName}</p>
+      </div>
+      {
+        model.footerLinks.length > 0 && (
+          <nav aria-label="Footer" class="gallery-footer-nav">
+            {model.footerLinks.map((link) => (
+              <a href={link.href} class="gallery-footer-link">
+                {link.text}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+    <div class="gallery-footer-bottom">
+      <span>&copy; {model.storeName}</span>
+    </div>
+  </div>
+</footer>

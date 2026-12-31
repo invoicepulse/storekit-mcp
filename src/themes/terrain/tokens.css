@@ -1,0 +1,1470 @@
+@theme {
+  --color-brand: #233629;
+  --color-brand-hover: #18261c;
+  --color-ink: #1c221d;
+  --color-accent: #b23a0e;
+  --color-paper: #f2f1ec;
+  --color-line: #cfd3ca;
+  --color-surface: #ffffff;
+  --color-muted: #475147;
+  --color-faint: #586258;
+  --color-on-brand: #f6f7f2;
+  --font-sans:
+    "Helvetica Neue", "Segoe UI", ui-sans-serif, system-ui, Arial, sans-serif;
+  --font-serif: "Rockwell", "Roboto Slab", Georgia, serif;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.5rem;
+}
+
+:root {
+  --page-max: 84rem;
+  --page-pad-x: 1.25rem;
+  --page-pad-y: 2.5rem;
+  --focus-ring: #b23a0e;
+  --prose-measure: 50rem;
+  --prose-leading: 1.7;
+  --prose-h1-size: 2.25rem;
+  --prose-h1-tracking: -0.025em;
+  --prose-h2-size: 1.25rem;
+  --prose-h2-tracking: -0.01em;
+  --prose-h3-size: 1.125rem;
+  --terrain-signal-bg: #f26a1b;
+  --terrain-signal-ink: #1a1e19;
+  --terrain-stone-well: #e8e9e3;
+}
+
+/* Signal orange carries dark ink only (5.5:1); never white text on it. */
+.terrain-signal {
+  background: #f26a1b;
+  color: #1a1e19;
+}
+
+::selection {
+  background: #f26a1b;
+  color: #1a1e19;
+}
+
+/* ---------------------------------------------------------------- Header */
+
+.terrain-announce {
+  background: var(--color-brand);
+  color: #f2f1ec;
+  --focus-ring: #ffb547;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.terrain-announce-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 0.55rem var(--page-pad-x);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.terrain-announce-tick {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #f26a1b;
+  flex: none;
+}
+
+.terrain-announce-link {
+  color: #f2f1ec;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.terrain-announce-link:hover {
+  color: #ffffff;
+}
+
+.terrain-header {
+  position: relative;
+  z-index: 30;
+  background: var(--color-paper);
+  border-bottom: 2px solid var(--color-ink);
+}
+
+.terrain-header-bar {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 0.85rem var(--page-pad-x) 0.95rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+  row-gap: 0.8rem;
+}
+
+.terrain-brand {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+}
+
+.terrain-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.terrain-mark {
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: none;
+  color: var(--color-brand);
+}
+
+.terrain-brand-name {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.terrain-brand-name-long {
+  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+}
+
+.terrain-logo {
+  height: 2.5rem;
+  width: auto;
+  max-width: min(14rem, 52vw);
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.terrain-nav {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  min-width: 0;
+}
+
+.terrain-nav-inline {
+  display: none;
+}
+
+.terrain-nav-disclosure {
+  position: relative;
+  display: block;
+  width: fit-content;
+}
+
+.terrain-nav-disclosure summary {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  justify-content: center;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  list-style: none;
+}
+
+.terrain-nav-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.terrain-nav-disclosure summary:hover,
+.terrain-nav-disclosure[open] summary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.terrain-nav-disclosure > div {
+  right: 0;
+  left: auto;
+  top: calc(100% + 0.4rem);
+  margin-top: 0;
+  min-width: 14rem;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2.5rem));
+  gap: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--color-ink);
+  border-top: 3px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 12px 28px rgba(28, 34, 29, 0.16);
+}
+
+.terrain-nav-disclosure > div a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 2px;
+  color: var(--color-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.terrain-nav-disclosure > div a:last-child {
+  border-bottom: 0;
+}
+
+.terrain-nav-disclosure > div a:hover {
+  background: var(--terrain-stone-well);
+  color: var(--color-accent);
+}
+
+/* Row 2 holds search plus the account and cart controls in DOM order. */
+.terrain-tools {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.terrain-search {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+.terrain-search-input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0.5rem 0.75rem 0.5rem 2.15rem;
+  font-size: 0.875rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231c221d' stroke-width='1.8'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='m12.5 12.5 4.5 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.65rem center;
+  background-size: 14px 14px;
+}
+
+.terrain-account {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-ink);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+}
+
+.terrain-account:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.terrain-cart {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.terrain-cart:hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  color: var(--color-on-brand);
+  text-decoration: none;
+}
+
+.terrain-cart [data-cart-count-label] {
+  min-width: 0;
+}
+
+.terrain-cart [data-cart-count-label]:empty {
+  display: none;
+}
+
+.terrain-cart [data-cart-count-label]:not(:empty) {
+  background: #f26a1b;
+  color: #1a1e19;
+  padding: 0.05rem 0.3rem;
+  margin-left: 0.35rem;
+  font-weight: 900;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- Catalog */
+
+.terrain-catalog {
+  min-width: 0;
+}
+
+.terrain-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.125rem 0.25rem;
+  border-bottom: 2px solid var(--color-line);
+  margin-bottom: 2rem;
+}
+
+.terrain-cat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: -2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.terrain-cat:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  background: var(--terrain-stone-well);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.terrain-cat-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.terrain-cat-copy {
+  min-width: 0;
+}
+
+.terrain-trail {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  margin-bottom: 0.9rem;
+}
+
+.terrain-trail a {
+  color: var(--color-muted);
+}
+
+.terrain-trail a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.terrain-trail [aria-current] {
+  color: var(--color-ink);
+}
+
+.terrain-eyebrow {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  margin: 0 0 0.75rem;
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+.terrain-cat-title {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.85rem, 4.5vw, 3rem);
+  line-height: 1.03;
+  color: var(--color-ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.terrain-contour-stamp {
+  width: 8.5rem;
+  height: auto;
+  flex: none;
+  display: none;
+}
+
+.terrain-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.terrain-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.terrain-sort > span {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+  margin-right: 0.25rem;
+}
+
+.terrain-sort a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.terrain-sort a:hover {
+  border-color: var(--color-ink);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.terrain-sort a[aria-current="true"],
+.terrain-sort a[aria-current="true"]:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #ffffff;
+}
+
+.terrain-sort a[aria-current="true"]:hover {
+  background: var(--color-brand);
+}
+
+.terrain-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.875rem;
+}
+
+.terrain-card {
+  min-width: 0;
+  display: flex;
+}
+
+.terrain-card-link {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: border-color 140ms ease;
+}
+
+.terrain-card-link:hover {
+  border-color: var(--color-ink);
+  text-decoration: none;
+}
+
+.terrain-card-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--terrain-stone-well);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 3px 3px 0 0;
+}
+
+.terrain-card-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform 240ms ease;
+}
+
+.terrain-card-link:hover .terrain-card-img {
+  transform: scale(1.03);
+}
+
+.terrain-card-link:hover .terrain-card-title {
+  color: var(--color-accent);
+}
+
+.terrain-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem;
+  gap: 0.6rem;
+}
+
+.terrain-card-title {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--color-ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.terrain-card-meta {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid #eceee8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.5rem;
+}
+
+.terrain-card-price {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.terrain-card-stock {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-brand);
+}
+
+.terrain-card-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  background: var(--color-brand);
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+
+.terrain-card-sold {
+  display: inline-block;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.terrain-empty {
+  margin: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 6px solid #f26a1b;
+  border-radius: var(--radius-md);
+  padding: 1.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.terrain-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 2.5rem;
+}
+
+.terrain-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.terrain-pagination a:hover {
+  border-color: var(--color-ink);
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.terrain-pagination a[aria-current="page"],
+.terrain-pagination a[aria-current="page"]:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #ffffff;
+}
+
+.terrain-pagination span {
+  padding: 0 0.4rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* ------------------------------------------------------------ Product page */
+
+.terrain-pdp {
+  min-width: 0;
+}
+
+.terrain-pdp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.terrain-pdp-gallery,
+.terrain-pdp-info {
+  min-width: 0;
+}
+
+.terrain-gallery-frame {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: 0.65rem;
+}
+
+.terrain-gallery {
+  min-width: 0;
+  border-radius: var(--radius-md);
+}
+
+.terrain-gallery [data-hero-track] {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background: var(--terrain-stone-well);
+}
+
+.terrain-gallery img {
+  border-radius: 0;
+}
+
+.terrain-gallery a {
+  border-radius: 2px;
+  border-color: var(--color-line);
+}
+
+.terrain-gallery a:hover {
+  border-color: var(--color-brand);
+}
+
+.terrain-gallery-frame span.absolute {
+  border-radius: 2px;
+  background: #f26a1b;
+  color: #1a1e19;
+  font-weight: 800;
+  border: 0;
+  padding: 0.35rem 0.65rem;
+}
+
+.terrain-pdp-info {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 4px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.terrain-pdp-navline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.terrain-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.terrain-back:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.terrain-pdp-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+}
+
+.terrain-pdp-cat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.terrain-pdp-cat:hover {
+  color: var(--color-accent);
+}
+
+.terrain-pdp-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--color-ink);
+  margin: 0 0 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.terrain-price {
+  font-size: 1.85rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  margin: 0 0 1rem;
+  line-height: 1.15;
+}
+
+.terrain-price-from {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.terrain-error {
+  background: #fff4e5;
+  border: 2px solid #b23a0e;
+  color: #6e2305;
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 1rem;
+  border-radius: var(--radius-md);
+}
+
+.terrain-availability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.terrain-status-line {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.terrain-instock {
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-brand);
+}
+
+.terrain-status-tag {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-radius: 2px;
+}
+
+.terrain-low-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #fdf0e6;
+  border: 1px solid #b23a0e;
+  padding: 0.3rem 0.55rem;
+  border-radius: 2px;
+}
+
+.terrain-low-text {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #6e2305;
+}
+
+.terrain-digital {
+  margin: 0;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px dashed var(--color-ink);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.3rem 0.55rem;
+  border-radius: 2px;
+}
+
+.terrain-buy {
+  margin-top: 0.25rem;
+}
+
+.terrain-buy form {
+  margin-top: 0;
+  margin-bottom: 0;
+  max-width: none;
+}
+
+.terrain-buy fieldset {
+  margin: 0 0 1.2rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.terrain-buy legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+}
+
+.terrain-buy fieldset > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.terrain-buy label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 0.95rem;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.terrain-buy label:hover {
+  border-color: var(--color-ink);
+}
+
+.terrain-buy label:has(input:checked) {
+  border-color: var(--color-brand);
+  background: #eef2ed;
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+
+/* Keep sold-out options readable (never fade text below AA contrast). */
+.terrain-buy label:has(input:disabled) {
+  border-style: dashed;
+  background: var(--color-paper);
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+.terrain-buy label:has(input:disabled):hover {
+  border-color: var(--color-line);
+}
+
+.terrain-buy label > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.terrain-buy label > span:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.terrain-buy label:has(input:disabled) > span:last-child {
+  color: var(--color-faint);
+}
+
+.terrain-buy input[type="radio"],
+.terrain-buy input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  accent-color: var(--color-brand);
+}
+
+.terrain-buy > div,
+.terrain-buy form > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0;
+}
+
+.terrain-buy button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 11rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.35rem;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--color-brand);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+/* No-options mode wraps each button in its own form: let those forms share
+   the row and stretch their buttons to fill. */
+.terrain-buy > div > form {
+  flex: 1 1 11rem;
+  display: flex;
+  margin: 0;
+}
+
+.terrain-buy > div > form > button {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.terrain-buy form[method="POST"] button:not([formaction]):not([data-fullpage]) {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.terrain-buy
+  form[method="POST"]
+  button:not([formaction]):not([data-fullpage]):hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  color: var(--color-on-brand);
+}
+
+.terrain-buy form[method="GET"] button,
+.terrain-buy button[data-fullpage],
+.terrain-buy button[formaction] {
+  background: var(--color-surface);
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+.terrain-buy form[method="GET"] button:hover,
+.terrain-buy button[data-fullpage]:hover,
+.terrain-buy button[formaction]:hover {
+  background: #e4ebe5;
+  color: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+
+.terrain-buy form > span,
+.terrain-buy > div > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.5rem;
+  background: #f26a1b;
+  color: #1a1e19;
+  font-size: 0.875rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-radius: var(--radius-md);
+  cursor: not-allowed;
+}
+
+/* No `display` here: `.hidden` keeps it hidden until the shell script confirms
+   Web Share or clipboard support and switches it to `inline-flex`. */
+.terrain-share {
+  margin-top: 1rem;
+  padding: 0.5rem 0.25rem;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.terrain-share:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------- Sheet, related, prose */
+
+.terrain-sheet {
+  margin-top: 2.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-top: 4px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.terrain-sheet-bar,
+.terrain-related-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.terrain-sheet-signal {
+  width: 0.35rem;
+  height: 1.35rem;
+  background: #f26a1b;
+  display: inline-block;
+  flex: none;
+}
+
+.terrain-sheet-label,
+.terrain-related-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.terrain-prose.markdown-content {
+  max-width: var(--prose-measure, 50rem);
+  margin-inline: 0;
+}
+
+.terrain-prose.markdown-content h1,
+.terrain-prose.markdown-content h2 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.terrain-prose.markdown-content h2 {
+  font-size: var(--prose-h2-size, 1.25rem);
+  border-left: 4px solid #f26a1b;
+  padding-left: 0.7rem;
+}
+
+.terrain-prose.markdown-content blockquote {
+  border-left-color: #f26a1b;
+  color: var(--color-muted);
+}
+
+.terrain-prose.markdown-content a,
+.terrain-content.markdown-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.terrain-prose.markdown-content a:hover,
+.terrain-content.markdown-content a:hover {
+  color: var(--color-ink);
+}
+
+.terrain-related {
+  margin-top: 3.25rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--color-ink);
+}
+
+.terrain-related-head {
+  margin-bottom: 1.5rem;
+}
+
+.terrain-content {
+  overflow-wrap: anywhere;
+}
+
+.terrain-content.markdown-content > h1 {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--color-ink);
+  margin-bottom: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.terrain-content.markdown-content table,
+.terrain-prose.markdown-content table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.terrain-content.markdown-content th,
+.terrain-content.markdown-content td,
+.terrain-prose.markdown-content th,
+.terrain-prose.markdown-content td {
+  border: 1px solid var(--color-line);
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* ----------------------------------------------------------------- Footer */
+
+.terrain-footer {
+  background: #1c2a20;
+  color: #f2f1ec;
+  --focus-ring: #ffb547;
+  margin-top: 4rem;
+  border-top: 3px solid #f26a1b;
+}
+
+.terrain-footer-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 2.75rem var(--page-pad-x) 2.25rem;
+}
+
+.terrain-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #3c5041;
+}
+
+.terrain-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.terrain-footer-mark {
+  width: 2.1rem;
+  height: 2.1rem;
+  color: #f26a1b;
+}
+
+.terrain-footer-name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  color: #f2f1ec;
+  overflow-wrap: anywhere;
+}
+
+.terrain-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.terrain-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f2f1ec;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.terrain-footer-link:hover {
+  color: #ffb547;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.terrain-footer-base {
+  padding-top: 1.5rem;
+}
+
+.terrain-footer-copy {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #c5d1c6;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------- Responsive rules */
+
+@media (max-width: 26rem) {
+  .terrain-brand-link {
+    gap: 0.45rem;
+  }
+  .terrain-mark {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .terrain-brand-name {
+    font-size: 1rem;
+  }
+  .terrain-account {
+    padding-inline: 0.4rem;
+    font-size: 0.6875rem;
+  }
+  .terrain-cart {
+    padding-inline: 0.65rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .terrain-contour-stamp {
+    display: block;
+  }
+  .terrain-grid {
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .terrain-card-stock {
+    display: inline-flex;
+  }
+  .terrain-card-title {
+    font-size: 0.975rem;
+  }
+  .terrain-card-price {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .terrain-header-bar {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    row-gap: 0;
+    padding-block: 0.85rem;
+  }
+  .terrain-brand {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .terrain-nav {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: stretch;
+  }
+  .terrain-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    grid-row: 1;
+    grid-column: 3;
+    min-width: 0;
+  }
+  .terrain-search {
+    width: 12rem;
+    flex: 0 1 12rem;
+    min-width: 7.5rem;
+  }
+  .terrain-nav-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.15rem;
+  }
+  .terrain-nav-inline a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.45rem 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-ink);
+    text-decoration: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    border-bottom: 2px solid transparent;
+  }
+  .terrain-nav-inline a:hover {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
+    text-decoration: none;
+  }
+  .terrain-nav-disclosure {
+    display: none;
+  }
+  .terrain-pdp-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+  .terrain-pdp-gallery {
+    grid-column: span 7;
+  }
+  .terrain-pdp-info {
+    grid-column: span 5;
+  }
+  .terrain-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* Long link lists keep the no-JS disclosure instead of squeezing the bar. */
+.terrain-nav .terrain-nav-inline-off {
+  display: none;
+}
+
+.terrain-nav .terrain-nav-disclosure-always {
+  display: block;
+  width: fit-content;
+}
+
+/* On desktop the long-menu summary sits at the left of the nav track, so open
+   its dropdown to the right from the summary rather than left over the logo. */
+@media (min-width: 64rem) {
+  .terrain-nav .terrain-nav-disclosure-always > div {
+    left: 0;
+    right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terrain-card-img,
+  .terrain-card-link,
+  .terrain-buy button {
+    transition: none;
+  }
+  .terrain-card-link:hover .terrain-card-img {
+    transform: none;
+  }
+}

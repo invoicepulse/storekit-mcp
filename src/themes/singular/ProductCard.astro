@@ -1,0 +1,36 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Singular product card: a pearl card with a softly lit image well, crisp sans
+ * name and tabular price. The whole card is one link, the focus outline sits
+ * outside the card (never clipped) and sold-out pieces carry a high-contrast pill.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const {
+  card,
+  headingLevel = 'h2',
+  sizes = '(min-width: 64rem) 28vw, (min-width: 48rem) 40vw, 45vw',
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="singular-card">
+  <a href={card.href} class="singular-card-link">
+    <div class="singular-card-media">
+      <StoreImage image={card.image} sizes={sizes} fade class="singular-card-img" />
+      {!card.inStock && <span class="singular-card-badge">Sold out</span>}
+    </div>
+    <div class="singular-card-body">
+      <Heading class="singular-card-name">{card.name}</Heading>
+      <p class="singular-card-price">{card.formattedPrice}</p>
+    </div>
+  </a>
+</li>

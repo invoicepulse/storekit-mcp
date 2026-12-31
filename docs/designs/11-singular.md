@@ -1,6 +1,19 @@
 # 11 — Singular (`singular`)
 
-- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
+[Design registry](README.md) · [Desktop preview](singular/preview.webp)
+
+These screenshots show the opening sections of the same disposable demo store at 1440 and 390 pixels. The demo puts the Merino Wool Beanie first and uses three merchant navigation links. The theme uses store data and the existing checkout controls.
+
+| Page | Desktop | Phone |
+| --- | --- | --- |
+| Home | ![Singular Home on desktop](singular/home-desktop.webp) | ![Singular Home on phone](singular/home-phone.webp) |
+| Collection | ![Singular Collection on desktop](singular/category-desktop.webp) | ![Singular Collection on phone](singular/category-phone.webp) |
+| Product | ![Singular Product on desktop](singular/product-desktop.webp) | ![Singular Product on phone](singular/product-phone.webp) |
+
+## Original design brief
+
+
+- **Status** Implemented. The following notes describe the initial direction. See the screenshots above and [source](../../src/themes/singular) for the finished layout.
 - **Theme id:** `singular` (folder `src/themes/singular/`), appended to `DESIGNS` (`name: 'Singular'`).
 - **Direction:** a spotlight stage for a store with one hero product or a tiny curated catalog — dramatic scale, radial stage lighting in pure CSS and minimal chrome, that also scales cleanly to 30 products.
 

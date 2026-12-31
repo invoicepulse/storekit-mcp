@@ -1,6 +1,19 @@
 # 09 — Paperhouse (`paperhouse`)
 
-- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
+[Design registry](README.md) · [Desktop preview](paperhouse/preview.webp)
+
+These screenshots show the opening sections of the same disposable demo store at 1440 and 390 pixels. The demo puts the Merino Wool Beanie first and uses three merchant navigation links. The theme uses store data and the existing checkout controls.
+
+| Page | Desktop | Phone |
+| --- | --- | --- |
+| Home | ![Paperhouse Home on desktop](paperhouse/home-desktop.webp) | ![Paperhouse Home on phone](paperhouse/home-phone.webp) |
+| Collection | ![Paperhouse Collection on desktop](paperhouse/category-desktop.webp) | ![Paperhouse Collection on phone](paperhouse/category-phone.webp) |
+| Product | ![Paperhouse Product on desktop](paperhouse/product-desktop.webp) | ![Paperhouse Product on phone](paperhouse/product-phone.webp) |
+
+## Original design brief
+
+
+- **Status** Implemented. The following notes describe the initial direction. See the screenshots above and [source](../../src/themes/paperhouse) for the finished layout.
 - **Theme id:** `paperhouse` (folder `src/themes/paperhouse/`), appended to `DESIGNS` (`name: 'Paperhouse'`).
 - **Direction:** tactile stationery, paper goods and leather craft — deckle-warm paper stock, fine ledger rules, book serif with small-caps-style labels and warm cognac accents.
 

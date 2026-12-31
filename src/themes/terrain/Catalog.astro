@@ -1,0 +1,88 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Terrain catalog: a wrapping utilitarian category tab strip with a thick
+ * bottom track (never a clipped horizontal scroller), trail when present,
+ * signal-orange eyebrow badge on the shop root, heavy uppercase heading and
+ * squared technical sort/pagination controls. Long headings wrap cleanly.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const showEyebrow = model.trail.length === 0 && model.eyebrow.trim().length > 0;
+---
+
+<div class="terrain-catalog">
+  {
+    model.categories.length > 0 && (
+      <nav aria-label={model.trail.length ? "Subcategories" : "Categories"} class="terrain-cats">
+        {model.categories.map((category) => (
+          <a
+            href={category.href}
+            class="terrain-cat"
+          >
+            {category.text}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
+  <header class="terrain-cat-head">
+    <div class="terrain-cat-copy">
+      {model.trail.length > 0 && <CatalogTrail links={model.trail} class="terrain-trail" />}
+      {showEyebrow && <p class="terrain-signal terrain-eyebrow">{model.eyebrow}</p>}
+      <h1 class="terrain-cat-title">{model.heading}</h1>
+    </div>
+    <svg
+      class="terrain-contour-stamp"
+      viewBox="0 0 120 64"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="0.5" y="0.5" width="119" height="63" stroke="#cfd3ca" />
+      <path
+        d="M14 44c-4-14 8-30 25-31 19-1 35-9 49 2 12 9 14 27 1 34-14 8-31 3-45 5-14 2-27 0-30-10Z"
+        stroke="#b9c0b4"
+        stroke-width="1.2"
+      />
+      <path
+        d="M28 41c-2-10 6-20 18-21 12-1 23-5 31 2 7 6 8 17 0 21-9 5-19 2-28 3-9 1-19 1-21-5Z"
+        stroke="#8e998d"
+        stroke-width="1.2"
+      />
+      <path
+        d="M42 37c-1-5 3-10 10-10s12 1 13 6-3 9-10 9-12 0-13-5Z"
+        stroke="#233629"
+        stroke-width="1.4"
+      />
+      <path d="M58 11v6M55 14h6" stroke="#f26a1b" stroke-width="2" />
+    </svg>
+  </header>
+
+  <div class="terrain-toolbar">
+    <CatalogSort model={model.sort} class="terrain-sort" />
+  </div>
+
+  {
+    model.products.length === 0 ? (
+      <p role="status" class="terrain-empty">
+        {model.trail.length > 0
+          ? 'No products in this category yet.'
+          : 'No products to show here yet.'}
+      </p>
+    ) : (
+      <ProductGrid cards={model.products} headingLevel="h2" />
+    )
+  }
+
+  <CatalogPagination model={model.pagination} class="terrain-pagination" />
+</div>

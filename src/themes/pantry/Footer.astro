@@ -1,0 +1,53 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Pantry footer: soft oat ground, cocoa ink, store name and merchant links in
+ * a clean wrapping column. Calm enough for cart, checkout and pay pages.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="pantry-footer">
+  <div class="pantry-footer-inner">
+    <div class="pantry-footer-top">
+      <div class="pantry-footer-brand">
+        <span class="pantry-brand-mark" aria-hidden="true">
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M16 26.5V8.5" />
+            <path d="M16 13.5c-3.6-.2-5.8-2.2-6-5.5 3.2-.2 5.5 1.8 6 5.5Z" />
+            <path d="M16 18.5c3.6-.2 5.8-2.2 6-5.5-3.2-.2-5.5 1.8-6 5.5Z" />
+            <path d="M16 23.5c-3.6-.2-5.8-2.2-6-5.5 3.2-.2 5.5 1.8 6 5.5Z" />
+          </svg>
+        </span>
+        <p class="pantry-footer-name">{model.storeName}</p>
+      </div>
+
+      {
+        model.footerLinks.length > 0 && (
+          <nav aria-label="Footer" class="pantry-footer-nav">
+            {model.footerLinks.map((link) => (
+              <a href={link.href} class="pantry-footer-link">
+                {link.text}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+    <p class="pantry-footer-copy">&copy; {model.storeName}</p>
+  </div>
+</footer>
