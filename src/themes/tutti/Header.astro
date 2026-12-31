@@ -1,5 +1,6 @@
 ---
-import Flower from "./Flower.astro";
+import Flower from './Flower.astro';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
 import type { StorefrontShellModel } from '../../features/storefront/models';
 import StoreNav from '../../features/storefront/controls/StoreNav.astro';
 import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
@@ -37,7 +38,7 @@ const longName = !model.logo && model.storeName.length > 18;
         <Flower class="tutti-flower" color="var(--pink)" />
         {
           model.logo ? (
-            <img src={model.logo.src} alt={model.logo.alt} class="tutti-logo" />
+            <StoreImage image={model.logo} class="tutti-logo" />
           ) : (
             <span class:list={['tutti-brand-name', longName && 'tutti-brand-name-long']}>
               {model.storeName}
@@ -47,13 +48,15 @@ const longName = !model.logo && model.storeName.length > 18;
       </a>
     </div>
 
-    <nav aria-label="Primary" class="tutti-nav">
-      <StoreNav
-        links={model.headerLinks}
-        class={roomForLinks ? 'tutti-nav-links' : 'tutti-nav-links tutti-nav-links-off'}
-        disclosureClass={roomForLinks ? 'tutti-nav-disclosure' : 'tutti-nav-disclosure tutti-nav-disclosure-always'}
-      />
-    </nav>
+    {model.headerLinks.length > 0 && (
+      <nav aria-label="Primary" class="tutti-nav">
+        <StoreNav
+          links={model.headerLinks}
+          class={roomForLinks ? 'tutti-nav-links' : 'tutti-nav-links tutti-nav-links-off'}
+          disclosureClass={roomForLinks ? 'tutti-nav-disclosure' : 'tutti-nav-disclosure tutti-nav-disclosure-always'}
+        />
+      </nav>
+    )}
 
     <div class="tutti-tools">
       <StoreSearch

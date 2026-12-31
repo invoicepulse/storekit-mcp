@@ -17,3 +17,12 @@ These captures use a disposable USD demo store with three merchant navigation li
 | product | ![Desktop product](tutti/product-desktop.webp) | ![Phone product](tutti/product-phone.webp) |
 
 [Full-width README preview](tutti/preview.webp)
+
+## Browser regression checks
+
+Use an isolated demo store with external payments and email blocked. Configure three header links, a product with a long title, two priced variants, a sold-out option and a priced extra.
+
+1. At 360 and 390 px, Tab through the logo, menu, search and cart. Check that focus moves left to right, is visible and never scrolls the page sideways. Open the menu with Enter, follow a link and close the menu with Escape. Repeat with no links and check that the empty menu is absent.
+2. At phone and desktop widths, check that purchase controls precede description links in both reading and visual order. Change the variant and extra, verify the price and ensure the sold-out option cannot be selected.
+3. Add the selected item to the cart. Verify the drawer's quantity, variant, extra and amount. Close with Escape and reopen from the header. Check the product, category, search and empty results pages for horizontal overflow.
+4. Run the built Worker test in `test/integration/flagship-designs.mjs` for switching, sparse catalogs, the two-item hero and a demo order through the rendered Buy now and payment forms.

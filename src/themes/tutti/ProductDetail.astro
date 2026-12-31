@@ -9,7 +9,7 @@ import ProductGrid from './ProductGrid.astro';
  * Tutti product page: full-width split of a 50% square gallery flush left (with
  * a tilted 110px butter flower straddling the seam) and a 50% pink panel holding
  * breadcrumb links, oversized heading, live price, description and purchase
- * pills. On phones the halves stack and the buy pills move above the copy.
+ * pills. On phones the halves stack.
  */
 interface Props {
   model: ProductDetailModel;
@@ -69,15 +69,15 @@ const { model, purchase } = Astro.props;
 
       {model.error && <p class="tutti-pdp-error" role="alert">{model.error}</p>}
 
+      <div class="tutti-buy">
+        <ProductPurchaseForm model={purchase} />
+      </div>
+
       {
         model.descriptionHtml && (
           <div class="markdown-content tutti-pdp-desc" set:html={model.descriptionHtml} />
         )
       }
-
-      <div class="tutti-buy">
-        <ProductPurchaseForm model={purchase} />
-      </div>
 
       <button
         type="button"
