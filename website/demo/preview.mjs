@@ -39,6 +39,13 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
 };
 
+// The matching external stylesheet sets --demo-visible. A failed request
+// leaves a readable retry message instead of an unstyled storefront.
+export const paintGuard = `<style>
+  html > body { visibility: var(--demo-visible, hidden) }
+  html::before { content: var(--demo-message, "Loading…"); font: 15px system-ui; padding: 1rem; display: var(--demo-notice, block) }
+</style>`;
+
 function head({ title, description }) {
   return `<head>
     <meta charset="utf-8">
@@ -46,7 +53,8 @@ function head({ title, description }) {
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}">
     <link rel="icon" href="/assets/shop.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/demo/preview.css">
+    ${paintGuard}
+    <link rel="stylesheet" href="/demo/preview.css?v=2">
     <script defer src="/demo/preview.js"></script>
   </head>`;
 }
@@ -58,7 +66,6 @@ export function featuredShops(designs) {
     ['singular', 'Lighting'],
     ['bloom', 'Skincare'],
     ['terrain', 'Outdoor gear'],
-    ['gallery', 'Art prints'],
   ];
   return picks
     .map(([slug, category]) => {

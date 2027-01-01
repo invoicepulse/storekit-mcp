@@ -120,11 +120,29 @@
       <section id="designs" aria-labelledby="designs-title">
         <h2 id="designs-title">Featured storefronts</h2>
         <p class="caption">
-          Explore six live stores. Open a collection, choose a product and try
-          checkout without paying.
+          Try five live stores, or build a design of your own.
         </p>
         <div class="featured-shops">
           <!-- featured-shops -->
+          <a
+            class="featured-shop custom-shop"
+            href="https://github.com/invoicepulse/storekit-mcp/blob/main/CUSTOMIZING.md#adding-your-own-design"
+          >
+            <img
+              src="assets/custom-shop.svg"
+              width="864"
+              height="594"
+              alt=""
+              loading="lazy"
+            />
+            <div>
+              <h3>Build your own</h3>
+              <span>Design guide ↗</span>
+            </div>
+            <small
+              >Customize the storefront code with your AI coding agent.</small
+            >
+          </a>
         </div>
         <a class="button primary" href="/demo/"
           >Browse all 14 templates <span aria-hidden="true">→</span></a
@@ -134,19 +152,8 @@
         <div>
           <h2 id="setup-heading">Start with a prompt.</h2>
           <p>
-            Copy the instructions and paste them into an AI agent that can run
-            commands on your computer, such as Claude Code or Codex. You don’t
-            need a GitHub account.
-          </p>
-          <p>
-            You’ll sign in to your own Cloudflare account and choose your store
-            name and currency. Your agent can guide you through a no-charge demo
-            order.
-          </p>
-          <p>
-            <a class="link" href="/demo/">Browse the template gallery →</a> —
-            select “Use this template” to bring a design here. Already have a
-            store? Choose the same design in Admin → Settings → Design.
+            Pick a design and catalog. Paste the prompt into Claude Code or
+            Codex to set up your store in your Cloudflare account.
           </p>
           <details>
             <summary>Prefer to set up manually?</summary>
@@ -179,24 +186,21 @@
             </label>
             <fieldset class="catalog-choice">
               <legend>Catalog</legend>
-              <label>
-                <input
+              <label
+                ><input
                   type="radio"
                   name="catalog_mode"
                   value="sample"
                   checked
-                />
-                <span
-                  ><strong>Sample catalog</strong> — 30 standard demo
-                  products</span
-                >
-              </label>
-              <label>
-                <input type="radio" name="catalog_mode" value="empty" />
-                <span
-                  ><strong>Empty store</strong> — add your own products</span
-                >
-              </label>
+                />30 samples</label
+              >
+              <label
+                ><input
+                  type="radio"
+                  name="catalog_mode"
+                  value="empty"
+                />Empty</label
+              >
             </fieldset>
             <p
               id="template-status"
@@ -205,67 +209,69 @@
               aria-live="polite"
             ></p>
           </div>
-          <button id="copy-prompt" type="button" class="button primary">
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
+          <div class="prompt-preview">
+            <button
+              id="copy-prompt"
+              aria-label="Copy full setup prompt"
+              type="button"
+              class="button primary"
             >
-              <rect x="8" y="8" width="13" height="13" rx="2" />
-              <path
-                d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"
-              /></svg
-            >Copy setup prompt
-          </button>
-          <small id="copy-status" role="status"
-            >Paste into your agent to begin. Cloudflare charges may
-            apply.</small
-          >
-          <div
-            id="instructions"
-            tabindex="0"
-            role="region"
-            aria-label="Instructions to copy"
-          >
-            <p>
-              Help me set up StoreKit MCP in my own Cloudflare account. Use the
-              <strong id="prompt-design">Stillwell</strong> design (design id:
-              <code id="prompt-design-id">stillwell</code>). Follow the official
-              README at https://github.com/invoicepulse/storekit-mcp and use its
-              provisioning script (npm run provision:cf -- &lt;slug&gt;), not
-              the untested Deploy to Cloudflare button.
-            </p>
-            <p id="prompt-design-step">
-              Open
-              /admin/setup?design=stillwell&amp;catalog=sample&amp;home=showcase
-              on my storefront during setup so Stillwell is preselected in
-              Design. Keep it selected when you finish.
-            </p>
-            <p id="prompt-catalog-step">
-              In /admin/setup, tick “Load the demo catalog” to add the standard
-              30 demo products. The preview items stay on the template site.
-              Choose my currency in the wizard before finishing, because
-              products lock the currency.
-            </p>
-            <p>
-              Explain each step in plain language, ask for my store name and
-              currency, and ask before installing software, creating resources
-              or incurring costs (pause if R2 activation asks for billing
-              details). Let me enter passwords, tokens and the ADMIN_SETUP_TOKEN
-              privately — never in chat. Deploy the storefront first, guide me
-              through /admin/setup, then deploy and connect its MCP Worker using
-              the README.
-            </p>
-            <p id="prompt-order-step">
-              Confirm the storefront renders in Stillwell, then help me place a
-              no-charge order on a standard demo product with the built-in demo
-              payment method (method: "demo"). Leave real payments off.
-            </p>
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="8" y="8" width="13" height="13" rx="2" />
+                <path
+                  d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"
+                /></svg
+              >Copy
+            </button>
+            <div id="instructions">
+              <p>
+                Help me set up StoreKit MCP in my own Cloudflare account. Use
+                the
+                <strong id="prompt-design">Stillwell</strong> design (design id:
+                <code id="prompt-design-id">stillwell</code>). Follow the
+                official README at https://github.com/invoicepulse/storekit-mcp
+                and use its provisioning script (npm run provision:cf --
+                &lt;slug&gt;), not the untested Deploy to Cloudflare button.
+              </p>
+              <p id="prompt-design-step">
+                Open
+                /admin/setup?design=stillwell&amp;catalog=sample&amp;home=showcase
+                on my storefront during setup so Stillwell is preselected in
+                Design. Keep it selected when you finish.
+              </p>
+              <p id="prompt-catalog-step">
+                In /admin/setup, tick “Load the demo catalog” to add the
+                standard 30 demo products. The preview items stay on the
+                template site. Choose my currency in the wizard before
+                finishing, because products lock the currency.
+              </p>
+              <p>
+                Explain each step in plain language, ask for my store name and
+                currency, and ask before installing software, creating resources
+                or incurring costs (pause if R2 activation asks for billing
+                details). Let me enter passwords, tokens and the
+                ADMIN_SETUP_TOKEN privately — never in chat. Deploy the
+                storefront first, guide me through /admin/setup, then deploy and
+                connect its MCP Worker using the README.
+              </p>
+              <p id="prompt-order-step">
+                Confirm the storefront renders in Stillwell, then help me place
+                a no-charge order on a standard demo product with the built-in
+                demo payment method (method: "demo"). Leave real payments off.
+              </p>
+            </div>
           </div>
+          <small id="copy-status" role="status"
+            >Copies the full prompt. Cloudflare charges may apply.</small
+          >
         </div>
       </section>
       <section id="integrations" aria-labelledby="integrations-heading">
@@ -338,63 +344,26 @@
         </div>
       </section>
       <section id="sponsor">
-        <h2>Support independent shops.</h2>
-        <p>
-          Help merchants run their own stores and give open-source developers a
-          tested foundation to build on.
-        </p>
-        <div class="funding">
-          <div>
-            <h3>What shipped</h3>
-            <p>
-              StoreKit MCP runs on Cloudflare Workers with D1 for store data and
-              R2 for files. It includes 14 designs, a storefront, Admin and an
-              MCP service for each shop.
-            </p>
-            <h3>What we tested</h3>
-            <p>
-              On an existing free Cloudflare account, Claude Code and Codex
-              managed a catalog, changed the storefront and helped complete a
-              no-charge order through fulfillment. Real payments and email
-              remain untested.
-            </p>
-            <a
-              class="link"
-              href="https://github.com/invoicepulse/storekit-mcp/blob/main/docs/releases/v0.1.0.md"
-              >Read the release and testing limits ↗</a
-            >
-          </div>
-          <div>
-            <h3>What sponsorship could fund</h3>
-            <ul>
-              <li>
-                Host a public demo so merchants can try the store before
-                deploying it.
-              </li>
-              <li>
-                Repeat Cloudflare setup tests on fresh accounts, including
-                first-time R2 activation.
-              </li>
-              <li>
-                Test Stripe payments, refunds and webhook redelivery in test
-                mode.
-              </li>
-              <li>
-                Maintain all 14 designs and keep dependencies and assistant
-                integrations up to date.
-              </li>
-              <li>
-                Prototype and test an optional Postgres backend using Neon.
-              </li>
-            </ul>
-          </div>
+        <div>
+          <h2>Support independent shops.</h2>
+          <p>
+            Sponsor work on payment testing, Cloudflare setup and all 14
+            open-source designs.
+          </p>
+          <a
+            class="link"
+            href="https://github.com/invoicepulse/storekit-mcp/blob/main/docs/releases/v0.1.0.md"
+            >Release and testing notes ↗</a
+          >
         </div>
-        <a
-          class="button primary"
-          href="https://github.com/invoicepulse/storekit-mcp/issues/new?title=Sponsorship%20inquiry"
-          >Open a public sponsorship issue ↗</a
-        >
-        <small>GitHub sign-in required. Leave private details out.</small>
+        <div>
+          <a
+            class="button primary"
+            href="https://github.com/invoicepulse/storekit-mcp/issues/new?title=Sponsorship%20inquiry"
+            >Discuss sponsorship ↗</a
+          >
+          <small>Opens a public GitHub issue.</small>
+        </div>
       </section>
     </main>
     <footer>

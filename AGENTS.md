@@ -29,6 +29,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 13 | Interactive template demos and setup selection | After 12 | Done |
 | 14 | Featured homepages and expanded template demos | After 13 | Done |
 | 15 | Feature six live shops on the website homepage | After 14 | Done |
+| 16 | Compact setup, custom design guide and styled demo loading | After 15 | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -183,7 +184,11 @@ Choose Featured storefront in Admin → Settings → Home page. The default stay
 
 ### Task 15: Homepage showcase
 
-Edit featuredShops in website/demo/preview.mjs to change the six picks. The gallery and setup selector still include every registered design.
+Edit featuredShops in website/demo/preview.mjs to change the five picks. The gallery and setup selector still include every registered design.
+
+### Task 16: Homepage and demo loading
+
+The sixth tile opens the custom design guide. The Copy button uses the complete prompt, independent of the preview height. The exported demo styles set --demo-visible to reveal the shop when its theme loads. Check both cold loads and navigation after changing the exporter.
 
 ## Keep the maintainer posted
 

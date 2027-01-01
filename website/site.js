@@ -2,15 +2,21 @@ const instructions = document.querySelector("#instructions");
 const copyStatus = document.querySelector("#copy-status");
 const initialStatus = copyStatus.textContent;
 
+// Copy the full paragraphs independently of the three-line CSS preview.
+function fullPrompt() {
+  return Array.from(instructions.querySelectorAll("p"), (p) =>
+    p.textContent.trim().replace(/\s+/g, " "),
+  ).join("\n\n");
+}
+
 document.querySelector("#copy-prompt").addEventListener("click", async () => {
-  const prompt = instructions.innerText;
+  const prompt = fullPrompt();
   try {
     await navigator.clipboard.writeText(prompt);
-    if (prompt === instructions.innerText) {
+    if (prompt === fullPrompt()) {
       copyStatus.textContent = "Copied! Paste the prompt into your AI agent.";
     }
   } catch {
-    instructions.focus();
     window.getSelection().selectAllChildren(instructions);
     copyStatus.textContent =
       "Automatic copying is unavailable. Use Copy on the selected text.";

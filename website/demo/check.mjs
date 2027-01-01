@@ -321,6 +321,11 @@ let checkedRefs = 0;
 for (const page of docs.values()) {
   const { label, url, nodes, ids } = page;
   if (!url.startsWith('/demo/')) continue; // marketing homepage checked via inbound links & hooks below
+  const guard = nodes.findIndex((n) =>
+    n.tagName === 'style' && n.childNodes.some((child) => child.value?.includes('var(--demo-visible, hidden)')),
+  );
+  const stylesheet = nodes.findIndex((n) => n.tagName === 'link' && attrs(n).rel === 'stylesheet');
+  if (guard < 0 || guard >= stylesheet) fail(label, 'missing visibility guard before demo CSS');
   const shopMatch = url.match(/^\/demo\/([^/]+)\/shop(?:\/|$)/);
   const isShop = Boolean(shopMatch);
   const shopSlug = shopMatch ? shopMatch[1] : null;
@@ -794,8 +799,10 @@ if (home) {
       fail(home.label, `marketing homepage missing #${id} targeted by gallery/preview links`);
   }
   const featured = home.nodes.filter((n) => n.tagName === 'a' && attrs(n).class === 'featured-shop');
-  if (new Set(featured.map((n) => attrs(n).href)).size !== 6 || featured.length !== 6)
-    fail(home.label, 'expected six distinct featured shops');
+  if (new Set(featured.map((n) => attrs(n).href)).size !== 5 || featured.length !== 5)
+    fail(home.label, 'expected five distinct featured shops');
+  if (!home.nodes.some((n) => n.tagName === 'a' && attrs(n).href?.endsWith('/CUSTOMIZING.md#adding-your-own-design')))
+    fail(home.label, 'missing custom design guide');
   for (const link of featured) {
     const design = designs.find((d) => attrs(link).href === '/demo/' + d.slug + '/');
     const cover = link.childNodes.find((n) => n.tagName === 'img');

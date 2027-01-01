@@ -22,7 +22,7 @@ Each design has a fictional shop, a featured homepage, four collections and twel
 
 Search, prices, the cart and checkout run in the browser. Each tab stores a separate cart per template in session storage. If storage is disabled, the cart lasts only until the page changes. Checkout shows a simulated receipt and never requests personal details, takes payment, changes stock, sends email or creates a real order.
 
-**Use this template** opens the setup prompt. Choose the standard 30-product demo catalog or an empty store. The prompt includes a first-run URL such as `/admin/setup?design=tutti&catalog=sample&home=showcase` for Dotparade. The query only preselects the design, sample catalog and featured homepage. The merchant confirms it in the normal protected setup form. Existing stores can switch in Admin → Settings → Design. The fictional brands and preview photos stay on this site.
+**Use this template** opens the setup prompt. The three-line preview stays compact while Copy puts the complete instructions on the clipboard. Choose the standard 30-product demo catalog or an empty store. The prompt includes a first-run URL such as `/admin/setup?design=tutti&catalog=sample&home=showcase` for Dotparade. The query only preselects the design, sample catalog and featured homepage. The merchant confirms it in the normal protected setup form. Existing stores can switch in Admin → Settings → Design. The fictional brands and preview photos stay on this site.
 
 ## Build and checks
 

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { stripTypeScriptTypes } from 'node:module';
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse, serialize } from 'parse5';
 import { catalogs, withStore } from './fixtures.mjs';
-import { featuredShops, gallery, preview, setupOptions } from './preview.mjs';
+import { featuredShops, gallery, paintGuard, preview, setupOptions } from './preview.mjs';
 
 const out = 'website/dist/demo';
 const sorts = ['newest', 'price', 'name'].flatMap((sort) =>
@@ -27,6 +27,8 @@ function shopPath(url) {
   }
   return path;
 }
+
+const demoAsset = (path) => path.replace(/\.css$/, '.demo.css');
 
 function staticShop(html, design, routes, styles) {
   const doc = parse(html);
@@ -53,6 +55,8 @@ function staticShop(html, design, routes, styles) {
         file.startsWith('/_astro/' + design.id + '.') && /^\/_astro\/[\w.-]+\.css$/.test(file),
         file,
       );
+      // Keep the original hashed URL reserved for the unmodified theme.
+      set('href', demoAsset(file));
       styles.add(file.slice(1));
     }
     if (tag === 'img') {
@@ -101,6 +105,7 @@ function staticShop(html, design, routes, styles) {
     '<meta name="robots" content="noindex"><link rel="stylesheet" href="/demo/shop.css">';
   return serialize(doc)
     .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '">')
+    .replace('<meta charset="utf-8">', () => '<meta charset="utf-8">' + paintGuard)
     .replace('</head>', additions + '</head>')
     .replace(
       '</body>',
@@ -163,5 +168,12 @@ export async function exportDemos() {
   }
   for (const file of await readdir('dist/client/_astro'))
     if (file.endsWith('.woff2')) styles.add('_astro/' + file);
-  for (const path of styles) await cp(join('dist/client', path), join('website/dist', path));
+  // Only mark the exported copies. Live store styles remain untouched.
+  const ready = '\n:root{--demo-visible:visible;--demo-notice:none}\n';
+  await appendFile(join(out, 'preview.css'), ready);
+  for (const path of styles) {
+    const destination = join('website/dist', demoAsset(path));
+    await cp(join('dist/client', path), destination);
+    if (path.endsWith('.css')) await appendFile(destination, ready);
+  }
 }

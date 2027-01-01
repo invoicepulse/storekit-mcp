@@ -3,6 +3,14 @@ import { formatMoney } from './money.js';
 // The exporter maps every form to a demo operation and removes the live scripts.
 // Only quantities and catalogue IDs persist, scoped to this tab and template.
 (() => {
+  // Deferred scripts run after the render-blocking CSS has loaded or failed.
+  if (!getComputedStyle(document.documentElement).getPropertyValue('--demo-visible')) {
+    document.documentElement.style.setProperty(
+      '--demo-message',
+      '"Styles could not load. Refresh to retry."',
+    );
+  }
+
   const { slug, brand, products, currency } = JSON.parse(
     document.getElementById('demo-data').textContent,
   );
