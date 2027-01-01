@@ -1,4 +1,4 @@
-import themeConfig from '../../../theme.config.json';
+import themeConfig from '../../../theme.config.json' with { type: 'json' };
 
 /**
  * The storefront designs a merchant can choose from, in the order Admin lists them.

@@ -1,0 +1,35 @@
+{
+  "brand": "Ondrelle Studio",
+  "tagline": "Abstract prints that give quiet walls a voice.",
+  "art": "Editorial wall photography in soft natural daylight on warm limewash plaster, pale oak, chalky off-white brick and honed limestone backgrounds. Four framed prints in a spacious two-by-two grid: upper left terracotta and cream arch composition, upper right cobalt and deep ink horizon bands, lower left sage and sand organic river contours, lower right charcoal and golden ochre layered monoliths. Mix straight-on and gentle three-quarter angles showing frame depth and matte paper grain, crisp soft shadows, no people, text or logos.",
+  "products": [
+    {
+      "name": "Terracotta Arch",
+      "price": 9500,
+      "category": "Earth Pigments",
+      "description": "A sun-warmed terracotta arch rests over soft cream pigment, printed with rich matte depth on archival cotton-rag paper. Framed and ready to hang with fitted hardware, it anchors an entryway, reading nook or dining wall with grounded warmth and clean, modern geometry.",
+      "options": ["Natural Oak Frame", "Smoked Walnut Frame"]
+    },
+    {
+      "name": "Cobalt Meridian",
+      "price": 12800,
+      "category": "Geometric Studies",
+      "description": "Crisp bands of cobalt blue and deep ink stack like a distant horizon at dusk. The sharp edges and layered tones print cleanly on heavyweight matte paper, giving a living room or workspace a striking focal point. Arrives framed with hanging hardware fitted.",
+      "options": ["50 x 70 cm", "60 x 80 cm"]
+    },
+    {
+      "name": "Sage Estuary",
+      "price": 8900,
+      "category": "Earth Pigments",
+      "description": "Meandering lines of muted sage and warm sand trace an imagined river delta across an uncoated matte surface. Subtle tonal shifts reward a closer look while the soft palette sits easily beside linen, wood and stone. Supplied framed and ready to hang.",
+      "options": ["Matte Black Frame", "Brushed Brass Frame"]
+    },
+    {
+      "name": "Ochre Monolith",
+      "price": 11200,
+      "category": "Geometric Studies",
+      "description": "Stacked charcoal blocks and a bold golden-ochre form build a quietly dramatic composition with strong vertical rhythm. Printed on heavyweight matte paper and set in a clean-edged frame, it brings structure to a hallway, studio or open-plan wall. Hanging hardware included.",
+      "options": ["40 x 50 cm", "50 x 70 cm"]
+    }
+  ]
+}

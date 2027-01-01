@@ -1,0 +1,47 @@
+{
+  "brand": "Dayfold",
+  "tagline": "Quiet linen layers, cut for unhurried days.",
+  "art": "Soft north-window daylight on warm limewash plaster and pale oak backgrounds with gentle natural shadows; upper left: sand camp-collar linen shirt flat lay showing collar and corozo buttons; upper right: oat pleated drawstring linen trousers neatly draped; lower left: undyed flax boxy utility linen overshirt laid open with patch pockets; lower right: olive wide-leg linen trousers folded cleanly over a simple wooden rail; no people, text or logos.",
+  "products": [
+    {
+      "name": "Camp-collar linen shirt",
+      "price": 14800,
+      "category": "Tops",
+      "description": "Airy midweight linen with an open camp collar, chest pocket and corozo buttons. Cut with an easy shoulder for warm afternoons, tucked into trousers or worn loose over a tee. Garment-washed for softness that improves with every cycle.",
+      "options": [
+        "Undyed flax",
+        "Botanical dye"
+      ]
+    },
+    {
+      "name": "Pleated drawstring trouser",
+      "price": 16800,
+      "category": "Trousers",
+      "description": "Soft double-pleated linen trousers with an internal drawstring waist, belt loops and deep side pockets. The straight leg drapes cleanly without clinging, balancing weekend ease with a neat line for dinner out.",
+      "options": [
+        "Undyed flax",
+        "Botanical dye"
+      ]
+    },
+    {
+      "name": "Boxy utility overshirt",
+      "price": 18600,
+      "category": "Tops",
+      "description": "A roomier layer in textured plain-weave linen, finished with two generous patch pockets and a squared hem. Throw it over a sleeveless dress or shirt when the evening cools; wide cuffs roll up without bulk.",
+      "options": [
+        "Undyed flax",
+        "Botanical dye"
+      ]
+    },
+    {
+      "name": "Wide-leg tailored trouser",
+      "price": 17800,
+      "category": "Trousers",
+      "description": "High-rise linen trousers with clean front pleats, a concealed zip fly and a flowing wide leg that moves with each step. Subtle side-seam pockets keep the silhouette smooth; pair with the camp shirt for an unhurried set.",
+      "options": [
+        "Undyed flax",
+        "Botanical dye"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ export const prerender = false;
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getConfig } from '../../config';
-import { setSetting, getSetting, getStoreSettings } from '../../features/settings/db';
+import { setSetting, setSettings, getSetting, getStoreSettings } from '../../features/settings/db';
 import { normalizeTimeZone, allTimeZones } from '../../features/settings/timeZone';
 import { currencyOptions, normalizeCurrency, UAE_ONLY_NOTE } from '../../features/currency/currencies';
 import { currencyLock, currencyLockMessage, setStoreCurrency } from '../../features/currency/store';
@@ -15,6 +15,8 @@ import { catalogIsEmpty, seedDemoCatalog } from '../../features/seed/demo';
 import { getStorage } from '../../features/storage';
 import { CACHE_TAG } from '../../features/cache/tags';
 import { purgeCacheTags } from '../../features/cache/purge';
+import { DESIGNS, isDesignId, resolveDesignId } from '../../features/design/designs';
+import { design as checkDesign, type SettingCheck } from '../../features/settings/update';
 
 // First-run setup wizard (onboarding). Reachable while no admin password is set
 // (bootstrap — see src/middleware.ts), but a production save requires the
@@ -40,6 +42,12 @@ let currencyError = '';
 let setupTokenError = '';
 /** The submitted choice, so an error in another field does not reset the picker. */
 let chosenCurrency: string | null = null;
+// The URL only preselects the first-run checkbox. Only a checked POST can seed.
+let loadSamples = !hasPassword && Astro.url.searchParams.get('catalog') === 'sample';
+let designError = '';
+/** Posted design id; null when the field was absent, which leaves `design` unwritten. */
+let postedDesign: string | null = null;
+let designCheck: SettingCheck | null = null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -48,6 +56,13 @@ if (Astro.request.method === 'POST') {
   const pw = String(form.get('admin_password') ?? '');
   // A locked picker is disabled and sends nothing, which means "leave it as it is".
   chosenCurrency = normalizeCurrency(form.get('currency') ?? (await requestCurrency(Astro.locals)));
+  loadSamples = form.get('seed_demo') === 'on';
+  const rawDesign = form.get('design');
+  if (rawDesign !== null) {
+    postedDesign = String(rawDesign);
+    designCheck = checkDesign(postedDesign);
+    if ('error' in designCheck) designError = designCheck.error;
+  }
   // Validate everything BEFORE persisting anything, so a bad field never half-saves.
   if (requiresSetupToken) {
     const expected = env.ADMIN_SETUP_TOKEN;
@@ -71,16 +86,28 @@ if (Astro.request.method === 'POST') {
       'Set an admin password — without one the dashboard is unreachable and this page stays public.';
   }
 
-  if (chosenCurrency && !timeZoneError && !passwordError && !setupTokenError) {
+  if (chosenCurrency && !timeZoneError && !passwordError && !setupTokenError && !designError) {
     // Saved first: it can still be refused, and the demo products below lock it.
     const result = await setStoreCurrency(env.DB, chosenCurrency);
     if (!result.ok) currencyError = result.message;
   }
 
-  if (chosenCurrency && !timeZoneError && !passwordError && !currencyError && !setupTokenError) {
+  if (
+    chosenCurrency &&
+    !timeZoneError &&
+    !passwordError &&
+    !currencyError &&
+    !setupTokenError &&
+    !designError
+  ) {
     // Empty name → clear the override (fall back to the build-time STORE_NAME).
     await setSetting(env.DB, 'store_name', name || null);
     await setSetting(env.DB, 'time_zone', tz!);
+    // Absent `design` keeps the default behavior (no explicit design row). The cache
+    // purge below clears `shell` and `catalog`, as save_design in Settings does.
+    if (designCheck && !('error' in designCheck)) {
+      await setSettings(env.DB, designCheck.changes);
+    }
     if (pw) {
       // Hash + store the admin password (server-side min-length already enforced).
       await setAdminPassword(env.DB, pw);
@@ -99,7 +126,7 @@ if (Astro.request.method === 'POST') {
     }
     // Optional demo catalog (guarded so it never clobbers an existing catalog; a
     // seed failure shouldn't block finishing — the store just starts empty).
-    if (form.get('seed_demo') === 'on' && (await catalogIsEmpty(env.DB))) {
+    if (loadSamples && (await catalogIsEmpty(env.DB))) {
       try {
         await seedDemoCatalog(env.DB, chosenCurrency, {
           storage: getStorage(),
@@ -122,6 +149,14 @@ const timeZones = allTimeZones();
 const locked = await currencyLock(env.DB);
 const currency = locked ? settings.currency : (chosenCurrency ?? settings.currency);
 const catalogEmpty = await catalogIsEmpty(env.DB);
+// Explicit links preselect ?design=<id>. A valid posted choice wins on a validation
+// error re-render; an absent or unknown value falls back to the saved/default design.
+const queryDesign = Astro.url.searchParams.get('design');
+const queryDesignId = isDesignId(queryDesign) ? queryDesign : null;
+const selectedDesign =
+  postedDesign !== null && isDesignId(postedDesign)
+    ? postedDesign
+    : (queryDesignId ?? resolveDesignId(settings.design));
 ---
 
 <AdminLayout title="Setup" active="dashboard">
@@ -197,9 +232,26 @@ const catalogEmpty = await catalogIsEmpty(env.DB);
               ))}
             </select>
           </label>
+          <label class="flex flex-col gap-1 text-xs uppercase tracking-widest text-gray-400">
+            Design
+            <select
+              name="design"
+              aria-invalid={designError ? 'true' : undefined}
+              aria-describedby={designError ? 'design-error' : 'design-note'}
+              class="w-64 rounded-md border border-gray-300 px-3 py-2 text-sm normal-case tracking-normal focus:border-brand focus:outline-none"
+            >
+              {DESIGNS.map((design) => (
+                <option value={design.id} selected={design.id === selectedDesign}>{design.name}</option>
+              ))}
+            </select>
+          </label>
         </div>
         {timeZoneError && <p class="mt-2 text-xs text-red-600">{timeZoneError}</p>}
         {currencyError && <p id="currency-error" class="mt-2 text-xs text-red-600">{currencyError}</p>}
+        {designError && <p id="design-error" class="mt-2 text-xs text-red-600">{designError}</p>}
+        <p id="design-note" class="mt-2 text-xs text-gray-500">
+          Storefront design — you can switch designs later in Settings → Design without a rebuild.
+        </p>
         <p id="currency-note" class="mt-3 text-xs text-gray-500">
           {locked
             ? !currencyError && currencyLockMessage(locked, settings.currency)
@@ -246,6 +298,7 @@ const catalogEmpty = await catalogIsEmpty(env.DB);
           <input
             type="checkbox"
             name="seed_demo"
+            checked={loadSamples}
             class="mt-0.5 rounded border-gray-300 text-brand focus:ring-brand"
           />
           <span>

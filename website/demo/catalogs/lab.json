@@ -1,0 +1,35 @@
+{
+  "brand": "Keyfield",
+  "tagline": "Thoughtful tools for sharper, calmer desks.",
+  "art": "Studio product photography on warm limestone and pale concrete backgrounds with soft side light and clean shadows. Upper left: matte black 75% mechanical keyboard angled on a charcoal desk mat; upper right: slim silver 65% wireless keyboard beside a coiled USB-C cable on pale concrete; lower left: space gray USB-C hub with ports facing the camera on warm limestone; lower right: black monitor light bar on a simple dark stand with a small round wireless dial nearby. No people, text or logos.",
+  "products": [
+    {
+      "name": "Modular 75% Mechanical Keyboard",
+      "price": 13900,
+      "category": "Keyboards",
+      "description": "Hot-swappable switches, a gasket-mounted plate and south-facing LEDs give this compact 75% board a cushioned typing feel. Connects over USB-C, Bluetooth or 2.4 GHz and switches between three paired devices.",
+      "options": ["Matte Black", "Anodized Silver"]
+    },
+    {
+      "name": "Compact 65% Wireless Keyboard",
+      "price": 8900,
+      "category": "Keyboards",
+      "description": "A slim, low-profile board that slips into a backpack and types quietly at shared tables. Crisp white backlighting, dedicated arrow keys and a 2,000 mAh battery cover long sessions away from an outlet.",
+      "options": ["Standard Keycaps", "Dye-Sub PBT Keycaps"]
+    },
+    {
+      "name": "11-in-1 USB-C Dock",
+      "price": 10400,
+      "category": "Desk Accessories",
+      "description": "Turn one USB-C port into 4K HDMI, gigabit Ethernet, SD and microSD readers, three USB-A ports and 100 W pass-through charging. The ribbed aluminum shell helps shed heat during heavy transfers.",
+      "options": ["Space Gray", "Natural Aluminum"]
+    },
+    {
+      "name": "Monitor Light Bar",
+      "price": 6800,
+      "category": "Desk Accessories",
+      "description": "An asymmetric LED bar that clamps to your monitor and lights the desk instead of the screen. Stepless brightness and warm-to-cool color temperature adjust from a compact wireless dial.",
+      "options": ["45 cm", "60 cm"]
+    }
+  ]
+}

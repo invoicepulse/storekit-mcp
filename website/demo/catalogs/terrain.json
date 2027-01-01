@@ -1,0 +1,35 @@
+{
+  "brand": "Cairnworks",
+  "tagline": "Built for slow mornings and far horizons.",
+  "art": "Four-quadrant outdoor flat-lay in soft natural morning light, each item resting on its own textured background: upper left a compact stainless canister stove on weathered granite; upper right a brushed aluminum camp kettle on warm waxed canvas; lower left a softly glowing olive camp lantern on dark pine bark; lower right a charcoal LED headlamp with coiled strap on pale sandstone; generous clean space between items, no people, no text, no logos",
+  "products": [
+    {
+      "name": "Switchback Canister Stove",
+      "price": 4600,
+      "category": "Camp Kitchen",
+      "description": "A pocket-sized burner with a wide flame spread that simmers sauce as easily as it boils morning coffee. Folds down to nest inside most cook pots, with serrated pot supports that hold small mugs and wide pans steady.",
+      "options": ["Brushed Steel", "Matte Black"]
+    },
+    {
+      "name": "Basecamp Nesting Kettle",
+      "price": 3200,
+      "category": "Camp Kitchen",
+      "description": "Pour-over mornings at camp without extra bulk. The short spout pours slow and steady, the folding handle locks upright above the heat, and the snug lid keeps trail dust out between boils.",
+      "options": ["0.9 Liter", "1.2 Liter"]
+    },
+    {
+      "name": "Ember Camp Lantern",
+      "price": 5400,
+      "category": "Camp Lighting",
+      "description": "Casts a warm, even glow across a picnic table or inside a tent without harsh glare. Hang it from the collapsible bail handle or set it on a flat rock, then dial the brightness down to stretch battery life through the weekend.",
+      "options": ["Olive Green", "Sandstone"]
+    },
+    {
+      "name": "Ridgebeam Headlamp",
+      "price": 3900,
+      "category": "Camp Lighting",
+      "description": "Keeps both hands free for pitching a tent after dusk or spotting the next trail marker. A tilt hinge aims light at your feet or into the trees, and the low red mode protects night vision around camp.",
+      "options": ["Charcoal", "Rust Orange"]
+    }
+  ]
+}

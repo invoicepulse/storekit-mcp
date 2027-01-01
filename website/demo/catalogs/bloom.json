@@ -1,0 +1,47 @@
+{
+  "brand": "Petal Current",
+  "tagline": "Botanical skincare for slow mornings and soft skin.",
+  "art": "Sunlit botanical flat-lay in four distinct styled quadrants separated by clean studio negative space, natural shadows, no people, no text, no logos: upper left amber glass dropper serum bottle on warm travertine stone with calendula petals; upper right green glass moisturizer jar on pale moss-green linen with fresh green tea leaves; lower left rose face mist spray bottle on soft blush plaster with scattered rose petals; lower right white cleanser pump bottle on creamy limestone with oat stems and chamomile flowers.",
+  "products": [
+    {
+      "name": "Calendula Dew Serum",
+      "price": 4200,
+      "category": "Serums & Mists",
+      "description": "A silky botanical oil serum with calendula and jojoba that sinks in without a greasy finish. Press a few drops onto damp skin morning or night for a soft, dewy feel.",
+      "options": [
+        "30 ml Dropper",
+        "50 ml Dropper"
+      ]
+    },
+    {
+      "name": "Botanical Whip Moisturizer",
+      "price": 3800,
+      "category": "Cleansers & Creams",
+      "description": "A cushiony daily cream blended with green tea extract and shea butter. Smooths on rich, absorbs quickly, and leaves dry-feeling skin soft and comfortable without heaviness.",
+      "options": [
+        "50 ml Jar",
+        "75 ml Jar"
+      ]
+    },
+    {
+      "name": "Rose Petal Face Mist",
+      "price": 2200,
+      "category": "Serums & Mists",
+      "description": "A fine, cooling spritz of rose water and aloe for skin that feels warm or tight after cleansing. Mist onto clean skin or over makeup whenever you want a dewy refresh.",
+      "options": [
+        "100 ml Bottle",
+        "150 ml Bottle"
+      ]
+    },
+    {
+      "name": "Oat Milk Cream Cleanser",
+      "price": 2800,
+      "category": "Cleansers & Creams",
+      "description": "A silky, low-foam cleansing milk with oat kernel extract and chamomile that lifts sunscreen and daily grime. Rinses clean with warm water, leaving skin soft rather than tight.",
+      "options": [
+        "150 ml Pump",
+        "250 ml Pump"
+      ]
+    }
+  ]
+}

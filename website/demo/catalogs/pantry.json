@@ -1,0 +1,35 @@
+{
+  "brand": "Hearth & Furrow",
+  "tagline": "Honest pantry staples and tools for everyday cooking.",
+  "art": "Editorial food photography on warm travertine, brushed oak and muted olive-linen backgrounds with soft directional window light; quad subjects in exact order — upper left: glass jar of golden raw honey beside a wooden dipper and scattered blossoms; upper right: shallow ceramic dish of flaky sea salt with a small pinch bowl and smoked salt crystals; lower left: wide hand-thrown stoneware serving bowl with subtle speckled glaze beside a folded linen napkin; lower right: thick oiled walnut serving board with a carved juice groove, crusty bread and a paring knife; no people, text or logos",
+  "products": [
+    {
+      "name": "Small-Batch Raw Honey",
+      "price": 1800,
+      "category": "Pantry Staples",
+      "description": "Rounded, fragrant honey with a clean amber finish and soft floral notes. Drizzle over yogurt, whisk into dressings or stir into warm tea.",
+      "options": ["Wildflower", "Orange Blossom"]
+    },
+    {
+      "name": "Artisan Flaked Sea Salt",
+      "price": 1400,
+      "category": "Pantry Staples",
+      "description": "Delicate, crisp crystals with a clean savoury snap. Scatter over roasted vegetables, grilled fish, eggs or dark chocolate just before serving.",
+      "options": ["Natural Flakes", "Oak-Smoked Flakes"]
+    },
+    {
+      "name": "Hand-Thrown Stoneware Bowl",
+      "price": 4200,
+      "category": "Kitchenware",
+      "description": "A wide, gently curved serving bowl for salads, grains or shared sides. Its speckled glaze feels smooth in the hand and pairs easily with everyday plates.",
+      "options": ["Matte Oat Glaze", "Celadon Glaze"]
+    },
+    {
+      "name": "Oiled Walnut Serving Board",
+      "price": 5600,
+      "category": "Kitchenware",
+      "description": "Rich walnut grain on a generous board for bread, cheese and sliced fruit. A carved juice groove helps keep counters tidy while you slice and serve.",
+      "options": ["Natural Oiled", "Dark Oil Finish"]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ An open-source online store that anyone can deploy to their own Cloudflare accou
 - **WhatsApp checkout and cash on delivery are out.** Checkout is what minshop provides, with Stripe as the main method.
 - **Several designs.** The first new one uses HyperUI components (MIT); more follow.
 - **Flagship designs (Task 12) have a numbered registry** (`docs/designs/README.md`). Two have shipped: **01 Stillwell** (warm photo-led editorial) then **02 Dotparade** (bold colour and illustrated collections). Six more (04 Pantry, 05 Bloom, 06 Terrain, 09 Paperhouse, 10 Gallery, 11 Singular) were built in parallel; numbers 03, 07, 08 and 12 are skipped. Task 12 runs remote-only in one checkout and uses strict existing store settings and models.
+- **Public template previews (Task 13)** use fictional shops rendered from the real designs. Visitors can simulate checkout in their browser and carry a design into first-run setup. Preview products stay separate from the optional merchant seed catalog.
 - **One store per deployment**, tried out with a demo store.
 - **StoreKit MCP is the confirmed name for v0.1.** The maintainer confirmed it for launch on 29 December 2026 after considering potential confusion with Apple’s StoreKit framework.
 

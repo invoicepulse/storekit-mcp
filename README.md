@@ -12,7 +12,7 @@ One deployment is one merchant's store, running on Astro, Cloudflare Workers, D1
 
 - **For shoppers:** a server-rendered storefront, cart, product search, categories, variants, shipping and checkout. A public JSON API and buyer MCP tools let an agent browse the same catalog and start a checkout without scraping HTML.
 - **For the merchant:** a full Admin for products, orders, customers, pages, media, menus, shipping and settings. With a private MCP token, an assistant can manage products, categories, images, pages, menus, settings, shipping and order fulfillment through the same validation paths as Admin.
-- **Fourteen designs:** Classic, Studio, Market, Corner, Runway, Lab, Stillwell, Dotparade, Pantry, Bloom, Terrain, Paperhouse, Gallery and Singular. Switch in **Admin → Settings → Design** or with the `design` field in `update_store_settings`, without rebuilding or redeploying. See [CUSTOMIZING.md](CUSTOMIZING.md).
+- **Fourteen designs:** Classic, Studio, Market, Corner, Runway, Lab, Stillwell, Dotparade, Pantry, Bloom, Terrain, Paperhouse, Gallery and Singular. [Preview the templates](website/README.md) and choose a design during setup. Switch in **Admin → Settings → Design** or with the `design` field in `update_store_settings`, without rebuilding or redeploying. See [CUSTOMIZING.md](CUSTOMIZING.md).
 - **Worldwide currencies:** choose the store currency during setup, in Admin, or with `set_store_currency`; `get_store_settings` reads it. Formatting and charge amounts support zero-decimal currencies such as JPY and three-decimal currencies such as KWD. The currency locks once products, real orders or open checkouts exist; changing it does not convert the numbers in already-saved shipping rates.
 - **Payments and delivery:** Stripe Checkout, self-hosted or hosted Lightning, a no-charge demo rail, shipping zones and rates, digital downloads, discounts, tax and order-email integrations. **Only demo checkout has been tested in this project; real payment and email providers have not.**
 - **Optional extensions:** semantic search with Workers AI and Vectorize, image transformations, customer accounts and Cloudflare Access.
@@ -66,7 +66,7 @@ npm run provision:local
 npm run dev
 ```
 
-Open **http://localhost:4321/** for the store and **http://localhost:4321/admin** for Admin. The first visit opens the setup wizard: choose the store name, time zone and currency and create the admin password. Local development bypasses the login gate, but a public deployment does not.
+Open **http://localhost:4321/** for the store and **http://localhost:4321/admin** for Admin. The first visit opens the setup wizard: choose the store name, time zone, currency and design and create the admin password. Local development bypasses the login gate, but a public deployment does not.
 
 `provision:local` builds the Worker, migrates the local D1 database and generates local `AUTH_SECRET`, `SECRETS_KEK` and `ADMIN_SETUP_TOKEN` values in the gitignored `.dev.vars`. To add demo products before starting the dev server, run `npm run db:seed`. The demo payment rail creates orders without charging anyone. Local `astro dev` bypasses the login gate; production-mode `npm run preview` asks for the `ADMIN_SETUP_TOKEN` from `.dev.vars` on first-run setup.
 

@@ -1,0 +1,35 @@
+{
+  "brand": "Kilnora",
+  "tagline": "Hand thrown stoneware for slow mornings and shared tables",
+  "art": "Soft natural window light over pale oak and warm limewash plaster backgrounds with simple linen accents. Upper left: speckled oatmeal stoneware mug; upper right: matte celadon handleless stoneware tumbler; lower left: wide warm-sand stoneware serving bowl; lower right: two stacked stoneware dinner plates; styled ceramics only, no people, text or logos.",
+  "products": [
+    {
+      "name": "Speckled Stoneware Mug",
+      "price": 3000,
+      "category": "Drinkware",
+      "description": "Wheel-thrown stoneware with natural iron speckles under a satin oatmeal glaze. A curved handle and steady base suit morning coffee, tea or cocoa, and each kiln firing leaves subtle shifts in tone.",
+      "options": ["10 oz", "14 oz"]
+    },
+    {
+      "name": "Handleless Stoneware Tumbler",
+      "price": 3200,
+      "category": "Drinkware",
+      "description": "A softly tapered cup dipped in a matte celadon glaze, with an unglazed raw-clay foot that feels grounded in the hand. A calm everyday vessel for iced water, filter coffee or tea.",
+      "options": ["8 oz", "12 oz"]
+    },
+    {
+      "name": "Wide Stoneware Serving Bowl",
+      "price": 7600,
+      "category": "Tableware",
+      "description": "Thrown with broad, gently curved walls for green salads, roasted vegetables, fruit or shared pasta. Finished in a warm sand glaze that sits easily beside both plain and patterned dishes.",
+      "options": ["9 inch", "11 inch"]
+    },
+    {
+      "name": "Stackable Stoneware Dinner Plate",
+      "price": 3800,
+      "category": "Tableware",
+      "description": "A flat stoneware base framed by a low, lifted rim that keeps dressings and sauces neatly contained. Stacks cleanly in the cupboard and gives weeknight dinners a warm, earthy backdrop.",
+      "options": ["10 inch", "11 inch"]
+    }
+  ]
+}
