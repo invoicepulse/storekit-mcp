@@ -1,0 +1,35 @@
+{
+  "brand": "Civic Thread",
+  "tagline": "Sharp city staples built for long days and late nights.",
+  "art": "Clean editorial studio product photography on brushed concrete, limestone and slate backdrops with soft directional daylight and crisp architectural shadows, no people, text or logos. Upper left: compact black leather crossbody bag with silver hardware on cool grey concrete. Upper right: camel brown structured leather tote standing upright against warm limestone. Lower left: charcoal herringbone wool scarf loosely coiled on pale travertine. Lower right: tortoiseshell acetate sunglasses with dark green lenses resting on dark slate.",
+  "products": [
+    {
+      "name": "Metro Mini Crossbody",
+      "price": 12800,
+      "category": "Bags",
+      "description": "A compact crossbody cut from smooth black leather with a zip top, an interior card slot and an adjustable strap that sits neatly under a coat. Holds a phone, keys and a small wallet on days when you travel light.",
+      "options": ["Compact", "Large"]
+    },
+    {
+      "name": "Crosstown Structured Tote",
+      "price": 19800,
+      "category": "Bags",
+      "description": "A structured tote in warm camel leather that stands on its own and keeps a laptop sleeve, notebook and daily essentials organized. Twin top handles and a detachable shoulder strap carry you from commute to dinner.",
+      "options": ["Standard", "Oversized"]
+    },
+    {
+      "name": "Meridian Wool Scarf",
+      "price": 5400,
+      "category": "Accessories",
+      "description": "Woven from soft brushed wool in a tonal herringbone, this scarf adds warmth without bulk over a wool coat or trench. Clean frayed ends drape easily looped once or twice.",
+      "options": ["Classic", "Oversized"]
+    },
+    {
+      "name": "Signal Acetate Sunglasses",
+      "price": 9600,
+      "category": "Accessories",
+      "description": "Sculpted tortoiseshell acetate frames with a subtle brow line and slim temples that sit comfortably from morning meetings to late walks. Choose standard tinted lenses or upgrade to polarized lenses for high-glare days.",
+      "options": ["Standard Lenses", "Polarized Lenses"]
+    }
+  ]
+}

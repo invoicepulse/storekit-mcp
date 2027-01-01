@@ -1,0 +1,35 @@
+{
+  "brand": "Kiln & Linen",
+  "tagline": "Honest textures and warm ceramics for everyday living.",
+  "art": "Editorial still-life photography in warm diffused morning light on pale oak and unbleached linen backgrounds with soft natural shadows; quad layout with upper left a speckled matte oat stoneware dinner plate, upper right a cream glazed stoneware pour-over carafe, lower left a neatly folded and draped flax linen table runner, lower right a natural ecru cotton basketweave cushion cover propped upright; no people, no text, no logos",
+  "products": [
+    {
+      "name": "Speckled Stoneware Dinner Plate",
+      "price": 2400,
+      "category": "Tableware",
+      "description": "A gently raised rim and fine iron speckles frame everything from weekday eggs to a slow Sunday roast. High-fired stoneware stands up to daily knocks and cleans easily by hand or in the dishwasher.",
+      "options": ["Matte Oat", "Glazed Moss"]
+    },
+    {
+      "name": "Stoneware Pour-Over Carafe",
+      "price": 3800,
+      "category": "Tableware",
+      "description": "Shaped with a steady pouring lip and a balanced loop handle, this carafe holds enough coffee or loose-leaf tea for two unhurried cups. The satin glaze feels smooth in the hand and resists staining.",
+      "options": ["Cream Glaze", "Iron Ash"]
+    },
+    {
+      "name": "Heavyweight Linen Table Runner",
+      "price": 3200,
+      "category": "Textiles",
+      "description": "Woven from thick, pre-washed flax with a natural slub texture that drapes without fuss across bare wood or a cloth. It shrugs off creases and grows softer with every wash.",
+      "options": ["Flax Natural", "Clay Stripe"]
+    },
+    {
+      "name": "Basketweave Cushion Cover",
+      "price": 2600,
+      "category": "Textiles",
+      "description": "A tactile cotton basketweave that brings quiet depth to a sofa arm or reading chair. Neatly bound seams hold their shape, and a concealed base zip makes cover changes simple.",
+      "options": ["Natural Ecru", "Rust Melange"]
+    }
+  ]
+}

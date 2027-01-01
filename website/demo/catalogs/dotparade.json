@@ -1,0 +1,47 @@
+{
+  "brand": "Loop Parade",
+  "tagline": "Everyday bags in prints that refuse to whisper.",
+  "art": "Overhead 2x2 studio flat-lay quad on four matte seamless paper backgrounds, bright diffused daylight, soft contact shadows, crisp woven fabric texture, clean editorial product photography. Upper left: warm cream background with a boxed natural-canvas tote covered in multicolour confetti dots and red shoulder straps. Upper right: pale cobalt-blue background with a structured zip-top tote in cobalt, coral and butter-yellow harlequin diamonds with navy handles. Lower left: soft blush-pink background with a rectangular crossbody bag in chunky emerald and pink checks on an adjustable woven strap. Lower right: butter-yellow background with a curved half-moon sling bag printed with tangerine, lilac and teal squiggles. No people, hands, text, letters, watermarks or logos.",
+  "products": [
+    {
+      "name": "Confetti Dot Canvas Tote",
+      "price": 3200,
+      "category": "Tote Bags",
+      "description": "Sturdy 12-ounce cotton canvas scattered with coral, cobalt, marigold and mint confetti dots. Wide red shoulder straps fit easily over a jacket, and a full-length top zip keeps everything contained. Roomy enough for a notebook, water bottle and light jumper, with an inner zip pocket for keys and cards. Approx. 38 by 32 by 12 cm. Spot clean.",
+      "options": [
+        "Single",
+        "Pair"
+      ]
+    },
+    {
+      "name": "Harlequin Diamond Zip Tote",
+      "price": 4600,
+      "category": "Tote Bags",
+      "description": "Bold cobalt, coral and butter-yellow diamonds in cotton twill, cut with structured side panels and a flat reinforced base so the bag stands upright on a cafe floor. A top zip closes the main compartment, twin interior slip pockets hold a phone and charger, and navy webbing handles drop neatly over the shoulder. Spot clean with a damp cloth.",
+      "options": [
+        "Standard",
+        "Large"
+      ]
+    },
+    {
+      "name": "Checkerboard Box Crossbody",
+      "price": 3800,
+      "category": "Crossbody Bags",
+      "description": "A compact rectangular crossbody in chunky emerald and pink checks that brightens a plain coat. The coated cotton shell wipes clean after a rainy walk, and the top zip opens wide enough to reach your wallet one-handed. An adjustable woven strap switches from shoulder to crossbody, with a back slip pocket for a travel card. Approx. 23 by 17 by 8 cm.",
+      "options": [
+        "Regular",
+        "Large"
+      ]
+    },
+    {
+      "name": "Squiggle Half-Moon Sling",
+      "price": 2900,
+      "category": "Crossbody Bags",
+      "description": "Tangerine, lilac and teal squiggles ripple across a curved half-moon sling made for hands-free days. The crescent shape sits close to the body with a phone, sunglasses case and small purse inside, and an internal pocket separates coins from cards. Wear it high across the chest or low on the hip on the adjustable strap. Approx. 28 by 16 by 8 cm.",
+      "options": [
+        "Classic Strap",
+        "Wide Woven Strap"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "brand": "Folio & Grain",
+  "tagline": "Thoughtful paper and leather goods for daily rituals.",
+  "art": "Overhead flat lay on warm oatmeal linen and pale oak backgrounds in soft diffused daylight: upper left a closed terracotta clothbound notebook with elastic band, upper right a twine-tied stack of deckled cotton correspondence cards and envelopes, lower left a cognac vegetable-tanned leather card sleeve, lower right a chestnut leather journal cover with wrap strap and refill notebook; unbranded surfaces, no people, text or logos.",
+  "products": [
+    {
+      "name": "Linen Lay-Flat Notebook",
+      "price": 2800,
+      "category": "Stationery",
+      "description": "Thread-sewn in terracotta bookcloth so it opens flat on a crowded desk, filled with 160 pages of 100 gsm ivory dotted paper that takes fountain pen ink without feathering.",
+      "options": ["A5", "A4"]
+    },
+    {
+      "name": "Deckled Cotton Letter Set",
+      "price": 1800,
+      "category": "Stationery",
+      "description": "Heavy 300 gsm cotton rag cards with softly torn edges and matching unlined envelopes, boxed with natural twine for thank-you notes and slow Sunday letters.",
+      "options": ["Set of 25", "Set of 30"]
+    },
+    {
+      "name": "Vegetable-Tanned Card Sleeve",
+      "price": 4200,
+      "category": "Leather",
+      "description": "Cut from a single piece of full-grain Italian vegetable-tanned hide and saddle-stitched by hand, holding six cards and folded bills while developing a rich patina.",
+      "options": ["Natural Tan", "Waxed Finish"]
+    },
+    {
+      "name": "Wrap-Strap Leather Journal Cover",
+      "price": 7500,
+      "category": "Leather",
+      "description": "Supple full-grain leather cover with a wraparound tie and card pocket that protects a replaceable notebook inside, softening and darkening with every trip in your bag.",
+      "options": ["A5", "A4"]
+    }
+  ]
+}

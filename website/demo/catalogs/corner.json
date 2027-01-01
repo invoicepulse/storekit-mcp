@@ -1,0 +1,47 @@
+{
+  "brand": "Tumble Yard",
+  "tagline": "Colourful toys and games for curious everyday play",
+  "art": "Bright sunlit studio photography on matte pastel paper backgrounds, arranged as a clean four-quadrant flat-lay: upper left a rainbow wooden arch stacker on warm cream, upper right a colourful wooden shape-sorter cube on soft sky blue, lower left a tabletop ring-toss game with wooden pegs and rope rings on pale mint, lower right a wooden domino run caught mid-topple on warm peach; crisp soft shadows, vivid primary accents, no people, text or logos.",
+  "products": [
+    {
+      "name": "Rainbow Arch Stacker",
+      "price": 3400,
+      "category": "Wooden Toys",
+      "description": "Smooth sanded arches nest, stack and bridge into tunnels, towers and imaginary landscapes. Finished with child-safe water-based colour and sized for easy small hands.",
+      "options": [
+        "Natural Finish",
+        "Painted Finish"
+      ]
+    },
+    {
+      "name": "Shape Sorter Cube",
+      "price": 2800,
+      "category": "Wooden Toys",
+      "description": "A sturdy wooden cube with cut-out slots for twelve chunky geometric blocks. Encourages colour matching, hand-eye coordination and satisfying problem solving.",
+      "options": [
+        "Standard Size",
+        "Jumbo Size"
+      ]
+    },
+    {
+      "name": "Tabletop Ring Toss",
+      "price": 2600,
+      "category": "Family Games",
+      "description": "Compact wooden pegboard and rope rings turn any kitchen table or picnic blanket into a quick scoring game. Simple to learn, lively for mixed ages.",
+      "options": [
+        "2-Player Set",
+        "4-Player Set"
+      ]
+    },
+    {
+      "name": "Wooden Domino Run",
+      "price": 4200,
+      "category": "Family Games",
+      "description": "Solid beech dominoes in bright alternating colours for building winding chains, bridges and chain reactions. Comes in a cotton drawstring bag for tidy storage.",
+      "options": [
+        "80-Piece Set",
+        "100-Piece Set"
+      ]
+    }
+  ]
+}

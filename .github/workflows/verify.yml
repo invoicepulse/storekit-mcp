@@ -31,9 +31,6 @@ jobs:
             package-lock.json
             mcp/package-lock.json
 
-      - name: Build the project website
-        run: node website/build.mjs
-
       - name: Install storefront dependencies
         run: npm ci
 
@@ -52,3 +49,6 @@ jobs:
 
       - name: Run complete verification
         run: npm run verify
+
+      - name: Export public template demos from the verified Worker
+        run: npm run website:export

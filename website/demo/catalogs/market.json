@@ -1,0 +1,35 @@
+{
+  "brand": "Hearthleaf",
+  "tagline": "Small batch coffee and tea for curious mornings",
+  "art": "Warm editorial studio photography in a single four-quadrant flat lay on natural stone, wood and linen backgrounds: upper left dark roasted espresso beans spilling from a matte black scoop on charcoal slate; upper right medium-roast coffee beans in a cream ceramic bowl beside a glass cup of black coffee on warm oak; lower left pale green tea leaves in a white stoneware dish with a few jasmine blossoms on sage linen; lower right twisted amber oolong leaves beside a small clear tasting cup on terracotta stone; soft directional morning light, crisp gentle shadows, no people, text or logos.",
+  "products": [
+    {
+      "name": "Ember Ridge Espresso",
+      "price": 2600,
+      "category": "Coffee",
+      "description": "A dark, syrupy roast with notes of cocoa, toasted hazelnut and caramelized sugar. Pulls a rich, low-acid shot and stands up beautifully to steamed milk.",
+      "options": ["250g Bag", "500g Bag"]
+    },
+    {
+      "name": "Sunlit Ridge Filter Roast",
+      "price": 2900,
+      "category": "Coffee",
+      "description": "A bright medium-light roast layered with red apple, honey and bergamot aromatics. Clean and sweet in a pour-over, with a smooth, lingering finish.",
+      "options": ["250g Bag", "500g Bag"]
+    },
+    {
+      "name": "Mist Peak Jasmine Green",
+      "price": 1900,
+      "category": "Tea",
+      "description": "Tender spring green tea leaves scented with fresh jasmine blossoms for a soft floral aroma. Brew with cooler water for a sweet, delicate cup without bitterness.",
+      "options": ["100g Tin", "200g Tin"]
+    },
+    {
+      "name": "Copper Cliff Oolong",
+      "price": 2200,
+      "category": "Tea",
+      "description": "Partially oxidized oolong rolled into tight pearls that unfurl into amber liquor with roasted orchid, ripe stone fruit and warm mineral notes across several infusions.",
+      "options": ["100g Tin", "200g Tin"]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "brand": "Orrin Light",
+  "tagline": "Sculptural lamps shaped for calm, characterful rooms.",
+  "art": "Warm studio product photography on tactile stone and lime-plaster backgrounds with soft directional shadows and diffused amber glow, no people, text or logos. Arrange four distinct sculptural lamps in exact quadrants: upper left, a rounded alabaster table lamp on travertine; upper right, an arched brushed-brass table lamp on warm plaster; lower left, a tall pleated linen floor lamp on pale concrete; lower right, a slender blackened-steel cantilever floor lamp on dark slate.",
+  "products": [
+    {
+      "name": "Noma Pebble Table Lamp",
+      "price": 38000,
+      "category": "Table Lamps",
+      "description": "A low, pebble-rounded shade rests on a turned stone base, casting a soft pool of light for bedside tables and reading corners. An inline dimmer adjusts brightness from subtle glow to task-ready light.",
+      "options": ["Chalk Alabaster", "Smoked Alabaster"]
+    },
+    {
+      "name": "Sora Arc Table Lamp",
+      "price": 42000,
+      "category": "Table Lamps",
+      "description": "A slender curved stem carries a tilted metal dome that directs light onto books, desks or sideboards. Its weighted base keeps the silhouette steady, while a rotary switch offers three brightness levels.",
+      "options": ["Brushed Brass", "Bronzed Brass"]
+    },
+    {
+      "name": "Mira Column Floor Lamp",
+      "price": 56000,
+      "category": "Floor Lamps",
+      "description": "Vertical pleats diffuse light into an even, room-filling wash, balanced by a slim column and compact circular foot. A footswitch controls the glow without bending down, ideal beside sofas or accent chairs.",
+      "options": ["Natural Linen", "Oat Linen"]
+    },
+    {
+      "name": "Venn Balance Floor Lamp",
+      "price": 64000,
+      "category": "Floor Lamps",
+      "description": "An offset arm and counterweight create a poised geometric profile that reaches over lounge seating without crowding it. The spun-metal shade swivels to aim focused light precisely where you need it.",
+      "options": ["Matte Black", "Deep Umber"]
+    }
+  ]
+}

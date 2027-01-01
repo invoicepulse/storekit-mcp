@@ -8,7 +8,7 @@
     </title>
     <meta
       name="description"
-      content="Self-host an open-source shop on Cloudflare. Manage products, designs and orders with your AI agent. Preview all six storefront designs."
+      content="Self-host an open-source shop on Cloudflare. Manage products, designs and orders with your AI agent. Preview 14 storefront designs and try them live."
     />
     <link rel="icon" href="assets/shop.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -84,6 +84,7 @@
         <div class="actions">
           <a class="button primary" href="#setup"
             >Set up my store <span aria-hidden="true">→</span></a
+          ><a class="link" href="/demo/">Browse templates</a
           ><a class="link" href="#workflow"
             >See how it works <span aria-hidden="true">↓</span></a
           >
@@ -123,10 +124,14 @@
         </figure>
       </section>
       <section id="designs" aria-label="Storefront designs">
-        <h2>One store, six designs.</h2>
+        <div class="designs-heading">
+          <h2>One store, 14 designs.</h2>
+          <a class="link" href="/demo/">Browse all 14 live templates →</a>
+        </div>
         <p class="caption">
-          Every installation includes all six. Switch in Admin or ask your
-          assistant. Your products stay in place, and there’s no rebuild.
+          Every installation includes all 14. Switch during setup, in Admin or
+          by asking your assistant. Your products stay in place, and there’s no
+          rebuild.
         </p>
         <div class="frame">
           <div class="toolbar">
@@ -166,8 +171,8 @@
           /></picture>
         </div>
         <div class="design-footer">
-          <p>More designs coming soon.</p>
-          <a class="link" href="#setup"
+          <p>Switch anytime in Admin — no rebuild.</p>
+          <a class="link" id="start-with-design" href="#setup"
             >Start with <span id="chosen-design">Runway</span> →</a
           >
         </div>
@@ -194,6 +199,10 @@
             name and currency. Your agent can guide you through a no-charge demo
             order.
           </p>
+          <p>
+            <a class="link" href="/demo/">Browse the template gallery →</a> —
+            pick “Use this template” on a live demo to bring that design here.
+          </p>
           <details>
             <summary>Prefer to set up manually?</summary>
             <p>These guides open on GitHub.</p>
@@ -215,6 +224,54 @@
           <div class="prompt-header">
             <h3>Store setup prompt</h3>
             <a href="#designs">Change design</a>
+          </div>
+          <div class="prompt-options">
+            <label class="prompt-design-field" for="prompt-design-select">
+              <span>Design</span>
+              <select id="prompt-design-select">
+                <option value="default">Classic</option>
+                <option value="studio">Studio</option>
+                <option value="market">Market</option>
+                <option value="corner">Corner</option>
+                <option value="runway" selected>Runway</option>
+                <option value="lab">Lab</option>
+                <option value="stillwell">Stillwell</option>
+                <option value="tutti">Dotparade</option>
+                <option value="pantry">Pantry</option>
+                <option value="bloom">Bloom</option>
+                <option value="terrain">Terrain</option>
+                <option value="paperhouse">Paperhouse</option>
+                <option value="gallery">Gallery</option>
+                <option value="singular">Singular</option>
+              </select>
+            </label>
+            <fieldset class="catalog-choice">
+              <legend>Catalog</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="catalog_mode"
+                  value="sample"
+                  checked
+                />
+                <span
+                  ><strong>Sample catalog</strong> — 30 standard demo
+                  products</span
+                >
+              </label>
+              <label>
+                <input type="radio" name="catalog_mode" value="empty" />
+                <span
+                  ><strong>Empty store</strong> — add your own products</span
+                >
+              </label>
+            </fieldset>
+            <p
+              id="template-status"
+              class="template-status"
+              role="status"
+              aria-live="polite"
+            ></p>
           </div>
           <button id="copy-prompt" type="button" class="button primary">
             <svg
@@ -244,23 +301,36 @@
           >
             <p>
               Help me set up StoreKit MCP in my own Cloudflare account. Use the
-              <strong id="prompt-design">Runway</strong> design and the demo
-              catalog. Follow the official README at
-              https://github.com/invoicepulse/storekit-mcp
+              <strong id="prompt-design">Runway</strong> design (design id:
+              <code id="prompt-design-id">runway</code>). Follow the official
+              README at https://github.com/invoicepulse/storekit-mcp and use its
+              provisioning script (npm run provision:cf -- &lt;slug&gt;), not
+              the untested Deploy to Cloudflare button.
+            </p>
+            <p id="prompt-design-step">
+              Design: open /admin/setup?design=runway on my storefront during
+              setup so Runway is preselected in Design. Keep it selected when
+              you finish.
+            </p>
+            <p id="prompt-catalog-step">
+              Catalog: in /admin/setup, tick “Load the demo catalog” to add the
+              standard 30 demo products (not the template preview items). Choose
+              my currency in the wizard before finishing, because products lock
+              the currency.
             </p>
             <p>
-              Explain each step in plain language. Ask for my store name and
-              currency before adding products. Check prerequisites and ask
-              before installing software, creating resources or incurring costs.
+              Explain each step in plain language, ask for my store name and
+              currency, and ask before installing software, creating resources
+              or incurring costs (pause if R2 activation asks for billing
+              details). Let me enter passwords, tokens and the ADMIN_SETUP_TOKEN
+              privately — never in chat. Deploy the storefront first, guide me
+              through /admin/setup, then deploy and connect its MCP Worker using
+              the README.
             </p>
-            <p>
-              Let me sign in and enter secrets privately. Never put passwords or
-              tokens in chat. Deploy the storefront, guide me through setup,
-              then deploy and connect its MCP service.
-            </p>
-            <p>
-              Show me my store and help me place a no-charge demo order. Leave
-              real payments off.
+            <p id="prompt-order-step">
+              Confirm the storefront renders in Runway, then help me place a
+              no-charge order on a standard demo product with the built-in demo
+              payment method (method: "demo"). Leave real payments off.
             </p>
           </div>
         </div>
@@ -345,8 +415,8 @@
             <h3>What shipped</h3>
             <p>
               StoreKit MCP v0.1.0 runs on Cloudflare Workers with D1 for store
-              data and R2 for files. It includes six designs, a storefront,
-              Admin and an MCP service for each shop.
+              data and R2 for files. It includes 14 designs, a storefront, Admin
+              and an MCP service for each shop.
             </p>
             <h3>What we tested</h3>
             <p>
@@ -377,7 +447,7 @@
                 mode.
               </li>
               <li>
-                Maintain all six designs and keep dependencies and assistant
+                Maintain all 14 designs and keep dependencies and assistant
                 integrations up to date.
               </li>
               <li>
@@ -399,6 +469,7 @@
         StoreKit MCP · Built on
         <a href="https://github.com/ddyy/minshop">minshop</a> by Daniel Yang
       </div>
+      <a href="/demo/">Live templates</a>
       <a href="https://github.com/invoicepulse/storekit-mcp/releases/tag/v0.1.0"
         >Release notes</a
       >

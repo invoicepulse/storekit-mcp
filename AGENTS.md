@@ -26,6 +26,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 10 | Build the official StoreKit MCP website | After 9 | Done |
 | 11 | Optional setup and management skills | After 9 | Done |
 | 12 | Flagship storefronts and six parallel designs | After 11, remote only | Done |
+| 13 | Interactive template demos and setup selection | After 12 | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -169,6 +170,10 @@ Design 01 Stillwell and 02 Dotparade have shipped. Both mockups were approved on
 - Study reference stores for shopping patterns. Create original designs using existing settings and Astro controls. Preserve design IDs, merchant data, cart and checkout. For new imagery use Neon gemini-nano-banana-3 first, then licensed Pexels assets. Never use ChatGPT image generation or put secrets in handoffs.
 - Verify switching without rebuilding, keyboard focus, mobile menus, variants, sold-out and sparse catalogs and a no-charge demo order. Include phone and desktop captures, a README preview and verification results.
 - 01 Stillwell and 02 Dotparade are complete. Keep the saved ID `tutti` for Dotparade. Use original public names distinct from references in Admin, previews, documentation and pull requests. The regression test in test/integration/flagship-designs.mjs exercises the built Worker. Extend its design list as designs ship.
+
+### Task 13: Interactive template demos
+
+All 14 templates have static, interactive previews under `/demo/<slug>/`. See [website/README.md](website/README.md) for the build, browser checks and catalog assets. Public slugs can differ from saved design IDs. Keep both in sync when adding a design. Confirm the domain before launch.
 
 ## Keep the maintainer posted
 

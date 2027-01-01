@@ -1,0 +1,130 @@
+/* A common checkout simulator, separate from the merchant's theme styles. */
+html:has(.demo-dialog[open]) {
+  overflow: hidden;
+}
+.demo-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(460px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid #e1dfd6;
+  border-radius: 18px;
+  background: #fffcf6;
+  color: #252721;
+  box-shadow: 0 18px 65px #0003;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.demo-dialog::backdrop {
+  background: #18191580;
+  backdrop-filter: blur(3px);
+}
+.demo-dialog header,
+.demo-total,
+.demo-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.demo-dialog header {
+  padding: 14px 22px;
+  border-bottom: 1px solid #ddd;
+}
+.demo-dialog h2 {
+  font:
+    600 22px/1.2 system-ui,
+    sans-serif;
+  outline: none;
+}
+.demo-dialog :is(a, button, input):focus-visible {
+  outline: 3px solid #2156cb;
+  outline-offset: 2px;
+}
+.demo-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.demo-dialog input,
+.demo-dialog button {
+  border: 1px solid #c9c8c1;
+  border-radius: 9px;
+  padding: 8px 14px;
+  min-height: 44px;
+  letter-spacing: normal;
+  text-transform: none;
+  font: inherit;
+}
+.demo-dialog input {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  color: #21221f;
+}
+.demo-dialog button {
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+.demo-dialog button:hover {
+  background: #ebe9df;
+}
+.demo-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.demo-dialog .demo-primary {
+  background: #234aba;
+  border-color: #234aba;
+  color: white;
+  font-size: 16px;
+  min-height: 48px;
+}
+.demo-dialog .demo-primary:hover {
+  background: #113698;
+}
+.demo-dialog small {
+  display: block;
+  color: #595b57;
+  font-size: 14px;
+}
+.demo-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  font-size: 15px;
+  text-decoration: none;
+  color: inherit;
+}
+.demo-row:hover span {
+  text-decoration: underline;
+}
+.demo-row img {
+  height: 64px;
+  width: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.demo-total {
+  border-top: 1px solid #ddd;
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.demo-qty {
+  justify-content: flex-end;
+}
+.demo-qty button {
+  min-width: 44px;
+}
