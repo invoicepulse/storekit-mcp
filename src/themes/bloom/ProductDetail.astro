@@ -1,0 +1,159 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+
+/**
+ * Bloom product detail: a luminous aura-framed gallery beside a calm purchase
+ * column with eucalyptus category labels, light serif title, live price hooks,
+ * petal-dot scarcity note and a full-width rounded purchase stack.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="bloom-pdp-top">
+  <a href={model.backHref} class="bloom-back">
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M13 8H3m4-4L3 8l4 4" />
+    </svg>
+    <span>Back to shop</span>
+  </a>
+</div>
+
+<div class="bloom-pdp">
+  <div class="bloom-gallery-col">
+    <div class="bloom-gallery bloom-aura">
+      <ProductGallery
+        images={model.images}
+        hero={model.heroImage}
+        soldOut={model.soldOut}
+        sizes="(min-width: 64rem) 52vw, 100vw"
+        class="bloom-gallery-stage"
+      />
+    </div>
+  </div>
+
+  <div class="bloom-pdp-info">
+    {
+      model.categories.length > 0 && (
+        <div class="bloom-pdp-cats">
+          {model.categories.map((category) => (
+            <a href={category.href}>{category.text}</a>
+          ))}
+        </div>
+      )
+    }
+
+    <h1 class="bloom-pdp-title">{model.name}</h1>
+
+    {
+      model.digitalDelivery && (
+        <p class="bloom-digital">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M8 2.5v8m-3-3 3 3 3-3M3 13.5h10" />
+          </svg>
+          <span>Digital download</span>
+        </p>
+      )
+    }
+
+    <p
+      class="bloom-price"
+      data-price-display
+      data-base={model.priceCents}
+      data-currency={model.currency}
+    >
+      {model.priceVaries && <span class="bloom-price-from">from </span>}{model.formattedPrice}
+    </p>
+
+    {model.lowStock && <p data-low-stock class="bloom-low-stock">Low stock</p>}
+
+    {model.error && <p role="alert" class="bloom-alert">{model.error}</p>}
+
+    <div class="bloom-buy">
+      <ProductPurchaseForm model={purchase} />
+    </div>
+
+    <button
+      type="button"
+      data-share
+      data-share-title={model.name}
+      class="bloom-share hidden items-center gap-2"
+    >
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+      </svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</div>
+
+{
+  model.descriptionHtml && (
+    <section class="bloom-details" aria-labelledby="bloom-details-title">
+      <div class="bloom-details-inner">
+        <h2 id="bloom-details-title" class="bloom-details-title">Details</h2>
+        <div class="markdown-content bloom-prose" set:html={model.descriptionHtml} />
+      </div>
+    </section>
+  )
+}
+
+{
+  model.related.length > 0 && (
+    <section class="bloom-related" aria-labelledby="bloom-related-title">
+      <div class="bloom-related-head">
+        <p class="bloom-eyebrow">More to explore</p>
+        <h2 id="bloom-related-title" class="bloom-related-title">You may also like</h2>
+      </div>
+      <ul class="bloom-grid bloom-related-grid">
+        {model.related.map((card, i) => (
+          <ProductCard card={card} index={i} headingLevel="h3" />
+        ))}
+      </ul>
+    </section>
+  )
+}

@@ -1,0 +1,24 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Pantry product grid: two columns on phones, three from 48rem and four from
+ * 64rem, with even column tracks so 1, 2 or partial last rows align cleanly
+ * to the same grid rhythm. Also rendered on search results.
+ */
+interface Props {
+  cards: ProductCardModel[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { cards, headingLevel = 'h2' } = Astro.props;
+---
+
+<ul class="pantry-grid">
+  {
+    cards.map((card, i) => (
+      <ProductCard card={card} index={i} headingLevel={headingLevel} />
+    ))
+  }
+</ul>

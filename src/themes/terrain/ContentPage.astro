@@ -1,0 +1,19 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * Terrain content page: merchant Markdown already rendered and sanitized
+ * upstream. Keeps `markdown-content`, `data-page-layout` and
+ * `style={model.layoutStyle}` so prose styles and layout presets both apply.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content terrain-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

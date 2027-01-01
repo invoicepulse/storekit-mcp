@@ -1,0 +1,91 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Paperhouse header: a letterpress masthead on uncoated paper stock. The store
+ * name (or logo) sits on the left, a full-width underline search row wraps below
+ * on phones, and a ruled small-caps navigation strip runs underneath. Renders on
+ * every route, including cart, checkout, account and Admin login.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 3, model.storeName.length) <= 64;
+---
+
+{
+  model.announcement && (
+    <div class="paperhouse-announce">
+      <div class="paperhouse-announce-inner">
+        {model.announcement.href ? (
+          <a href={model.announcement.href} class="paperhouse-announce-link">
+            {model.announcement.text}
+          </a>
+        ) : (
+          <span>{model.announcement.text}</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<header class="paperhouse-header">
+  <div class="paperhouse-masthead">
+    <a href="/" aria-label={model.storeName} class="paperhouse-brand">
+      {
+        model.logo ? (
+          <StoreImage image={model.logo} class="paperhouse-logo" />
+        ) : (
+          <span class="paperhouse-wordmark-group">
+            <span class="paperhouse-brand-bar" aria-hidden="true" />
+            <span class="paperhouse-wordmark">{model.storeName}</span>
+          </span>
+        )
+      }
+    </a>
+
+    {
+      (model.account.enabled || model.cart.enabled) && (
+        <div class="paperhouse-header-actions">
+          {model.account.enabled && (
+            <StoreAccountControl href={model.account.href} class="paperhouse-account" />
+          )}
+          {model.cart.enabled && (
+            <StoreCartControl href={model.cart.href} class="paperhouse-cart" />
+          )}
+        </div>
+      )
+    }
+
+    <StoreSearch
+      action={model.search.action}
+      query={model.search.query}
+      class="paperhouse-search"
+      inputClass="paperhouse-search-input"
+    />
+  </div>
+
+  {
+    model.headerLinks.length > 0 && (
+      <nav aria-label="Primary" class="paperhouse-nav">
+        <StoreNav
+          links={model.headerLinks}
+          class={roomForLinks ? 'paperhouse-nav-inline' : 'paperhouse-nav-inline paperhouse-nav-off'}
+          disclosureClass={
+            roomForLinks
+              ? 'paperhouse-nav-disc'
+              : 'paperhouse-nav-disc paperhouse-nav-disc-always'
+          }
+        />
+      </nav>
+    )
+  }
+</header>

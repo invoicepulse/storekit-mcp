@@ -1,6 +1,19 @@
 # 06 — Terrain (`terrain`)
 
-- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
+[Design registry](README.md) · [Desktop preview](terrain/preview.webp)
+
+These screenshots show the opening sections of the same disposable demo store at 1440 and 390 pixels. The demo puts the Merino Wool Beanie first and uses three merchant navigation links. The theme uses store data and the existing checkout controls.
+
+| Page | Desktop | Phone |
+| --- | --- | --- |
+| Home | ![Terrain Home on desktop](terrain/home-desktop.webp) | ![Terrain Home on phone](terrain/home-phone.webp) |
+| Collection | ![Terrain Collection on desktop](terrain/category-desktop.webp) | ![Terrain Collection on phone](terrain/category-phone.webp) |
+| Product | ![Terrain Product on desktop](terrain/product-desktop.webp) | ![Terrain Product on phone](terrain/product-phone.webp) |
+
+## Original design brief
+
+
+- **Status** Implemented. The following notes describe the initial direction. See the screenshots above and [source](../../src/themes/terrain) for the finished layout.
 - **Theme id:** `terrain` (folder `src/themes/terrain/`), appended to `DESIGNS` (`name: 'Terrain'`).
 - **Direction:** rugged outdoor and technical utility — stone, pine and charcoal surfaces, high-visibility signal accents, crisp utilitarian type and an unmissable, spec-clear purchase stage.
 

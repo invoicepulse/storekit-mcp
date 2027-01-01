@@ -1,0 +1,19 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Gallery wall grid: two generous matted columns on phones, three museum-scale
+ * columns from 48rem up. Left-aligned last rows read like a hung wall rather
+ * than a broken table.
+ */
+interface Props {
+  cards: ProductCardModel[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="gallery-grid">
+  {cards.map((card) => <ProductCard card={card} />)}
+</ul>

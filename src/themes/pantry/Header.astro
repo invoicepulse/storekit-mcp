@@ -1,0 +1,100 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+
+/**
+ * Pantry header: warm oat ground, herb announcement strip, soft rounded search
+ * and paprika cart pill. Renders on every route including cart, checkout, pay
+ * and Admin login. DOM order matches visual order at every breakpoint.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 4, 0) <= 56;
+const longName = !model.logo && model.storeName.length > 18;
+---
+
+{
+  model.announcement && (
+    <div class="pantry-announce">
+      {model.announcement.href ? (
+        <a href={model.announcement.href} class="pantry-announce-link">
+          {model.announcement.text}
+        </a>
+      ) : (
+        <span>{model.announcement.text}</span>
+      )}
+    </div>
+  )
+}
+
+<header class="pantry-header">
+  <div class="pantry-header-inner">
+    <div class="pantry-header-row">
+      <a href="/" aria-label={model.storeName} class="pantry-brand">
+        {
+          model.logo ? (
+            <StoreImage image={model.logo} class="pantry-logo" />
+          ) : (
+            <>
+              <span class="pantry-brand-mark" aria-hidden="true">
+                <svg
+                  width="30"
+                  height="30"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M16 26.5V8.5" />
+                  <path d="M16 13.5c-3.6-.2-5.8-2.2-6-5.5 3.2-.2 5.5 1.8 6 5.5Z" />
+                  <path d="M16 18.5c3.6-.2 5.8-2.2 6-5.5-3.2-.2-5.5 1.8-6 5.5Z" />
+                  <path d="M16 23.5c-3.6-.2-5.8-2.2-6-5.5 3.2-.2 5.5 1.8 6 5.5Z" />
+                </svg>
+              </span>
+              <span class:list={['pantry-brand-name', longName && 'pantry-brand-name-long']}>
+                {model.storeName}
+              </span>
+            </>
+          )
+        }
+      </a>
+
+      {
+        model.headerLinks.length > 0 && (
+          <nav aria-label="Primary" class="pantry-nav">
+            <StoreNav
+              links={model.headerLinks}
+              class={roomForLinks ? 'pantry-nav-links' : 'pantry-nav-links pantry-nav-links-off'}
+              disclosureClass={
+                roomForLinks
+                  ? 'pantry-nav-disclosure'
+                  : 'pantry-nav-disclosure pantry-nav-disclosure-always'
+              }
+            />
+          </nav>
+        )
+      }
+
+      <div class="pantry-tools">
+        <StoreSearch
+          action={model.search.action}
+          query={model.search.query}
+          class="pantry-search"
+          inputClass="pantry-search-input"
+        />
+        {model.account.enabled && <StoreAccountControl href={model.account.href} class="pantry-account" />}
+        {model.cart.enabled && <StoreCartControl href={model.cart.href} class="pantry-cart" />}
+      </div>
+    </div>
+  </div>
+</header>

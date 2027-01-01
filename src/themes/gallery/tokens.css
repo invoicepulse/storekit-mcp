@@ -1,0 +1,1368 @@
+/*
+ * Gallery — daylight museum walls, matted frames and numbered index rows.
+ *
+ * Pure CSS framing only: no bundled rasters, no remote fonts, square geometry.
+ * Custom classes all start with `gallery-`. Unlayered rules here intentionally
+ * outrank control utility classes while leaving global :focus-visible rings,
+ * live price hooks and cart drawer behaviour untouched. Colours read the theme's
+ * semantic tokens so merchant overrides in src/styles/overrides.css apply.
+ */
+@theme {
+  --color-brand: #141414;
+  --color-brand-hover: #333333;
+  --color-ink: #141414;
+  --color-accent: #b3261e;
+  --color-paper: #f4f4f1;
+  --color-line: #dcdcd6;
+  --color-surface: #ffffff;
+  --color-muted: #4f4f4b;
+  --color-faint: #62625c;
+  --color-on-brand: #ffffff;
+  --font-sans:
+    "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+}
+
+:root {
+  --page-max: 80rem;
+  --page-pad-x: 1.5rem;
+  --page-pad-y: 3rem;
+  --focus-ring: var(--color-accent);
+  --prose-measure: 48rem;
+  --prose-leading: 1.72;
+  --prose-h1-size: 2.75rem;
+  --prose-h1-tracking: -0.035em;
+  --prose-h2-size: 1.75rem;
+  --prose-h2-tracking: -0.025em;
+  --prose-h3-size: 1.2rem;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --prose-h1-size: 2.25rem;
+    --prose-h2-size: 1.45rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  :root {
+    --page-pad-x: 1rem;
+  }
+}
+
+::selection {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+/* Core checkout, cart and account inputs keep 1px ink outlines rather than
+   pale divider hairlines. Quantity underlines simply turn ink as well. */
+.page-shell :is(input, select, textarea)[class*="border-line"] {
+  border-color: var(--color-ink);
+}
+
+.page-shell :is(input, select, textarea)[class*="rounded-"] {
+  border-radius: 0;
+}
+
+.page-shell input::placeholder,
+.page-shell textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* ── Announcement and directory masthead ─────────────────────────────── */
+
+.gallery-announce {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  padding: 0.6rem var(--page-pad-x);
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.gallery-announce-link {
+  color: var(--color-on-brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.gallery-header {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-ink);
+}
+
+/* Below 80rem visual order matches DOM order: brand, menu, search, tools. */
+.gallery-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand menu"
+    "search tools";
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 1rem var(--page-pad-x) 1.1rem;
+}
+
+.gallery-brand {
+  grid-area: brand;
+  display: block;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.gallery-wordmark {
+  display: block;
+  max-width: 26ch;
+  font-family: var(--font-sans);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.gallery-wordmark-long {
+  font-size: 1.15rem;
+}
+
+.gallery-logo {
+  display: block;
+  width: auto;
+  height: 2.5rem;
+  max-width: min(12rem, 46vw);
+  object-fit: contain;
+}
+
+.gallery-nav {
+  grid-area: menu;
+  justify-self: end;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.gallery-nav-inline {
+  display: none;
+}
+
+.gallery-nav-inline a {
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  padding-block: 0.35rem;
+}
+
+.gallery-nav-inline a:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+.gallery-nav-disclosure {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.gallery-nav-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  list-style: none;
+}
+
+.gallery-nav-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.gallery-nav-disclosure summary::after {
+  content: "Menu";
+  margin-inline-start: 0.5rem;
+}
+
+.gallery-nav-disclosure summary:hover {
+  background: color-mix(in srgb, var(--color-line) 60%, var(--color-surface));
+  color: var(--color-ink);
+}
+
+.gallery-nav-disclosure[open] summary,
+.gallery-nav-disclosure[open] summary:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+/* Inline-end anchored so the panel opens inward from the menu button and stays
+   inside the viewport in both LTR and RTL, with internal scroll for long menus. */
+.gallery-nav-disclosure > div {
+  position: absolute;
+  right: auto;
+  left: auto;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: 40;
+  width: min(20rem, calc(100vw - 2 * var(--page-pad-x)));
+  min-width: 0;
+  max-width: calc(100vw - 2 * var(--page-pad-x));
+  max-height: min(24rem, 60vh);
+  margin-top: 0.4rem;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.gallery-nav-disclosure > div a {
+  display: block;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.gallery-nav-disclosure > div a:last-child {
+  border-bottom: 0;
+}
+
+.gallery-nav-disclosure > div a:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gallery-search {
+  grid-area: search;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.85rem;
+}
+
+.gallery-search-input {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.gallery-search-input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.gallery-tools {
+  grid-area: tools;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem 1.25rem;
+  justify-self: end;
+  min-width: 0;
+  margin-top: 0.5rem;
+}
+
+.gallery-tool-link {
+  display: inline-flex;
+  align-items: baseline;
+  min-height: 2.5rem;
+  padding-block: 0.4rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.gallery-tool-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+.gallery-cart {
+  text-decoration-color: currentColor;
+}
+
+.gallery-cart [data-cart-count-label]:empty {
+  display: none;
+}
+
+.gallery-cart [data-cart-count-label]:not(:empty) {
+  margin-inline-start: 0.25em;
+  min-width: 0;
+}
+
+@media (min-width: 80rem) {
+  .gallery-masthead {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 1.3rem;
+  }
+
+  .gallery-wordmark {
+    font-size: 1.5rem;
+  }
+
+  .gallery-logo {
+    height: 2.75rem;
+    max-width: 15rem;
+  }
+
+  .gallery-nav {
+    flex: 1 1 auto;
+    margin-top: 0;
+  }
+
+  .gallery-nav-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.5rem;
+  }
+
+  .gallery-nav-disclosure {
+    display: none;
+  }
+
+  .gallery-search {
+    flex: 0 1 14rem;
+    width: auto;
+    min-width: 10rem;
+    margin-top: 0;
+  }
+
+  .gallery-tools {
+    flex: none;
+    justify-content: flex-end;
+    gap: 1.25rem;
+    margin-top: 0;
+  }
+}
+
+/* ── Exhibition heading and numbered room index ──────────────────────── */
+
+.gallery-cat-head {
+  margin-bottom: 2.25rem;
+  padding-top: 0.25rem;
+}
+
+.gallery-trail {
+  margin-bottom: 1.4rem;
+  row-gap: 0.4rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.gallery-trail a {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.gallery-trail a:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gallery-trail [aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.gallery-eyebrow {
+  margin: 0 0 1rem;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.gallery-heading {
+  max-width: 18ch;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.gallery-rooms {
+  margin-block: 2.5rem;
+}
+
+.gallery-rooms-label {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.gallery-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-ink);
+}
+
+.gallery-index-item {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.gallery-index-link {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.85rem;
+  padding-inline: 0.5rem;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.gallery-index-link:hover {
+  background: color-mix(in srgb, var(--color-line) 60%, var(--color-surface));
+  color: var(--color-ink);
+}
+
+.gallery-index-num {
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-index-name {
+  min-width: 0;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.gallery-index-arrow {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+.gallery-index-link:hover .gallery-index-arrow {
+  transform: translateX(0.25rem);
+}
+
+/* ── Sort, pagination, empty plinth ──────────────────────────────────── */
+
+.gallery-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.5rem;
+  margin: 0 0 2.5rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--color-ink);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.gallery-sort > span {
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-right: 0.25rem;
+}
+
+.gallery-sort a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-block: 0.35rem;
+  color: var(--color-muted);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.gallery-sort a:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+.gallery-sort a[aria-current="true"] {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration-color: var(--color-ink);
+  text-decoration-thickness: 2px;
+}
+
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 0;
+  padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.gallery-empty::before {
+  content: "";
+  width: 2.5rem;
+  height: 2px;
+  background: var(--color-accent);
+  flex: none;
+}
+
+.gallery-empty-text {
+  max-width: 38ch;
+}
+
+.gallery-empty-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gallery-empty-link:hover {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.gallery-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 3.5rem;
+}
+
+.gallery-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.gallery-pagination a:hover {
+  border-color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-line) 60%, var(--color-surface));
+  color: var(--color-ink);
+}
+
+.gallery-pagination a[aria-current="page"] {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 600;
+}
+
+.gallery-pagination > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 2.75rem;
+  color: var(--color-faint);
+  font-size: 0.875rem;
+}
+
+/* ── Matted print wall and museum placard ────────────────────────────── */
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem 0.85rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gallery-card {
+  min-width: 0;
+}
+
+.gallery-card-link {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.gallery-mat {
+  padding: 0.5rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  transition: box-shadow 0.2s ease;
+}
+
+.gallery-card-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-surface);
+}
+
+.gallery-card-link:hover .gallery-mat {
+  box-shadow: 0 24px 48px -24px
+    color-mix(in srgb, var(--color-ink) 25%, transparent);
+}
+
+.gallery-placard {
+  padding-top: 0.85rem;
+  min-width: 0;
+}
+
+.gallery-card-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.gallery-card-link:hover .gallery-card-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.gallery-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.gallery-card-price {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.gallery-sold-tag,
+.gallery-digital-tag {
+  display: inline-block;
+  padding: 0.125rem 0.4rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 48rem) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+
+  .gallery-mat {
+    padding: clamp(1rem, 2.2vw, 2rem);
+  }
+
+  .gallery-card-title {
+    font-size: 1.1rem;
+  }
+}
+
+/* ── Product page: wall bay, stage and curator placard ───────────────── */
+
+.gallery-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.gallery-back:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gallery-pdp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.gallery-bay {
+  min-width: 0;
+  background: color-mix(in srgb, var(--color-line) 55%, var(--color-surface));
+  padding: clamp(1rem, 3vw, 3rem);
+}
+
+.gallery-curator {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ProductGallery renders the outer wrapper (class="gallery-stage") around a
+   snap track plus thumbnail row when there are several images, and around a
+   single relative image box otherwise. The mat lives on that outer wrapper so
+   [data-hero-track] keeps zero padding and zero gap: w-full snap slides stay
+   flush and snap positions never drift. */
+.gallery-stage {
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+}
+
+.gallery-stage [data-hero-track] {
+  padding: 0;
+  column-gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface);
+}
+
+.gallery-stage [data-hero-track] > span,
+.gallery-stage.relative > span {
+  top: 1rem;
+  left: 1rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: none;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.gallery-stage [data-hero-track] + div {
+  margin-top: 0.85rem;
+}
+
+.gallery-stage [data-hero-track] + div a {
+  border-color: var(--color-line);
+  border-radius: 0;
+  background: var(--color-surface);
+}
+
+.gallery-stage [data-hero-track] + div a:hover,
+.gallery-stage [data-hero-track] + div a:focus-visible {
+  border-color: var(--color-ink);
+}
+
+.gallery-cat-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.gallery-cat-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-block: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.gallery-cat-link:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gallery-pdp-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.gallery-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.gallery-price {
+  margin: 1.25rem 0 0;
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.gallery-from {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.gallery-low-stock {
+  margin: 0.5rem 0 0;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gallery-error {
+  margin: 1.5rem 0 0;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.gallery-error + .gallery-buy [data-options-form] {
+  margin-top: 0.25rem;
+}
+
+/* Purchase controls: crisp boxes, ink radio/checkbox accents, square buttons.
+   Text-like fields get an explicit 1px ink frame; native radios and checkboxes
+   keep their own outlines plus the global focus-visible ring. */
+.gallery-buy {
+  margin-top: 1.75rem;
+  min-width: 0;
+}
+
+.gallery-buy [data-options-form] {
+  width: 100%;
+  max-width: none;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.gallery-buy fieldset {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.gallery-buy legend {
+  margin-bottom: 0.65rem;
+  padding: 0;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gallery-buy label {
+  min-width: 0;
+  flex-wrap: wrap;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 0.85rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.gallery-buy label:hover {
+  border-color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-line) 20%, var(--color-surface));
+}
+
+.gallery-buy label:has(input:checked) {
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+.gallery-buy label:has(input:disabled) {
+  border-color: var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-muted);
+}
+
+.gallery-buy label > span:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.gallery-buy label > span:first-child > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gallery-buy label > span:last-child {
+  flex: 0 1 auto;
+  max-width: 45%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.gallery-buy input[type="radio"],
+.gallery-buy input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--color-brand);
+}
+
+.gallery-buy
+  input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]),
+.gallery-buy select,
+.gallery-buy textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.gallery-buy form > div {
+  gap: 0.65rem;
+}
+
+.gallery-buy > div {
+  margin-top: 0;
+  gap: 0.65rem;
+}
+
+.gallery-buy > div > form {
+  flex: 1 1 10rem;
+  margin: 0;
+}
+
+.gallery-buy button[type="submit"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.8rem 1.25rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.gallery-buy button[type="submit"]:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.gallery-buy button[data-fullpage],
+.gallery-buy form[method="GET"] button[type="submit"] {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.gallery-buy button[data-fullpage]:hover,
+.gallery-buy form[method="GET"] button[type="submit"]:hover {
+  border-color: var(--color-brand-hover);
+  background: var(--color-brand-hover);
+  color: var(--color-on-brand);
+}
+
+.gallery-buy form > span,
+.gallery-buy > div > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--color-line) 60%, var(--color-surface));
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gallery-share {
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.gallery-share:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 64rem) {
+  .gallery-pdp {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(2rem, 4vw, 4rem);
+    row-gap: 2rem;
+  }
+
+  .gallery-bay {
+    grid-column: span 7;
+  }
+
+  .gallery-curator {
+    grid-column: span 5;
+    padding-top: 0.25rem;
+  }
+
+  .gallery-related-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem 1.25rem;
+  }
+}
+
+/* ── Curatorial note, content pages and prose ramp ───────────────────── */
+
+.gallery-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 4.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-ink);
+}
+
+.gallery-notes-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.gallery-notes-heading::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-accent);
+  flex: none;
+}
+
+@media (min-width: 48rem) {
+  .gallery-notes {
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+}
+
+/* Higher specificity than base.css's unlayered .markdown-content rules (which
+   are imported after tokens.css), without touching font-size/measure tokens or
+   the merchant's inline --page-measure and --page-title-align preset. */
+.markdown-content.gallery-content,
+.markdown-content.gallery-notes-body {
+  color: var(--color-ink);
+}
+
+.markdown-content.gallery-notes-body {
+  width: 100%;
+  margin-inline: 0;
+}
+
+.markdown-content.gallery-content > h1 {
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.markdown-content.gallery-content h1,
+.markdown-content.gallery-content h2,
+.markdown-content.gallery-notes-body h1,
+.markdown-content.gallery-notes-body h2 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.markdown-content.gallery-content h3,
+.markdown-content.gallery-notes-body h3 {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.markdown-content.gallery-content blockquote,
+.markdown-content.gallery-notes-body blockquote {
+  border-left: 2px solid var(--color-ink);
+  color: var(--color-ink);
+  font-style: normal;
+}
+
+.markdown-content.gallery-content code,
+.markdown-content.gallery-notes-body code,
+.markdown-content.gallery-content pre,
+.markdown-content.gallery-notes-body pre {
+  border-radius: 0;
+}
+
+.markdown-content.gallery-content a:hover,
+.markdown-content.gallery-notes-body a:hover {
+  color: var(--color-accent);
+}
+
+.gallery-related {
+  margin-top: 5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-ink);
+}
+
+.gallery-related-title {
+  margin: 0 0 2rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+/* ── Footer directory ────────────────────────────────────────────────── */
+
+.gallery-footer {
+  background: var(--color-paper);
+  border-top: 2px solid var(--color-ink);
+  color: var(--color-ink);
+}
+
+.gallery-footer-inner {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 3rem var(--page-pad-x) 2rem;
+}
+
+.gallery-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem 4rem;
+}
+
+.gallery-footer-brand {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.gallery-footer-kicker {
+  margin: 0 0 0.75rem;
+  color: var(--color-accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.gallery-footer-name {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.gallery-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.75rem;
+  min-width: 0;
+}
+
+.gallery-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.gallery-footer-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+.gallery-footer-bottom {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-index-link,
+  .gallery-index-arrow,
+  .gallery-mat,
+  .gallery-buy button[type="submit"] {
+    transition: none;
+  }
+
+  .gallery-index-link:hover .gallery-index-arrow {
+    transform: none;
+  }
+}

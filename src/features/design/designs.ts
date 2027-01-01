@@ -55,6 +55,36 @@ export const DESIGNS: readonly Design[] = [
     name: 'Dotparade',
     description: 'Illustrated category links and bright colour bands for gift shops and mixed collections.',
   },
+  {
+    id: 'pantry',
+    name: 'Pantry',
+    description: 'Oat and paprika colours, rounded product cards and category links for food and craft shops.',
+  },
+  {
+    id: 'bloom',
+    name: 'Bloom',
+    description: 'Soft botanical colours and airy product pages for wellness and personal care.',
+  },
+  {
+    id: 'terrain',
+    name: 'Terrain',
+    description: 'Pine green, signal orange and structured product cards for outdoor gear.',
+  },
+  {
+    id: 'paperhouse',
+    name: 'Paperhouse',
+    description: 'Warm paper, fine rules and book typography for stationery and leather goods.',
+  },
+  {
+    id: 'gallery',
+    name: 'Gallery',
+    description: 'Matted photographs and a numbered collection index for art and print shops.',
+  },
+  {
+    id: 'singular',
+    name: 'Singular',
+    description: 'A large product spotlight and a compact catalog for shops with a small range.',
+  },
 ];
 
 /** Shown until the merchant picks a design, and whenever the saved one is unknown.

@@ -1,6 +1,19 @@
 # 05 — Bloom (`bloom`)
 
-- **Status** In progress. Follow the parallel staging instructions in [the registry](README.md).
+[Design registry](README.md) · [Desktop preview](bloom/preview.webp)
+
+These screenshots show the opening sections of the same disposable demo store at 1440 and 390 pixels. The demo puts the Merino Wool Beanie first and uses three merchant navigation links. The theme uses store data and the existing checkout controls.
+
+| Page | Desktop | Phone |
+| --- | --- | --- |
+| Home | ![Bloom Home on desktop](bloom/home-desktop.webp) | ![Bloom Home on phone](bloom/home-phone.webp) |
+| Collection | ![Bloom Collection on desktop](bloom/category-desktop.webp) | ![Bloom Collection on phone](bloom/category-phone.webp) |
+| Product | ![Bloom Product on desktop](bloom/product-desktop.webp) | ![Bloom Product on phone](bloom/product-phone.webp) |
+
+## Original design brief
+
+
+- **Status** Implemented. The following notes describe the initial direction. See the screenshots above and [source](../../src/themes/bloom) for the finished layout.
 - **Theme id:** `bloom` (folder `src/themes/bloom/`), appended to `DESIGNS` (`name: 'Bloom'`).
 - **Direction:** luminous botanical wellness — misty sage-tinted light, petal accents, generous breathing room and soft "morning glow" radial light washes made purely in CSS.
 

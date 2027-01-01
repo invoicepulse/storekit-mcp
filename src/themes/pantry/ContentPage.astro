@@ -1,0 +1,19 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * Pantry content page: merchant Markdown rendered and sanitized upstream.
+ * Keeps `markdown-content`, `data-page-layout` and `style={model.layoutStyle}`
+ * so prose styles and the merchant's chosen width/alignment both apply.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content pantry-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

@@ -1,0 +1,39 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Gallery product card: one matted frame on the museum wall and a quiet placard
+ * beneath it. A single link wraps frame and placard so keyboard shoppers tab
+ * once per product. The mat never clips its image and images are never scaled
+ * on hover — only a wall shadow lifts the frame off the wall.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const {
+  card,
+  headingLevel = 'h2',
+  sizes = '(min-width: 80rem) 25vw, (min-width: 48rem) 26vw, 40vw',
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="gallery-card">
+  <a href={card.href} class="gallery-card-link">
+    <div class="gallery-mat">
+      <StoreImage image={card.image} fade sizes={sizes} class="gallery-card-img" />
+    </div>
+    <div class="gallery-placard">
+      <Heading class="gallery-card-title">{card.name}</Heading>
+      <div class="gallery-card-meta">
+        <span class="gallery-card-price">{card.formattedPrice}</span>
+        {!card.inStock && <span class="gallery-sold-tag">Sold out</span>}
+      </div>
+    </div>
+  </a>
+</li>

@@ -1,0 +1,24 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Terrain product grid: two columns on phone, four from 64rem, even row heights
+ * so a long name in one card never misaligns its neighbours' prices. Handles
+ * sparse lists (one to three items) on the same measured grid tracks.
+ */
+interface Props {
+  cards: ProductCardModel[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { cards, headingLevel = 'h2' } = Astro.props;
+---
+
+<ul class="terrain-grid">
+  {
+    cards.map((card, i) => (
+      <ProductCard card={card} index={i} headingLevel={headingLevel} />
+    ))
+  }
+</ul>

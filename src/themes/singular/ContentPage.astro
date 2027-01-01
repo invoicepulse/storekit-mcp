@@ -1,0 +1,20 @@
+---
+import type { ContentPageModel } from '../../features/storefront/models';
+
+/**
+ * Singular content page: same structure as default/ContentPage.astro. The HTML
+ * arrives rendered and sanitized; `markdown-content` scopes the prose styles
+ * and `model.layoutStyle` preserves the merchant's chosen measure and title
+ * alignment. Prose scale lives in tokens.css.
+ */
+interface Props {
+  model: ContentPageModel;
+}
+
+const { model } = Astro.props;
+---
+
+<article class="markdown-content" data-page-layout={model.layout} style={model.layoutStyle}>
+  <h1>{model.title}</h1>
+  <Fragment set:html={model.html} />
+</article>

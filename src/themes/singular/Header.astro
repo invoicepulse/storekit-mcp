@@ -1,0 +1,83 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+
+/**
+ * Singular header: a quiet three-part bar on warm stone. On desktop merchant
+ * links sit on the left, the store mark or wordmark is centred, and search,
+ * account and cart sit on the right. Below lg, row 1 holds menu and wordmark and
+ * row 2 holds search, account and cart — the same relative source order as
+ * desktop, so Tab order matches visual order at every width. Reachable with no
+ * JavaScript. Renders on every route, including cart, checkout and account pages.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+// Long link lists stay behind the native <details> menu even on desktop rather
+// than crowding the centred wordmark or ellipsizing labels.
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 3, model.storeName.length) <= 58;
+---
+
+{
+  model.announcement && (
+    <div class="singular-announce">
+      {model.announcement.href ? (
+        <a href={model.announcement.href}>{model.announcement.text}</a>
+      ) : (
+        <span>{model.announcement.text}</span>
+      )}
+    </div>
+  )
+}
+
+<header class="singular-header">
+  <div class="singular-header-bar">
+    {
+      model.headerLinks.length > 0 && (
+        <nav aria-label="Primary" class="singular-nav">
+          <StoreNav
+            links={model.headerLinks}
+            class={
+              roomForLinks
+                ? 'singular-nav-inline hidden min-w-0 items-center gap-x-5 gap-y-1 text-sm lg:flex'
+                : 'singular-nav-inline hidden'
+            }
+            disclosureClass={
+              roomForLinks ? 'singular-disclosure relative lg:hidden' : 'singular-disclosure relative'
+            }
+          />
+        </nav>
+      )
+    }
+
+    <a href="/" aria-label={model.storeName} class="singular-wordmark">
+      {
+        model.logo ? (
+          <StoreImage image={model.logo} sizes="200px" class="singular-logo" />
+        ) : (
+          <span class="singular-wordmark-text">{model.storeName}</span>
+        )
+      }
+    </a>
+
+    <div class="singular-tools">
+      <StoreSearch
+        action={model.search.action}
+        query={model.search.query}
+        class="singular-search"
+        inputClass="singular-search-input"
+      />
+      {model.account.enabled && (
+        <StoreAccountControl href={model.account.href} class="singular-account" />
+      )}
+      {model.cart.enabled && <StoreCartControl href={model.cart.href} class="singular-cart" />}
+    </div>
+  </div>
+</header>

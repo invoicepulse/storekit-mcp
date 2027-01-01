@@ -1,0 +1,1371 @@
+/*
+ * ── Paperhouse: uncoated cotton paper, ledger rules and saddle cognac ──────
+ *
+ * Stationery and leather-craft materiality built from borders, rules, padding
+ * and typography alone: matted prints on white paper inside card-stock folios,
+ * ruled ledger-tab categories and a stitched buy wrapper. No image assets and
+ * no webfonts. All extra rules live here, outside layers where they must restyle
+ * core controls, and never remove the core keyboard focus outline.
+ */
+@theme {
+  --color-brand: #7c4a21;
+  --color-brand-hover: #5f3716;
+  --color-ink: #2b231b;
+  --color-accent: #8c3624;
+  --color-paper: #f7f3eb;
+  --color-line: #ddd3c1;
+  --color-surface: #fdfbf7;
+  --color-muted: #5a4d40;
+  --color-faint: #6c5e4f;
+  --color-on-brand: #fffaf1;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  --radius-md: 0.125rem;
+  --radius-lg: 0.25rem;
+}
+
+:root {
+  --page-max: 76rem;
+  --page-pad-x: 1.5rem;
+  --page-pad-y: 3.25rem;
+  --focus-ring: #7c4a21;
+  --prose-measure: 44rem;
+  --prose-leading: 1.8;
+  --prose-h1-size: 2.5rem;
+  --prose-h1-tracking: -0.02em;
+  --prose-h2-size: 1.65rem;
+  --prose-h2-tracking: -0.01em;
+  --prose-h3-size: 1.2rem;
+  /* Input and option borders clear 3:1 on card stock (unlike pale hairlines). */
+  --paperhouse-input-line: #8c7a60;
+}
+
+::selection {
+  background: #e8d8be;
+  color: #2b231b;
+}
+
+/* ── Signature paper primitives ───────────────────────────────────────── */
+
+.paperhouse-rule-double {
+  border-top: 3px double var(--color-line);
+  width: 100%;
+  height: 0;
+}
+
+.paperhouse-sheet {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 0 rgb(43 35 27 / 0.04);
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-stitch {
+  border: 1px dashed #c7b398;
+  padding: 1rem;
+}
+
+/* ── Announcement & masthead ──────────────────────────────────────────── */
+
+.paperhouse-announce {
+  background: var(--color-paper);
+  border-top: 3px double var(--color-line);
+  border-bottom: 3px double var(--color-line);
+}
+
+.paperhouse-announce-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 0.5rem var(--page-pad-x);
+  text-align: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-announce-link {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  padding-block: 0.2rem;
+}
+
+.paperhouse-announce-link:hover {
+  color: var(--color-accent);
+}
+
+.paperhouse-header {
+  background: var(--color-paper);
+  border-bottom: 3px double var(--color-line);
+}
+
+.paperhouse-masthead {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 1.3rem var(--page-pad-x) 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+}
+
+.paperhouse-brand {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  margin-right: auto;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-wordmark-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.paperhouse-brand-bar {
+  display: block;
+  width: 2.75rem;
+  height: 4px;
+  border-top: 1px solid var(--color-brand);
+  border-bottom: 1px solid var(--color-brand);
+}
+
+.paperhouse-wordmark {
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 4.5vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.paperhouse-logo {
+  display: block;
+  width: auto;
+  height: 2.5rem;
+  max-width: min(15rem, 62vw);
+  object-fit: contain;
+}
+
+.paperhouse-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.paperhouse-account,
+.paperhouse-cart {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-account {
+  padding: 0 0.65rem;
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--color-line);
+}
+
+.paperhouse-account:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.paperhouse-cart {
+  padding: 0 0.8rem;
+  color: var(--color-brand);
+  background: var(--color-surface);
+  border: 1px solid #b8a88f;
+  gap: 0.15rem;
+}
+
+.paperhouse-cart:hover {
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+.paperhouse-cart span[data-cart-count-label] {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.paperhouse-search {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: 0.35rem;
+}
+
+.paperhouse-search-input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--paperhouse-input-line);
+  border-radius: 0;
+}
+
+.paperhouse-search-input:focus {
+  border-bottom-color: var(--color-brand);
+  border-bottom-width: 2px;
+}
+
+/* ── Small-caps navigation strip ──────────────────────────────────────── */
+
+.paperhouse-nav {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 0 var(--page-pad-x);
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+}
+
+.paperhouse-nav-inline {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0.1rem 1.5rem;
+}
+
+.paperhouse-nav-inline a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  border-bottom: 2px solid transparent;
+}
+
+.paperhouse-nav-inline a:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.paperhouse-nav-disc {
+  position: relative;
+  margin-block: 0.35rem;
+}
+
+.paperhouse-nav-disc summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--paperhouse-input-line);
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-nav-disc summary::after {
+  content: "Menu";
+}
+
+.paperhouse-nav-disc summary:hover {
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+
+.paperhouse-nav-disc > div {
+  left: 0;
+  right: auto;
+  min-width: min(18rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  gap: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--paperhouse-input-line);
+  border-top: 3px double var(--color-brand);
+  box-shadow: 0 6px 18px rgb(43 35 27 / 0.1);
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-nav-disc > div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.15rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.paperhouse-nav-disc > div a:last-child {
+  border-bottom: 0;
+}
+
+.paperhouse-nav-disc > div a:hover {
+  color: var(--color-accent);
+}
+
+@media (min-width: 1024px) {
+  .paperhouse-nav-inline:not(.paperhouse-nav-off) {
+    display: flex;
+  }
+
+  .paperhouse-nav-disc:not(.paperhouse-nav-disc-always) {
+    display: none;
+  }
+
+  .paperhouse-nav:has(.paperhouse-nav-inline:not(.paperhouse-nav-off)) {
+    justify-content: center;
+  }
+}
+
+/* ── Catalog heading, ledger tabs, sort & pagination ──────────────────── */
+
+.paperhouse-cat-head {
+  margin-bottom: 1.35rem;
+}
+
+.paperhouse-trail {
+  margin: 0 0 0.85rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-trail a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--color-muted);
+}
+
+.paperhouse-trail a:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.paperhouse-trail [aria-current="page"] {
+  color: var(--color-ink);
+}
+
+.paperhouse-eyebrow {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-heading {
+  margin: 0 0 1.15rem;
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .paperhouse-heading {
+    font-size: 3rem;
+  }
+}
+
+.paperhouse-tabs-wrap {
+  margin-bottom: 1.35rem;
+}
+
+.paperhouse-tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--color-line);
+  border-bottom: 3px double var(--color-line);
+}
+
+.paperhouse-tabs li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  border-right: 1px solid var(--color-line);
+}
+
+.paperhouse-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.paperhouse-tab:hover {
+  background: #efe8da;
+  color: var(--color-accent);
+}
+
+.paperhouse-toolbar {
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: 1.5rem;
+}
+
+.paperhouse-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 1.35rem;
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.paperhouse-sort > span {
+  font-weight: 600;
+  color: var(--color-faint);
+  margin-right: 0.15rem;
+}
+
+.paperhouse-sort a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.paperhouse-sort a:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+.paperhouse-sort a[aria-current] {
+  color: var(--color-brand);
+  font-weight: 700;
+  border-bottom-color: var(--color-brand);
+}
+
+.paperhouse-empty {
+  margin-top: 0.5rem;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  background: var(--color-surface);
+  border-top: 3px double var(--color-line);
+  border-bottom: 3px double var(--color-line);
+  box-shadow: 0 1px 0 rgb(43 35 27 / 0.04);
+}
+
+.paperhouse-empty-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-empty-note {
+  margin: 0.65rem auto 0;
+  max-width: 30rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.98rem;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 2.75rem;
+}
+
+.paperhouse-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.paperhouse-pagination a:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.paperhouse-pagination a[aria-current="page"] {
+  border-color: var(--color-brand);
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+  background: #f3ede1;
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+.paperhouse-pagination span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.35rem;
+  color: var(--color-faint);
+}
+
+/* ── Folio product grid & matted card ─────────────────────────────────── */
+
+.paperhouse-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .paperhouse-grid {
+    gap: 1.75rem 1.15rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .paperhouse-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.75rem;
+  }
+}
+
+.paperhouse-card-item {
+  min-width: 0;
+}
+
+.paperhouse-card-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.5rem;
+  color: var(--color-ink);
+  text-decoration: none;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+@media (min-width: 640px) {
+  .paperhouse-card-link {
+    padding: 0.85rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .paperhouse-card-link {
+    padding: 1.25rem;
+  }
+}
+
+.paperhouse-card-link:hover {
+  border-color: #c2b299;
+  transform: translateY(-2px);
+}
+
+.paperhouse-mat {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  padding: 3px;
+}
+
+.paperhouse-img-clip {
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.paperhouse-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #ffffff;
+}
+
+.paperhouse-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.65rem;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.paperhouse-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+  .paperhouse-card-title {
+    font-size: 1.25rem;
+  }
+}
+
+.paperhouse-card-link:hover .paperhouse-card-title {
+  text-decoration-color: var(--color-accent);
+}
+
+.paperhouse-card-meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.5rem;
+}
+
+.paperhouse-card-price {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.paperhouse-sold-badge {
+  display: inline-block;
+  padding: 0.14rem 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c3624;
+  background: var(--color-surface);
+  border: 1px solid #8c3624;
+  border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paperhouse-card-link {
+    transition: none;
+  }
+
+  .paperhouse-card-link:hover {
+    transform: none;
+  }
+}
+
+/* ── Product detail: matted gallery & stitched buy folio ──────────────── */
+
+.paperhouse-pdp-top {
+  margin-bottom: 1rem;
+}
+
+.paperhouse-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+  text-decoration: none;
+}
+
+.paperhouse-back:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.paperhouse-pdp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .paperhouse-pdp-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3rem;
+  }
+
+  .paperhouse-pdp-gallery-col {
+    grid-column: span 7;
+  }
+
+  .paperhouse-pdp-info {
+    grid-column: span 5;
+  }
+}
+
+.paperhouse-pdp-gallery-col,
+.paperhouse-pdp-info {
+  min-width: 0;
+}
+
+.paperhouse-gallery-mat {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 0 rgb(43 35 27 / 0.04);
+  padding: clamp(0.75rem, 2vw, 2rem);
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-gallery [data-hero-track] {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-pdp-cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.5rem;
+}
+
+.paperhouse-pdp-cat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-pdp-cat:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.paperhouse-pdp-cat-sep {
+  color: var(--color-faint);
+  font-size: 0.75rem;
+}
+
+.paperhouse-pdp-title {
+  margin: 0.4rem 0 0.9rem;
+  font-family: var(--font-serif);
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .paperhouse-pdp-title {
+    font-size: 3rem;
+  }
+}
+
+.paperhouse-digital {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+  background: #f3ede1;
+  border: 1px solid var(--paperhouse-input-line);
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-price {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-from {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--color-muted);
+  margin-right: 0.1rem;
+}
+
+.paperhouse-low-stock {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: #8c3624;
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-error {
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  border: 1px solid #8c3624;
+  background: #fbf0ec;
+  color: #6e2819;
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-unavailable {
+  margin: 1.5rem 0 0;
+  display: inline-block;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c3624;
+  background: var(--color-surface);
+  border: 1px solid #8c3624;
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-buy {
+  margin-top: 1.5rem;
+}
+
+.paperhouse-buy-sheet {
+  padding: 1.25rem;
+}
+
+.paperhouse-buy > div,
+.paperhouse-buy form {
+  margin-top: 0;
+  max-width: none;
+}
+
+.paperhouse-buy fieldset {
+  margin: 0 0 1.2rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.paperhouse-buy legend {
+  padding: 0;
+  margin-bottom: 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.paperhouse-buy label {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-md);
+  border-color: var(--paperhouse-input-line);
+  background: var(--color-surface);
+  padding: 0.75rem 0.85rem;
+}
+
+.paperhouse-buy label:hover {
+  border-color: var(--color-brand);
+  background: #faf6ee;
+}
+
+.paperhouse-buy label:has(input:checked) {
+  border-color: var(--color-brand);
+  background: #f6efe3;
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+
+.paperhouse-buy label:has(input:disabled) {
+  background: #f1ece3;
+  color: var(--color-faint);
+  cursor: not-allowed;
+}
+
+.paperhouse-buy input[type="radio"],
+.paperhouse-buy input[type="checkbox"] {
+  accent-color: var(--color-brand);
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.paperhouse-buy
+  :is(select, input[type="text"], input[type="number"], input[type="email"]) {
+  border: 1px solid var(--paperhouse-input-line);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  color: var(--color-ink);
+}
+
+.paperhouse-buy button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.paperhouse-buy button[type="submit"]:hover {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  color: var(--color-on-brand);
+}
+
+/* Buy now stays the hairline-outlined secondary action beside solid Add to cart. */
+.paperhouse-buy form[method="GET"] button,
+.paperhouse-buy button[data-fullpage] {
+  background: transparent;
+  color: var(--color-brand);
+  border: 1px solid var(--color-brand);
+}
+
+.paperhouse-buy form[method="GET"] button:hover,
+.paperhouse-buy button[data-fullpage]:hover {
+  background: #f3ead9;
+  color: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+
+.paperhouse-buy :is(form, div) > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c3624;
+  background: #fbf5f0;
+  border: 1px solid #8c3624;
+  border-radius: var(--radius-md);
+}
+
+.paperhouse-share {
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 0.85rem;
+  padding: 0.4rem 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.paperhouse-share:hover {
+  color: var(--color-brand);
+  border-bottom-color: var(--color-brand);
+}
+
+.paperhouse-desc-wrap {
+  margin-top: 3.25rem;
+}
+
+.paperhouse-related {
+  margin-top: 3.5rem;
+}
+
+.paperhouse-related-title {
+  margin: 1.6rem 0 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+/* ── Book serif prose (never overrides merchant title alignment) ──────── */
+
+.markdown-content.paperhouse-prose {
+  margin-inline: auto;
+  max-width: var(--page-measure, var(--prose-measure, 44rem));
+  margin-top: 2rem;
+  line-height: var(--prose-leading);
+  color: var(--color-ink);
+}
+
+.markdown-content.paperhouse-content {
+  line-height: var(--prose-leading);
+  color: var(--color-ink);
+}
+
+.markdown-content.paperhouse-prose h1,
+.markdown-content.paperhouse-content h1,
+.markdown-content.paperhouse-prose h2,
+.markdown-content.paperhouse-content h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.22;
+  color: var(--color-ink);
+}
+
+.markdown-content.paperhouse-content h1 {
+  line-height: 1.14;
+  padding-bottom: 0.9rem;
+  border-bottom: 3px double var(--color-line);
+}
+
+.markdown-content.paperhouse-prose h2,
+.markdown-content.paperhouse-content h2 {
+  padding-top: 0.95rem;
+  border-top: 3px double var(--color-line);
+}
+
+.markdown-content.paperhouse-prose h3,
+.markdown-content.paperhouse-content h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.markdown-content.paperhouse-prose a,
+.markdown-content.paperhouse-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.markdown-content.paperhouse-prose a:hover,
+.markdown-content.paperhouse-content a:hover {
+  color: var(--color-brand-hover);
+}
+
+.markdown-content.paperhouse-prose blockquote,
+.markdown-content.paperhouse-content blockquote {
+  color: var(--color-muted);
+  border-left: 2px solid #c7b398;
+  font-family: var(--font-serif);
+}
+
+.markdown-content.paperhouse-prose hr,
+.markdown-content.paperhouse-content hr {
+  border-top: 3px double var(--color-line);
+}
+
+.markdown-content.paperhouse-prose img,
+.markdown-content.paperhouse-content img {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+}
+
+/* ── Espresso footer with gold focus ring ─────────────────────────────── */
+
+.paperhouse-footer {
+  background: #2b231b;
+  color: #f7f3eb;
+  --focus-ring: #f2c57c;
+  border-top: 3px double #4b3f34;
+}
+
+.paperhouse-footer :focus-visible {
+  box-shadow: 0 0 0 2px #2b231b;
+}
+
+.paperhouse-footer-inner {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 2.6rem var(--page-pad-x) 2rem;
+}
+
+.paperhouse-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.paperhouse-footer-brand {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.paperhouse-footer-rule {
+  display: block;
+  width: 2.75rem;
+  height: 4px;
+  border-top: 1px solid #c7b398;
+  border-bottom: 1px solid #c7b398;
+}
+
+.paperhouse-footer-name {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #f7f3eb;
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 1.85rem;
+  max-width: 100%;
+}
+
+.paperhouse-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f7f3eb;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.paperhouse-footer-link:hover {
+  color: #f2c57c;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.paperhouse-footer-bottom {
+  margin-top: 1.8rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid #4b3f34;
+}
+
+.paperhouse-footer-copy {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: #d9cfc0;
+  overflow-wrap: anywhere;
+}
+
+/* Phone refinements: keep matted product art wide and buy controls roomy. */
+@media (max-width: 767px) {
+  :root {
+    --page-pad-x: 0.875rem;
+  }
+
+  .paperhouse-masthead {
+    padding-top: 1rem;
+  }
+
+  .paperhouse-logo {
+    height: 2.15rem;
+  }
+
+  .paperhouse-stitch {
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --page-pad-x: 0.75rem;
+  }
+
+  .paperhouse-masthead {
+    gap: 0.3rem 0.6rem;
+    padding-bottom: 0.85rem;
+  }
+
+  .paperhouse-wordmark {
+    font-size: 1.65rem;
+  }
+
+  .paperhouse-header-actions {
+    gap: 0.4rem;
+  }
+
+  .paperhouse-account {
+    padding: 0 0.45rem;
+    font-size: 0.68rem;
+  }
+
+  .paperhouse-cart {
+    padding: 0 0.6rem;
+    font-size: 0.68rem;
+  }
+
+  .paperhouse-buy-sheet {
+    padding: 0.95rem;
+  }
+
+  .paperhouse-stitch {
+    padding: 0.8rem;
+  }
+
+  .paperhouse-buy button[type="submit"] {
+    padding-inline: 0.75rem;
+  }
+}
+.paperhouse-buy label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.paperhouse-buy label > span:first-child {
+  flex: 1 1 auto;
+}
+@media (min-width: 64rem) {
+  .paperhouse-index {
+    display: grid;
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 3.3fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+  .paperhouse-directory {
+    min-width: 0;
+  }
+  .paperhouse-index .paperhouse-tabs {
+    display: block;
+    counter-reset: category;
+    border-top: none;
+  }
+  .paperhouse-index .paperhouse-tabs li {
+    border-right: none;
+    border-top: 1px solid var(--color-line);
+    counter-increment: category;
+  }
+  .paperhouse-index .paperhouse-tab {
+    padding: 0.9rem 0;
+    width: 100%;
+    gap: 1rem;
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .paperhouse-index .paperhouse-tab:before {
+    content: counter(category, decimal-leading-zero);
+    font: italic 0.9rem var(--font-serif);
+    color: var(--color-brand);
+  }
+  .paperhouse-index .paperhouse-heading {
+    font-size: clamp(2rem, 3.2vw, 3.2rem);
+  }
+  .paperhouse-index .paperhouse-toolbar {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

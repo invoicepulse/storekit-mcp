@@ -1,0 +1,57 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Terrain footer: deep pine block with high-contrast links, squared hairlines,
+ * the original contour mark and an amber focus ring on dark ground.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="terrain-footer">
+  <div class="terrain-footer-inner">
+    <div class="terrain-footer-top">
+      <div class="terrain-footer-brand">
+        <svg
+          class="terrain-mark terrain-footer-mark"
+          viewBox="0 0 28 28"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect x="1" y="1" width="26" height="26" rx="2" stroke="currentColor" stroke-width="1.6" />
+          <path
+            d="M6.4 17.6c0-4.6 3.6-9.2 7.8-9.2 4.5 0 7.8 3.4 7.4 8.2-.3 3.9-3.9 4.3-7.6 4.3-3.8 0-7.6-1.2-7.6-3.3Z"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+          <path
+            d="M10.1 16.5c0-2.4 1.8-4.9 4-4.9s4.2 1.8 4 4.3c-.2 1.9-2 2.2-4 2.2s-4-.6-4-1.6Z"
+            stroke="currentColor"
+            stroke-width="1.4"
+          />
+          <circle cx="14.1" cy="15.2" r="1" fill="currentColor" />
+        </svg>
+        <p class="terrain-footer-name">{model.storeName}</p>
+      </div>
+      {
+        model.footerLinks.length > 0 && (
+          <nav aria-label="Footer" class="terrain-footer-nav">
+            {model.footerLinks.map((link) => (
+              <a href={link.href} class="terrain-footer-link">
+                {link.text}
+              </a>
+            ))}
+          </nav>
+        )
+      }
+    </div>
+    <div class="terrain-footer-base">
+      <p class="terrain-footer-copy">&copy; {model.storeName}</p>
+    </div>
+  </div>
+</footer>

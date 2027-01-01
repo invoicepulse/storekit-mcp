@@ -1,0 +1,48 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+
+/**
+ * Terrain equipment card: squared white block with a stone photo well,
+ * full merchant product name in its original casing, tabular price and an
+ * explicit stock tag. Sold out is always labelled in text on signal orange
+ * with dark ink — never colour alone.
+ */
+interface Props {
+  card: ProductCardModel;
+  index?: number;
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+
+const {
+  card,
+  headingLevel = 'h2',
+  sizes = '(min-width: 64rem) 23vw, 46vw',
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<li class="terrain-card">
+  <a href={card.href} class="terrain-card-link">
+    <div class="terrain-card-media">
+      <StoreImage image={card.image} sizes={sizes} fade class="terrain-card-img" />
+    </div>
+    <div class="terrain-card-body">
+      <Heading class="terrain-card-title">{card.name}</Heading>
+      <div class="terrain-card-meta">
+        <p class="terrain-card-price">{card.formattedPrice}</p>
+        {
+          card.inStock ? (
+            <span class="terrain-card-stock">
+              <span class="terrain-card-dot" aria-hidden="true" />
+              In stock
+            </span>
+          ) : (
+            <span class="terrain-signal terrain-card-sold">Sold out</span>
+          )
+        }
+      </div>
+    </div>
+  </a>
+</li>

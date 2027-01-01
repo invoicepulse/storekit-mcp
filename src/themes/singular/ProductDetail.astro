@@ -1,0 +1,132 @@
+---
+import type { ProductDetailModel, ProductPurchaseModel } from '../../features/storefront/models';
+import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
+import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
+import ProductGrid from './ProductGrid.astro';
+
+/**
+ * Singular product detail: product theatre. The gallery floats inside a large
+ * pearl radial-pool mat (7 of 12 columns on desktop) beside an open, unboxed
+ * purchase column (5 columns) with oversized tight sans name, live price and
+ * full-width pill purchase controls. Sanitized description follows below in a
+ * calm 40rem measure, then related pieces in a capped grid.
+ */
+interface Props {
+  model: ProductDetailModel;
+  purchase: ProductPurchaseModel;
+}
+
+const { model, purchase } = Astro.props;
+---
+
+<div class="singular-pdp">
+  <div class="singular-pdp-gallery">
+    <div class="singular-pool singular-pdp-mat">
+      <ProductGallery
+        images={model.images}
+        hero={model.heroImage}
+        soldOut={model.soldOut}
+        sizes="(min-width: 64rem) 48vw, 92vw"
+        class="singular-gallery"
+      />
+    </div>
+  </div>
+
+  <div class="singular-pdp-info">
+    <a href={model.backHref} class="singular-back">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M13 8H3M7 4 3 8l4 4" />
+      </svg>
+      <span>Back to shop</span>
+    </a>
+
+    {
+      model.categories.length > 0 && (
+        <div class="singular-pdp-cats">
+          {model.categories.map((category) => (
+            <a href={category.href}>{category.text}</a>
+          ))}
+        </div>
+      )
+    }
+
+    <h1 class="singular-pdp-title">{model.name}</h1>
+
+    <p
+      class="singular-pdp-price"
+      data-price-display
+      data-base={model.priceCents}
+      data-currency={model.currency}
+    >
+      {model.priceVaries && <span class="singular-price-from">from </span>}
+      {model.formattedPrice}
+    </p>
+
+    {model.lowStock && <p data-low-stock class="singular-low-stock">Low stock — order soon</p>}
+    {model.digitalDelivery && <p class="singular-digital">Digital download</p>}
+    {model.error && <p class="singular-error" role="alert">{model.error}</p>}
+
+    <div class="singular-buy">
+      <ProductPurchaseForm model={purchase} />
+    </div>
+
+    {/* Hidden until the product route's script confirms share or copy support. */}
+    <button
+      type="button"
+      data-share
+      data-share-title={model.name}
+      class="singular-share mt-4 hidden min-h-11 w-fit items-center gap-2 rounded-full text-sm font-medium text-muted hover:text-brand"
+    >
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+      </svg>
+      <span data-share-label>Share</span>
+    </button>
+  </div>
+</div>
+
+{
+  model.descriptionHtml && (
+    <section class="singular-pdp-story" aria-label="Product description">
+      <div class="markdown-content singular-prose" set:html={model.descriptionHtml} />
+    </section>
+  )
+}
+
+{
+  model.related.length > 0 && (
+    <section
+      class:list={['singular-related', model.related.length < 3 && 'singular-related-sparse']}
+      aria-labelledby="singular-related-title"
+    >
+      <h2 id="singular-related-title" class="singular-section-title">
+        You may also like
+      </h2>
+      <ProductGrid cards={model.related} headingLevel="h3" />
+    </section>
+  )
+}

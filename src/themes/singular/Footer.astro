@@ -1,0 +1,31 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+
+/**
+ * Singular footer: a quiet centred column on stone paper — wordmark, merchant
+ * links and store attribution under a single hairline rule.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+---
+
+<footer class="singular-footer">
+  <div class="singular-footer-inner">
+    <a href="/" class="singular-footer-wordmark">{model.storeName}</a>
+    {
+      model.footerLinks.length > 0 && (
+        <nav aria-label="Footer" class="singular-footer-nav flex flex-wrap justify-center gap-x-6 gap-y-2">
+          {model.footerLinks.map((link) => (
+            <a href={link.href} class="singular-footer-link">
+              {link.text}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+    <p class="singular-footer-copy">&copy; {model.storeName}</p>
+  </div>
+</footer>

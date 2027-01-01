@@ -58,7 +58,7 @@ describe('theme ids', () => {
   it('reserves the ids this project ships', () => {
     // If a store's own design could be called `studio`, an update would have
     // nowhere to put ours.
-    expect(RESERVED_THEME_IDS).toEqual(expect.arrayContaining(['default', 'studio', 'market', 'corner', 'runway', 'lab', 'stillwell', 'tutti']));
+    expect(RESERVED_THEME_IDS).toEqual(expect.arrayContaining(['default', 'studio', 'market', 'corner', 'runway', 'lab', 'stillwell', 'tutti', 'pantry', 'bloom', 'terrain', 'paperhouse', 'gallery', 'singular']));
   });
 
   it('refuses to resolve a traversing id to a path', () => {

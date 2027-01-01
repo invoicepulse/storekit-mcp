@@ -1,0 +1,18 @@
+---
+import type { ProductCardModel } from '../../features/storefront/models';
+import ProductCard from './ProductCard.astro';
+
+/**
+ * Bloom product grid: two generous columns on phone, three spacious columns on
+ * desktop so photographs and long names have room to breathe.
+ */
+interface Props {
+  cards: ProductCardModel[];
+}
+
+const { cards } = Astro.props;
+---
+
+<ul class="bloom-grid">
+  {cards.map((card, i) => <ProductCard card={card} index={i} />)}
+</ul>

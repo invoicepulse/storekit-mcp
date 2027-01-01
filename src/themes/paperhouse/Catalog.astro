@@ -1,0 +1,72 @@
+---
+import type { CatalogPageModel } from '../../features/storefront/models';
+import ProductGrid from './ProductGrid.astro';
+import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
+import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
+import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
+
+/**
+ * Paperhouse catalog: book-serif title over a letterpress double rule, ruled
+ * ledger-tab categories that wrap on phones (never scroll-clipped), tracked
+ * small-caps sort links, matted folio product cards and squared folio page tabs.
+ */
+interface Props {
+  model: CatalogPageModel;
+}
+
+const { model } = Astro.props;
+const isCategory = model.trail.length > 0;
+---
+
+<div class:list={[model.categories.length > 0 && "paperhouse-index"]}>
+<div class="paperhouse-directory">
+<header class="paperhouse-cat-head">
+  {
+    isCategory ? (
+      <CatalogTrail links={model.trail} class="paperhouse-trail" />
+    ) : (
+      model.eyebrow && <p class="paperhouse-eyebrow">{model.eyebrow}</p>
+    )
+  }
+  <h1 class="paperhouse-heading">{model.heading}</h1>
+  <div class="paperhouse-rule-double" aria-hidden="true"></div>
+</header>
+
+{
+  model.categories.length > 0 && (
+    <nav aria-label="Categories" class="paperhouse-tabs-wrap">
+      <ul class="paperhouse-tabs">
+        {model.categories.map((category) => (
+          <li>
+            <a href={category.href} class="paperhouse-tab">
+              {category.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+</div>
+<div class="paperhouse-stock">
+<div class="paperhouse-toolbar">
+  <CatalogSort model={model.sort} class="paperhouse-sort" />
+</div>
+
+{
+  model.products.length === 0 && (
+    <div role="status" class="paperhouse-empty">
+      <p class="paperhouse-empty-title">
+        {isCategory ? 'No products in this category yet.' : 'No products yet.'}
+      </p>
+      <p class="paperhouse-empty-note">This page of the ledger is still waiting for its first pieces.</p>
+    </div>
+  )
+}
+
+{model.products.length > 0 && <ProductGrid cards={model.products} />}
+
+<CatalogPagination model={model.pagination} class="paperhouse-pagination" />
+</div>
+</div>

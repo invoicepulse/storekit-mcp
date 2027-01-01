@@ -1,0 +1,121 @@
+---
+import type { StorefrontShellModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import StoreNav from '../../features/storefront/controls/StoreNav.astro';
+import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
+import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
+import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
+
+/**
+ * Bloom header: airy porcelain bar on solid paper with a petal emblem and clean
+ * tracked wordmark, capsule navigation, a pill search field and mint-tinted
+ * account/cart pills. Below lg, row 1 holds brand and menu while row 2 holds
+ * search, account and cart in DOM order; on desktop it is one row in that same
+ * source order, so Tab order matches visual order at every width. Opaque and
+ * non-overlapping on every route, including cart, checkout and Admin login.
+ */
+interface Props {
+  model: StorefrontShellModel;
+}
+
+const { model } = Astro.props;
+const roomForLinks =
+  model.headerLinks.reduce((sum, link) => sum + link.text.length + 3, 0) <= 64;
+const longName = model.storeName.length > 20;
+---
+
+{
+  model.announcement && (
+    <div class="bloom-announce">
+      <div class="bloom-shell-inner bloom-announce-inner">
+        {model.announcement.href ? (
+          <a href={model.announcement.href} class="bloom-announce-link">
+            {model.announcement.text}
+          </a>
+        ) : (
+          <span>{model.announcement.text}</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<header class="bloom-header">
+  <div class="bloom-shell-inner bloom-header-inner">
+    <a href="/" aria-label={model.storeName} class="bloom-brand">
+      {
+        model.logo ? (
+          <StoreImage image={model.logo} class="bloom-logo" />
+        ) : (
+          <>
+            <svg
+              class="bloom-brand-mark"
+              viewBox="0 0 28 28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.35"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M14 12.6C11.6 10.9 11.1 6.4 14 3.4 16.9 6.4 16.4 10.9 14 12.6Z" />
+              <path d="M15.4 14C17.1 11.6 21.6 11.1 24.6 14 21.6 16.9 17.1 16.4 15.4 14Z" />
+              <path d="M14 15.4C16.4 17.1 16.9 21.6 14 24.6 11.1 21.6 11.6 17.1 14 15.4Z" />
+              <path d="M12.6 14C10.9 16.4 6.4 16.9 3.4 14 6.4 11.1 10.9 11.6 12.6 14Z" />
+              <circle cx="14" cy="14" r="1.2" />
+            </svg>
+            <span class:list={['bloom-wordmark', longName && 'bloom-wordmark-long']}>
+              {model.storeName}
+            </span>
+          </>
+        )
+      }
+    </a>
+
+    {
+      model.headerLinks.length > 0 && (
+        <nav aria-label="Primary" class="bloom-nav">
+          <StoreNav
+            links={model.headerLinks}
+            class={roomForLinks ? 'bloom-nav-links bloom-nav-inline' : 'bloom-nav-links'}
+            disclosureClass={roomForLinks
+              ? 'bloom-nav-disclosure bloom-disclosure-auto'
+              : 'bloom-nav-disclosure'}
+          />
+        </nav>
+      )
+    }
+
+    <div class="bloom-search">
+      <StoreSearch
+        action={model.search.action}
+        query={model.search.query}
+        class="bloom-search-form"
+        inputClass="bloom-search-input"
+      />
+      <svg
+        class="bloom-search-icon"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="9" cy="9" r="5.5" />
+        <path d="m13.2 13.2 3.8 3.8" />
+      </svg>
+    </div>
+
+    {
+      (model.account.enabled || model.cart.enabled) && (
+        <div class="bloom-actions">
+          {model.account.enabled && <StoreAccountControl href={model.account.href} class="bloom-tool" />}
+          {model.cart.enabled && <StoreCartControl href={model.cart.href} class="bloom-tool" />}
+        </div>
+      )
+    }
+  </div>
+</header>
