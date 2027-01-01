@@ -30,7 +30,7 @@ The build renders the actual storefront Worker in a temporary Miniflare store pe
 
 For the optional browser test, serve the site as above. With Playwright 1.66.1 and its Chromium browser installed separately, run `node website/demo/browser.cjs` from the repository root. This exercises desktop and phone previews, keyboard controls, product search, variants, cart isolation, simulated checkout and the setup prompt.
 
-The PR verification job also attaches a seven-day `website-preview` artifact. Serve the extracted directory over HTTP at the origin root to try the demos without a StoreKit checkout.
+When Actions storage is available, the PR verification job attaches a seven-day `website-preview` artifact. Serve the extracted directory over HTTP at the origin root to try the demos without a StoreKit checkout. If the upload fails, the job reports a warning and the build instructions above still work. The website build and export checks remain required.
 
 ## Adding a template
 
