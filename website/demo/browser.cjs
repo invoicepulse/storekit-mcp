@@ -46,7 +46,10 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   const disclosure = shop.locator('[data-nav-disclosure] summary:visible').first();
   if (await disclosure.count()) {
     await disclosure.press('Enter');
-    await shop.locator('[data-nav-disclosure] a[href*="/categories/"]:visible').first().press('Enter');
+    await shop
+      .locator('[data-nav-disclosure] a[href*="/categories/"]:visible')
+      .first()
+      .press('Enter');
   } else {
     await shop.locator('a[href*="/categories/"]:visible').first().press('Enter');
   }
@@ -112,20 +115,31 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   await p.locator('.pv-use').click();
   await p.waitForURL(origin + '/?template=' + slug + '#setup');
   assert.equal(await p.locator('#prompt-design-select').inputValue(), id);
+  const preview = p.locator('#instructions');
   assert.ok(
-    (await p.locator('#instructions').innerText()).includes(
-      '/admin/setup?design=' + id + '&catalog=sample&home=showcase',
+    await preview.evaluate(
+      (el) => el.clientHeight <= 3 * parseFloat(getComputedStyle(el).lineHeight) + 1,
     ),
   );
-  await p.locator('[name=catalog_mode][value=empty]').check();
-  assert.match(await p.locator('#instructions').innerText(), /&catalog=empty/);
+  for (const mode of ['sample', 'empty']) {
+    await p.locator('[name=catalog_mode][value=' + mode + ']').check();
+    await p.locator('#copy-prompt').click();
+    await p
+      .locator('#copy-status')
+      .filter({ hasText: /Copied!/ })
+      .waitFor();
+    const prompt = await p.evaluate(() => navigator.clipboard.readText());
+    assert.ok(prompt.includes('/admin/setup?design=' + id + '&catalog=' + mode + '&home=showcase'));
+    assert.ok(prompt.includes('ADMIN_SETUP_TOKEN'));
+    assert.ok(prompt.endsWith('Leave real payments off.'));
+  }
   await fits(p);
   console.log(name, mobile ? 'mobile' : 'desktop', 'OK');
 }
 (async () => {
   const browser = await chromium.launch();
   try {
-    const p = await browser.newPage();
+    const p = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
     p.setDefaultTimeout(9000);
     p.on('pageerror', (e) => errors.push(String(e)));
     p.on('response', (r) => {

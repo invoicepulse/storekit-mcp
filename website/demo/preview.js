@@ -1,5 +1,12 @@
 (() => {
   'use strict';
+  // Deferred scripts run after the render-blocking CSS has loaded or failed.
+  if (!getComputedStyle(document.documentElement).getPropertyValue('--demo-visible')) {
+    document.documentElement.style.setProperty(
+      '--demo-message',
+      '"Styles could not load. Refresh to retry."',
+    );
+  }
 
   const body = document.body;
   if (!body) return;
