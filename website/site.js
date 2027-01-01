@@ -1,9 +1,3 @@
-const preview = document.querySelector("#preview");
-const phone = preview?.querySelector("source");
-const desktop = preview?.querySelector("img");
-const options = document.querySelectorAll("[data-design]");
-const dialog = document.querySelector("dialog");
-
 const instructions = document.querySelector("#instructions");
 const copyStatus = document.querySelector("#copy-status");
 const initialStatus = copyStatus.textContent;
@@ -23,18 +17,6 @@ document.querySelector("#copy-prompt").addEventListener("click", async () => {
   }
 });
 
-const descriptions = {
-  runway: "Runway storefront featuring a linen journal in oversized type",
-  default:
-    "Classic pairs serif headings with a grid of equally sized product photos on warm paper",
-  studio: "Studio uses large photos against a near-black gallery background",
-  market:
-    "Market packs small product photos, prices and stock labels into a dense grid",
-  corner:
-    "Corner groups products by category on a white background with green accents",
-  lab: "Lab displays a featured journal and smaller stationery items on rounded tiles",
-};
-
 const designSelect = document.querySelector("#prompt-design-select");
 const catalogRadios = document.querySelectorAll('input[name="catalog_mode"]');
 const templateStatus = document.querySelector("#template-status");
@@ -43,12 +25,6 @@ const promptDesignId = document.querySelector("#prompt-design-id");
 const promptDesignStep = document.querySelector("#prompt-design-step");
 const promptCatalogStep = document.querySelector("#prompt-catalog-step");
 const promptOrderStep = document.querySelector("#prompt-order-step");
-const chosenDesign = document.querySelector("#chosen-design");
-
-function optionForId(id) {
-  return Array.from(designSelect.options).find((opt) => opt.value === id);
-}
-
 function catalogMode() {
   const checked = document.querySelector('input[name="catalog_mode"]:checked');
   return checked && checked.value === "empty" ? "empty" : "sample";
@@ -84,57 +60,14 @@ function resetCopyStatus() {
   copyStatus.textContent = initialStatus;
 }
 
-function showScreenshot(button) {
-  const design = button.dataset.design;
-  for (const item of options)
-    item.setAttribute("aria-pressed", String(item === button));
-  phone.srcset = "assets/" + design + "-phone.webp";
-  desktop.src = "assets/" + design + ".webp";
-  desktop.alt = descriptions[design];
-  chosenDesign.textContent = button.textContent.trim();
-}
-
-function applyDesignId(id) {
-  const option = optionForId(id);
-  if (!option) return;
-  designSelect.value = option.value;
-  resetCopyStatus();
-}
-
-for (const option of options) {
-  option.addEventListener("click", () => {
-    showScreenshot(option);
-    applyDesignId(option.dataset.design);
-    templateStatus.textContent = "";
-  });
-}
-
 designSelect.addEventListener("change", () => {
-  const previewButton = Array.from(options).find(
-    (button) => button.dataset.design === designSelect.value,
-  );
-  if (previewButton) showScreenshot(previewButton);
   templateStatus.textContent = "";
   resetCopyStatus();
-});
-
-document.querySelector("#start-with-design")?.addEventListener("click", () => {
-  const pressed = document.querySelector('[data-design][aria-pressed="true"]');
-  if (pressed) applyDesignId(pressed.dataset.design);
 });
 
 for (const radio of catalogRadios) {
   radio.addEventListener("change", resetCopyStatus);
 }
-
-document.querySelector("#expand")?.addEventListener("click", () => {
-  const selected = document.querySelector("[aria-pressed=true]");
-  dialog.querySelector("strong").textContent = selected.textContent;
-  const image = dialog.querySelector("img");
-  image.src = matchMedia(phone.media).matches ? phone.srcset : desktop.src;
-  image.alt = desktop.alt;
-  dialog.showModal();
-});
 
 const logos = document.querySelector(".agent-logos");
 const logoNames = "Claude, Codex and Google Antigravity";
@@ -169,10 +102,6 @@ if (requested) {
     : null;
   if (match) {
     designSelect.value = match.value;
-    const previewButton = Array.from(options).find(
-      (button) => button.dataset.design === match.value,
-    );
-    if (previewButton) showScreenshot(previewButton);
     templateStatus.textContent = `Selected ${match.textContent.trim()} for your store.`;
   } else {
     templateStatus.textContent =

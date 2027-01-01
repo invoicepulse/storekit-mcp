@@ -4,7 +4,7 @@ import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse, serialize } from 'parse5';
 import { catalogs, withStore } from './fixtures.mjs';
-import { gallery, preview, setupOptions } from './preview.mjs';
+import { featuredShops, gallery, preview, setupOptions } from './preview.mjs';
 
 const out = 'website/dist/demo';
 const sorts = ['newest', 'price', 'name'].flatMap((sort) =>
@@ -118,7 +118,9 @@ export async function exportDemos() {
   const homepage = await readFile('website/index.html', 'utf8');
   await save(
     'website/dist',
-    homepage.replace('<!-- template-options -->', () => setupOptions(designs)),
+    homepage
+      .replace('<!-- featured-shops -->', () => featuredShops(designs))
+      .replace('<!-- template-options -->', () => setupOptions(designs)),
   );
   await save(out, gallery(designs));
   // The same dependency-free formatter runs in the storefront and in the demo cart.
@@ -144,10 +146,9 @@ export async function exportDemos() {
       const photo = design.slug + '/' + i + '.webp';
       await cp('website/demo/photos/' + photo, join(dir, 'photos', i + '.webp'));
     }
-    const pages = ['/products', ...design.categories.map((c) => '/categories/' + c.key)].flatMap((path) => [
-      path,
-      ...sorts.map((s) => path + s),
-    ]);
+    const pages = ['/products', ...design.categories.map((c) => '/categories/' + c.key)].flatMap(
+      (path) => [path, ...sorts.map((s) => path + s)],
+    );
     pages.unshift('/');
     pages.push(...design.products.map((p) => '/products/' + p.key));
     const routes = new Set(pages.map(shopPath));

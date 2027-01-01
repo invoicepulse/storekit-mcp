@@ -28,6 +28,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 12 | Flagship storefronts and six parallel designs | After 11, remote only | Done |
 | 13 | Interactive template demos and setup selection | After 12 | Done |
 | 14 | Featured homepages and expanded template demos | After 13 | Done |
+| 15 | Feature six live shops on the website homepage | After 14 | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -179,6 +180,10 @@ All 14 templates have static, interactive previews under `/demo/<slug>/`. See [w
 ### Task 14: Featured homepages and expanded template demos
 
 Choose Featured storefront in Admin → Settings → Home page. The default stays Product list. See CUSTOMIZING.md for the optional opening component and product description sections. Run website:build and the browser checks in website/README.md after changing a preview.
+
+### Task 15: Homepage showcase
+
+Edit featuredShops in website/demo/preview.mjs to change the six picks. The gallery and setup selector still include every registered design.
 
 ## Keep the maintainer posted
 
