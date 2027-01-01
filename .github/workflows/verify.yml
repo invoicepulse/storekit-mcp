@@ -51,13 +51,25 @@ jobs:
         run: npm run verify
 
       - name: Export public template demos from the verified Worker
-        run: npm run website:export
+        run: |
+          npm run website:export
+          test -s website/dist/index.html
+          test -s website/dist/demo/index.html
 
+      # Publishing a convenience download relies on shared Actions storage.
       - name: Attach the static website for preview
+        id: preview
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: website-preview
           path: website/dist/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Explain unavailable preview download
+        if: steps.preview.outcome == 'failure'
+        run: |
+          echo "::warning::The website passed verification but the preview upload failed. See the upload log for details."
+          echo 'For a preview, run `npm ci` and `npm run website:build` in a development environment and serve `website/dist` at the origin root. See `website/README.md` for instructions.' >> "$GITHUB_STEP_SUMMARY"
