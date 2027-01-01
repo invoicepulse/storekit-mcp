@@ -51,11 +51,33 @@ function head({ title, description }) {
   </head>`;
 }
 
+export function featuredShops(designs) {
+  const picks = [
+    ['dotparade', 'Bags & accessories'],
+    ['stillwell', 'Clothing'],
+    ['singular', 'Lighting'],
+    ['bloom', 'Skincare'],
+    ['terrain', 'Outdoor gear'],
+    ['gallery', 'Art prints'],
+  ];
+  return picks
+    .map(([slug, category]) => {
+      const design = designs.find((d) => d.slug === slug);
+      if (!design) throw new Error('Missing featured design ' + slug);
+      return `<a class="featured-shop" href="${demoHref(design)}">
+      <img src="${esc(design.cover)}" alt="" width="864" height="594" loading="lazy">
+      <div><h3>${esc(design.name)}</h3><span>Live demo →</span></div>
+      <small>${esc(category)}</small>
+    </a>`;
+    })
+    .join('\n');
+}
+
 export function setupOptions(designs) {
   return designs
     .map(
       ({ id, slug, name }) =>
-        `<option value="${esc(id)}" data-slug="${esc(slug)}"${id === 'runway' ? ' selected' : ''}>${esc(name)}</option>`,
+        `<option value="${esc(id)}" data-slug="${esc(slug)}"${id === 'stillwell' ? ' selected' : ''}>${esc(name)}</option>`,
     )
     .join('\n');
 }

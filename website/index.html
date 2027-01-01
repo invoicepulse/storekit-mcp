@@ -51,8 +51,8 @@
           Own your
           <span class="store-name"
             ><span class="store-stack" aria-hidden="true"
-              ><img src="assets/studio.webp" alt="" /><img
-                src="assets/runway.webp"
+              ><img src="/demo/covers/singular.webp" alt="" /><img
+                src="/demo/covers/dotparade.webp"
                 alt=""
             /></span>
             online store.</span
@@ -94,98 +94,42 @@
         <div>
           <h3><span>1</span> Ask Claude Code</h3>
           <blockquote>
-            “Switch my store to Lab and announce ‘The weekend collection is
-            here.’”
+            “Switch my store to Stillwell and use the featured storefront
+            homepage.”
           </blockquote>
           <h3><span>2</span> Refresh the storefront</h3>
           <p>
-            The store switched to Lab and showed the new announcement without a
-            rebuild.
+            Your newest product takes the lead. Customers can browse collections
+            below it. Your products, prices and orders stay in place.
           </p>
-          <a
-            class="link"
-            href="https://github.com/invoicepulse/storekit-mcp/blob/main/docs/research/task8-fresh-deployment.md#independent-acceptance-results"
-            >View Task 8 test results ↗</a
-          >
+          <a class="link" href="/demo/stillwell/">Try Stillwell →</a>
         </div>
         <figure>
-          <picture
-            ><source
-              media="(max-width: 600px)"
-              srcset="assets/switch-phone.webp" />
-            <img
-              src="assets/switch.webp"
-              alt="Field Supply in the Lab design with The weekend collection is here across the top"
-              fetchpriority="high"
-          /></picture>
+          <a href="/demo/stillwell/"
+            ><img
+              src="/demo/covers/stillwell.webp"
+              width="864"
+              height="594"
+              alt="Explore Stillwell, featuring a camp-collar linen shirt in a full-width photograph"
+          /></a>
           <figcaption>
-            Prompt and announcement text recreated for this demo.
+            Dayfold, a sample clothing store using Stillwell.
           </figcaption>
         </figure>
       </section>
-      <section id="designs" aria-label="Storefront designs">
-        <div class="designs-heading">
-          <h2>One store, 14 designs.</h2>
-          <a class="link" href="/demo/">Browse all 14 live templates →</a>
-        </div>
+      <section id="designs" aria-labelledby="designs-title">
+        <h2 id="designs-title">Featured storefronts</h2>
         <p class="caption">
-          Every installation includes all 14. Switch during setup, in Admin or
-          by asking your assistant. Your products stay in place, and there’s no
-          rebuild.
+          Explore six live stores. Open a collection, choose a product and try
+          checkout without paying.
         </p>
-        <div class="frame">
-          <div class="toolbar">
-            <div class="dots" aria-hidden="true"></div>
-            <div class="choices" role="group" aria-label="Preview a design">
-              <button data-design="runway" aria-pressed="true">Runway</button>
-              <button data-design="default" aria-pressed="false">
-                Classic
-              </button>
-              <button data-design="studio" aria-pressed="false">Studio</button>
-              <button data-design="market" aria-pressed="false">Market</button>
-              <button data-design="corner" aria-pressed="false">Corner</button>
-              <button data-design="lab" aria-pressed="false">Lab</button>
-            </div>
-            <button id="expand" aria-label="Enlarge storefront screenshot">
-              <svg
-                width="19"
-                height="19"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
-              </svg>
-            </button>
-          </div>
-          <picture id="preview"
-            ><source
-              media="(max-width: 600px)"
-              srcset="assets/runway-phone.webp" />
-            <img
-              src="assets/runway.webp"
-              alt="Runway storefront featuring a linen journal in oversized type"
-              loading="lazy"
-          /></picture>
+        <div class="featured-shops">
+          <!-- featured-shops -->
         </div>
-        <div class="design-footer">
-          <p>Switch anytime in Admin — no rebuild.</p>
-          <a class="link" id="start-with-design" href="#setup"
-            >Start with <span id="chosen-design">Runway</span> →</a
-          >
-        </div>
+        <a class="button primary" href="/demo/"
+          >Browse all 14 templates <span aria-hidden="true">→</span></a
+        >
       </section>
-      <dialog aria-labelledby="title">
-        <div>
-          <strong id="title"></strong>
-          <form method="dialog">
-            <button aria-label="Close screenshot" autofocus>Close ×</button>
-          </form>
-        </div>
-        <img alt="" />
-      </dialog>
       <section id="setup" class="split" aria-labelledby="setup-heading">
         <div>
           <h2 id="setup-heading">Start with a prompt.</h2>
@@ -289,16 +233,17 @@
           >
             <p>
               Help me set up StoreKit MCP in my own Cloudflare account. Use the
-              <strong id="prompt-design">Runway</strong> design (design id:
-              <code id="prompt-design-id">runway</code>). Follow the official
+              <strong id="prompt-design">Stillwell</strong> design (design id:
+              <code id="prompt-design-id">stillwell</code>). Follow the official
               README at https://github.com/invoicepulse/storekit-mcp and use its
               provisioning script (npm run provision:cf -- &lt;slug&gt;), not
               the untested Deploy to Cloudflare button.
             </p>
             <p id="prompt-design-step">
-              Open /admin/setup?design=runway&amp;catalog=sample&amp;home=showcase on my
-              storefront during setup so Runway is preselected in Design. Keep
-              it selected when you finish.
+              Open
+              /admin/setup?design=stillwell&amp;catalog=sample&amp;home=showcase
+              on my storefront during setup so Stillwell is preselected in
+              Design. Keep it selected when you finish.
             </p>
             <p id="prompt-catalog-step">
               In /admin/setup, tick “Load the demo catalog” to add the standard
@@ -316,7 +261,7 @@
               the README.
             </p>
             <p id="prompt-order-step">
-              Confirm the storefront renders in Runway, then help me place a
+              Confirm the storefront renders in Stillwell, then help me place a
               no-charge order on a standard demo product with the built-in demo
               payment method (method: "demo"). Leave real payments off.
             </p>

@@ -793,6 +793,15 @@ if (home) {
     if (!home.ids.has(id))
       fail(home.label, `marketing homepage missing #${id} targeted by gallery/preview links`);
   }
+  const featured = home.nodes.filter((n) => n.tagName === 'a' && attrs(n).class === 'featured-shop');
+  if (new Set(featured.map((n) => attrs(n).href)).size !== 6 || featured.length !== 6)
+    fail(home.label, 'expected six distinct featured shops');
+  for (const link of featured) {
+    const design = designs.find((d) => attrs(link).href === '/demo/' + d.slug + '/');
+    const cover = link.childNodes.find((n) => n.tagName === 'img');
+    if (!design || !cover || attrs(cover).src !== design.cover)
+      fail(home.label, 'featured demo link and cover must match the same registered design');
+  }
   const selectOptions = new Set(
     home.nodes.filter((n) => n.tagName === 'option').map((n) => attrs(n).value),
   );
