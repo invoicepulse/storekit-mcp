@@ -99,15 +99,7 @@ function savedDesign(worker) {
   return worker.db.prepare("SELECT value FROM settings WHERE key = 'design'").first('value');
 }
 
-/** The design the setup form's picker has selected (plain radios or a select). */
 function selectedDesign(html) {
-  const radios = [...html.matchAll(/<input\b[^>]*>/g)]
-    .map(([tag]) => tag)
-    .filter((tag) => /\bname="design"/.test(tag));
-  if (radios.length) {
-    const checked = radios.find((tag) => /\schecked(\s|=|>|\/|$)/.test(tag));
-    return checked ? checked.match(/\bvalue="([^"]*)"/)?.[1] ?? null : null;
-  }
   const select = html.match(/<select\b[^>]*\bname="design"[^>]*>[\s\S]*?<\/select>/)?.[0];
   if (select) {
     const selected = [...select.matchAll(/<option\b[^>]*>/g)]
@@ -158,6 +150,15 @@ function assertWears(href, id) {
       assert.equal(selectedDesign(await response.text()), id, `GET /admin/setup?design=${id} did not preselect "${id}"`);
     }
 
+    for (const mode of ['sample', 'empty', 'unknown']) {
+      const page = await get(worker, '/admin/setup?design=tutti&catalog=' + mode);
+      const markup = await page.text();
+      assert.equal(selectedDesign(markup), 'tutti');
+      const box = markup.match(/<input\b[^>]*name="seed_demo"[^>]*>/)?.[0];
+      assert.ok(box);
+      assert.equal(/\schecked\b/.test(box), mode === 'sample');
+    }
+    assert.equal(await worker.db.prepare('SELECT COUNT(*) AS n FROM products').first('n'), 0);
     const unknown = await get(worker, `/admin/setup?design=${UNKNOWN_DESIGN}`);
     assert.equal(unknown.status, 200);
     assert.notEqual(selectedDesign(await unknown.text()), UNKNOWN_DESIGN, 'unknown ?design= was preselected');
@@ -191,7 +192,6 @@ function assertWears(href, id) {
     assert.equal(await savedDesign(worker), DESIGN_TO_TEST, 'setup did not save the chosen design');
 
     // Same Worker, never rebuilt or restarted: shoppers get the chosen design on `/`.
-    assertWears(await homepageStylesheet(worker), DESIGN_TO_TEST);
     assertWears(await homepageStylesheet(worker), DESIGN_TO_TEST);
 
     // Once a password exists, the normal Admin gate still protects /admin/setup:
@@ -239,7 +239,7 @@ function assertWears(href, id) {
   try {
     const setup = await post(worker, { ...FIELDS, setup_token: TEST_ADMIN_SETUP_TOKEN });
     assert.equal(setup.status, 303, await setup.text());
-    assert.ok([null, undefined, DEFAULT_ID].includes(await savedDesign(worker)));
+    assert.equal(await savedDesign(worker), null);
     assertWears(await homepageStylesheet(worker), DEFAULT_ID);
     console.log('admin bootstrap: setup without a design keeps the default storefront');
   } finally {

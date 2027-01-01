@@ -52,3 +52,12 @@ jobs:
 
       - name: Export public template demos from the verified Worker
         run: npm run website:export
+
+      - name: Attach the static website for preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-preview
+          path: website/dist/
+          if-no-files-found: error
+          retention-days: 7

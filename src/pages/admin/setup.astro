@@ -42,6 +42,8 @@ let currencyError = '';
 let setupTokenError = '';
 /** The submitted choice, so an error in another field does not reset the picker. */
 let chosenCurrency: string | null = null;
+// The URL only preselects the first-run checkbox. Only a checked POST can seed.
+let loadSamples = !hasPassword && Astro.url.searchParams.get('catalog') === 'sample';
 let designError = '';
 /** Posted design id; null when the field was absent, which leaves `design` unwritten. */
 let postedDesign: string | null = null;
@@ -54,6 +56,7 @@ if (Astro.request.method === 'POST') {
   const pw = String(form.get('admin_password') ?? '');
   // A locked picker is disabled and sends nothing, which means "leave it as it is".
   chosenCurrency = normalizeCurrency(form.get('currency') ?? (await requestCurrency(Astro.locals)));
+  loadSamples = form.get('seed_demo') === 'on';
   const rawDesign = form.get('design');
   if (rawDesign !== null) {
     postedDesign = String(rawDesign);
@@ -123,7 +126,7 @@ if (Astro.request.method === 'POST') {
     }
     // Optional demo catalog (guarded so it never clobbers an existing catalog; a
     // seed failure shouldn't block finishing — the store just starts empty).
-    if (form.get('seed_demo') === 'on' && (await catalogIsEmpty(env.DB))) {
+    if (loadSamples && (await catalogIsEmpty(env.DB))) {
       try {
         await seedDemoCatalog(env.DB, chosenCurrency, {
           storage: getStorage(),
@@ -295,6 +298,7 @@ const selectedDesign =
           <input
             type="checkbox"
             name="seed_demo"
+            checked={loadSamples}
             class="mt-0.5 rounded border-gray-300 text-brand focus:ring-brand"
           />
           <span>

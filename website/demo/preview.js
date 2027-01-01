@@ -127,8 +127,9 @@
       if (!path.startsWith(shopBase)) return;
       const relative = path.slice(shopBase.length);
       if (!routes.has(relative)) return;
-      openLink.href = path;
+      // A frame navigation already creates a joint browser history entry.
       history.replaceState(null, '', location.pathname + (relative ? '#/' + relative : ''));
+      openLink.href = location.href;
     }
     function followLink() {
       if (location.hash === '#shop-frame') return;

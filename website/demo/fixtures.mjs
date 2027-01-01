@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { DESIGNS } from '../../src/features/design/designs.ts';
 import { startTestStore, TEST_ORIGIN } from '../../test/helpers/integration-store.mjs';
 
-const slugify = (value) =>
+export const slugify = (value) =>
   value
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -56,6 +56,7 @@ export async function catalogs() {
       assert.equal(new Set(products.map((p) => p.key)).size, 4, slug);
       return {
         ...design,
+        currency: 'usd',
         slug,
         brand,
         tagline,
@@ -70,7 +71,10 @@ export async function catalogs() {
 // These bindings are created in memory and discarded after rendering one shop.
 // No merchant database or deployed Worker is read during the export.
 export async function withStore(design, render) {
-  const { mf, db, post } = await startTestStore({ storeName: design.brand });
+  const { mf, db, post } = await startTestStore({
+    storeName: design.brand,
+    currency: design.currency,
+  });
   try {
     const saved = await post(
       '/admin/settings',

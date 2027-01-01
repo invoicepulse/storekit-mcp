@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { cp, mkdir, readdir, writeFile } from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse, serialize } from 'parse5';
 import { catalogs, withStore } from './fixtures.mjs';
-import { gallery, preview } from './preview.mjs';
+import { gallery, preview, setupOptions } from './preview.mjs';
 
 const out = 'website/dist/demo';
 const sorts = ['newest', 'price', 'name'].flatMap((sort) =>
@@ -29,7 +30,7 @@ function shopPath(url) {
 
 function staticShop(html, design, routes, styles) {
   const doc = parse(html);
-  const { slug, brand, products } = design;
+  const { slug, brand, products, currency } = design;
   const root = '/demo/' + slug + '/shop/';
   function keep(node) {
     const tag = node.tagName;
@@ -93,7 +94,7 @@ function staticShop(html, design, routes, styles) {
     return true;
   }
   keep(doc);
-  const data = JSON.stringify({ slug, brand, products }).replaceAll('<', '\\u003c');
+  const data = JSON.stringify({ slug, brand, products, currency }).replaceAll('<', '\\u003c');
   const policy =
     "default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'";
   const additions =
@@ -106,7 +107,7 @@ function staticShop(html, design, routes, styles) {
       () =>
         '<script type="application/json" id="demo-data">' +
         data +
-        '</script><script src="/demo/shop.js"></script></body>',
+        '</script><script type="module" src="/demo/shop.js"></script></body>',
     );
 }
 
@@ -114,12 +115,28 @@ export async function exportDemos() {
   const shops = await catalogs();
   const designs = shops.map(({ products, categories, ...details }) => details);
   const styles = new Set();
+  const homepage = await readFile('website/index.html', 'utf8');
+  await save(
+    'website/dist',
+    homepage.replace('<!-- template-options -->', () => setupOptions(designs)),
+  );
   await save(out, gallery(designs));
+  // The same dependency-free formatter runs in the storefront and in the demo cart.
+  const money = await readFile('src/money.ts', 'utf8');
+  await writeFile(join(out, 'money.js'), stripTypeScriptTypes(money));
   await writeFile(join(out, 'designs.json'), JSON.stringify(designs));
   for (const asset of ['preview.css', 'preview.js', 'shop.css', 'shop.js'])
     await cp('website/demo/' + asset, join(out, asset));
   for (const design of shops) {
     const dir = join(out, design.slug);
+    const fonts = join('src/themes', design.id, 'fonts');
+    const files = await readdir(fonts).catch((error) => {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    });
+    for (const file of files.filter((name) => name.endsWith('.txt'))) {
+      await cp(join(fonts, file), join('website/dist/assets', design.id + '-' + file));
+    }
     const cover = design.slug + '.webp';
     await cp(join('website/demo/covers', cover), join(out, 'covers', cover));
 

@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
+import { slugify } from './fixtures.mjs';
 import { DESIGNS } from '../../src/features/design/designs.ts';
 
 const siteDir = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
@@ -27,6 +28,7 @@ const DEMO_ROOT_FILES = new Set([
   'preview.js',
   'shop.css',
   'shop.js',
+  'money.js',
 ]);
 const SHOP_FORBIDDEN_TAGS = new Set([
   'base',
@@ -48,11 +50,6 @@ function fail(file, msg) {
     errors.push(line);
   }
 }
-const slugify = (v) =>
-  String(v)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 function escapeRegExp(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -304,7 +301,7 @@ if (isDir(demoDir)) {
   fail('demo', 'website/dist/demo directory does not exist');
 }
 
-for (const asset of ['preview.css', 'preview.js', 'shop.css', 'shop.js']) {
+for (const asset of ['preview.css', 'preview.js', 'shop.css', 'shop.js', 'money.js']) {
   const p = join(demoDir, asset);
   if (!isFile(p) || statSync(p).size === 0) fail(`demo/${asset}`, 'missing or empty shared asset');
 }
@@ -562,6 +559,7 @@ for (const page of docs.values()) {
         if (!data || data.slug !== shopSlug)
           fail(label, `#demo-data slug ${data && data.slug} != shop slug ${shopSlug}`);
         if (shopCtx && shopCtx.catalog) {
+          if (data.currency !== shopCtx.design.currency) fail(label, 'mismatched currency');
           if (data.brand !== shopCtx.catalog.brand)
             fail(
               label,
@@ -600,6 +598,7 @@ for (const page of docs.values()) {
     if (
       executableScripts.length !== 1 ||
       executableScripts[0].a.src !== '/demo/shop.js' ||
+      executableScripts[0].a.type !== 'module' ||
       executableScripts[0].text.trim() !== ''
     ) {
       fail(

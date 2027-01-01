@@ -1,15 +1,18 @@
+import { formatMoney } from './money.js';
+
 // The exporter maps every form to a demo operation and removes the live scripts.
 // Only quantities and catalogue IDs persist, scoped to this tab and template.
 (() => {
-  const { slug, brand, products } = JSON.parse(document.getElementById('demo-data').textContent);
+  const { slug, brand, products, currency } = JSON.parse(
+    document.getElementById('demo-data').textContent,
+  );
   const key = 'storekit.demo.' + slug + '.cart';
   const catalog = new Map(
     products.flatMap((product) =>
       product.variants.map((variant) => [variant.id, { product, variant }]),
     ),
   );
-  const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-  const price = (cents) => dollars.format(cents / 100);
+  const price = (amount) => formatMoney(amount, currency);
   const cart = new Map();
 
   function restore() {
@@ -178,7 +181,7 @@
         }
         show(
           'Order confirmed',
-          node('p', 'This was a simulation. You were charged $0.00 and nothing will ship.'),
+          node('p', 'This was a simulation. No payment was taken and nothing will ship.'),
           receipt,
           button('Continue shopping', () => dialog.close(), 'demo-primary'),
         );
@@ -235,17 +238,19 @@
     });
   }
   const share = document.querySelector('[data-share]');
-  if (share && navigator.clipboard) {
-    share.classList.remove('hidden');
+  if (share && (navigator.clipboard || navigator.share)) {
+    share.classList.replace('hidden', 'inline-flex');
     share.addEventListener('click', async () => {
       const label = share.querySelector('[data-share-label]');
       const url = new URL(location.href);
       url.pathname = '/demo/' + slug + '/';
       url.hash = '/' + location.pathname.split('/shop/')[1];
       try {
+        if (navigator.share) return await navigator.share({ title: document.title, url: url.href });
         await navigator.clipboard.writeText(url.href);
         label.textContent = 'Link copied';
-      } catch {
+      } catch (error) {
+        if (error.name === 'AbortError') return;
         window.prompt('Copy product link', url.href);
       }
     });

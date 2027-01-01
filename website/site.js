@@ -1,6 +1,6 @@
 const preview = document.querySelector("#preview");
-const phone = preview.querySelector("source");
-const desktop = preview.querySelector("img");
+const phone = preview?.querySelector("source");
+const desktop = preview?.querySelector("img");
 const options = document.querySelectorAll("[data-design]");
 const dialog = document.querySelector("dialog");
 
@@ -45,16 +45,6 @@ const promptCatalogStep = document.querySelector("#prompt-catalog-step");
 const promptOrderStep = document.querySelector("#prompt-order-step");
 const chosenDesign = document.querySelector("#chosen-design");
 
-function optionSlug(option) {
-  return (
-    option.dataset.slug ||
-    option.textContent
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-  );
-}
-
 function optionForId(id) {
   return Array.from(designSelect.options).find((opt) => opt.value === id);
 }
@@ -72,17 +62,17 @@ function updatePrompt() {
   promptDesign.textContent = name;
   promptDesignId.textContent = id;
   promptDesignStep.textContent =
-    `Design: open /admin/setup?design=${id} on my storefront during setup ` +
+    `Open /admin/setup?design=${id}&catalog=${catalogMode()} on my storefront during setup ` +
     `so ${name} is preselected in Design. Keep it selected when you finish.`;
   if (catalogMode() === "sample") {
     promptCatalogStep.textContent =
-      "Catalog: in /admin/setup, tick “Load the demo catalog” to add the standard 30 demo products (not the template preview items). Choose my currency in the wizard before finishing, because products lock the currency.";
+      "In /admin/setup, tick “Load the demo catalog” to add the standard 30 demo products. The preview items stay on the template site. Choose my currency in the wizard before finishing, because products lock the currency.";
     promptOrderStep.textContent =
       `Confirm the storefront renders in ${name}, then help me place a no-charge order on a standard demo product ` +
       'with the built-in demo payment method (method: "demo"). Leave real payments off.';
   } else {
     promptCatalogStep.textContent =
-      "Catalog: in /admin/setup, leave “Load the demo catalog” unchecked and do not seed sample products. Choose my currency in the wizard before finishing so I can add my own products afterward.";
+      "In /admin/setup, leave “Load the demo catalog” unchecked and do not seed sample products. Choose my currency in the wizard before finishing so I can add my own products afterward.";
     promptOrderStep.textContent =
       `Confirm the storefront renders in ${name}. Because the catalog is empty, ask before creating one small test product ` +
       '(or use a product I add) for a no-charge order with the built-in demo payment method (method: "demo"). Leave real payments off.';
@@ -128,7 +118,7 @@ designSelect.addEventListener("change", () => {
   resetCopyStatus();
 });
 
-document.querySelector("#start-with-design").addEventListener("click", () => {
+document.querySelector("#start-with-design")?.addEventListener("click", () => {
   const pressed = document.querySelector('[data-design][aria-pressed="true"]');
   if (pressed) applyDesignId(pressed.dataset.design);
 });
@@ -137,7 +127,7 @@ for (const radio of catalogRadios) {
   radio.addEventListener("change", resetCopyStatus);
 }
 
-document.querySelector("#expand").addEventListener("click", () => {
+document.querySelector("#expand")?.addEventListener("click", () => {
   const selected = document.querySelector("[aria-pressed=true]");
   dialog.querySelector("strong").textContent = selected.textContent;
   const image = dialog.querySelector("img");
@@ -174,7 +164,7 @@ if (requested) {
   const match = /^[a-z0-9][a-z0-9-]*$/.test(requested)
     ? Array.from(designSelect.options).find(
         (option) =>
-          optionSlug(option) === requested || option.value === requested,
+          option.dataset.slug === requested || option.value === requested,
       )
     : null;
   if (match) {

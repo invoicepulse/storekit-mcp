@@ -66,7 +66,7 @@ npm run provision:local
 npm run dev
 ```
 
-Open **http://localhost:4321/** for the store and **http://localhost:4321/admin** for Admin. The first visit opens the setup wizard: choose the store name, time zone and currency and create the admin password. Local development bypasses the login gate, but a public deployment does not.
+Open **http://localhost:4321/** for the store and **http://localhost:4321/admin** for Admin. The first visit opens the setup wizard: choose the store name, time zone, currency and design and create the admin password. Local development bypasses the login gate, but a public deployment does not.
 
 `provision:local` builds the Worker, migrates the local D1 database and generates local `AUTH_SECRET`, `SECRETS_KEK` and `ADMIN_SETUP_TOKEN` values in the gitignored `.dev.vars`. To add demo products before starting the dev server, run `npm run db:seed`. The demo payment rail creates orders without charging anyone. Local `astro dev` bypasses the login gate; production-mode `npm run preview` asks for the `ADMIN_SETUP_TOKEN` from `.dev.vars` on first-run setup.
 

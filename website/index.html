@@ -201,7 +201,8 @@
           </p>
           <p>
             <a class="link" href="/demo/">Browse the template gallery →</a> —
-            pick “Use this template” on a live demo to bring that design here.
+            select “Use this template” to bring a design here. Already have a
+            store? Choose the same design in Admin → Settings → Design.
           </p>
           <details>
             <summary>Prefer to set up manually?</summary>
@@ -223,26 +224,13 @@
         <div class="prompt">
           <div class="prompt-header">
             <h3>Store setup prompt</h3>
-            <a href="#designs">Change design</a>
+            <a href="/demo/">Compare designs</a>
           </div>
           <div class="prompt-options">
             <label class="prompt-design-field" for="prompt-design-select">
               <span>Design</span>
               <select id="prompt-design-select">
-                <option value="default">Classic</option>
-                <option value="studio">Studio</option>
-                <option value="market">Market</option>
-                <option value="corner">Corner</option>
-                <option value="runway" selected>Runway</option>
-                <option value="lab">Lab</option>
-                <option value="stillwell">Stillwell</option>
-                <option value="tutti">Dotparade</option>
-                <option value="pantry">Pantry</option>
-                <option value="bloom">Bloom</option>
-                <option value="terrain">Terrain</option>
-                <option value="paperhouse">Paperhouse</option>
-                <option value="gallery">Gallery</option>
-                <option value="singular">Singular</option>
+                <!-- template-options -->
               </select>
             </label>
             <fieldset class="catalog-choice">
@@ -308,15 +296,15 @@
               the untested Deploy to Cloudflare button.
             </p>
             <p id="prompt-design-step">
-              Design: open /admin/setup?design=runway on my storefront during
-              setup so Runway is preselected in Design. Keep it selected when
-              you finish.
+              Open /admin/setup?design=runway&amp;catalog=sample on my
+              storefront during setup so Runway is preselected in Design. Keep
+              it selected when you finish.
             </p>
             <p id="prompt-catalog-step">
-              Catalog: in /admin/setup, tick “Load the demo catalog” to add the
-              standard 30 demo products (not the template preview items). Choose
-              my currency in the wizard before finishing, because products lock
-              the currency.
+              In /admin/setup, tick “Load the demo catalog” to add the standard
+              30 demo products. The preview items stay on the template site.
+              Choose my currency in the wizard before finishing, because
+              products lock the currency.
             </p>
             <p>
               Explain each step in plain language, ask for my store name and
@@ -414,9 +402,9 @@
           <div>
             <h3>What shipped</h3>
             <p>
-              StoreKit MCP v0.1.0 runs on Cloudflare Workers with D1 for store
-              data and R2 for files. It includes 14 designs, a storefront, Admin
-              and an MCP service for each shop.
+              StoreKit MCP runs on Cloudflare Workers with D1 for store data and
+              R2 for files. It includes 14 designs, a storefront, Admin and an
+              MCP service for each shop.
             </p>
             <h3>What we tested</h3>
             <p>

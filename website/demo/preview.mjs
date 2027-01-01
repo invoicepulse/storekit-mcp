@@ -11,9 +11,7 @@ function esc(value) {
 }
 
 function slugSegment(design) {
-  const raw =
-    design && design.slug != null ? String(design.slug) : String((design && design.id) || '');
-  return encodeURIComponent(raw);
+  return encodeURIComponent(design.slug);
 }
 
 function demoHref(design) {
@@ -53,16 +51,17 @@ function head({ title, description }) {
   </head>`;
 }
 
-function normalizeList(designs) {
-  return Array.isArray(designs) ? designs.filter(Boolean) : [];
+export function setupOptions(designs) {
+  return designs
+    .map(
+      ({ id, slug, name }) =>
+        `<option value="${esc(id)}" data-slug="${esc(slug)}"${id === 'runway' ? ' selected' : ''}>${esc(name)}</option>`,
+    )
+    .join('\n');
 }
 
 function cardMarkup(design, index) {
-  const name = String(design.name || design.id || design.slug || 'Template');
-  const brand = String(design.brand || '').trim();
-  const tagline = String(design.tagline || '').trim();
-  const description = String(design.description || '').trim();
-  const slugText = String(design.slug || design.id || '');
+  const { name, brand, tagline, description, slug: slugText } = design;
   const demo = esc(demoHref(design));
   const use = esc(useHref(design));
   const cover = esc(design.cover);
@@ -101,8 +100,7 @@ function cardMarkup(design, index) {
   </li>`;
 }
 
-export function gallery(designs) {
-  const list = normalizeList(designs);
+export function gallery(list) {
   const count = list.length;
   const cards = list.map(cardMarkup).join('\n');
   const noun = count === 1 ? 'template' : 'templates';
@@ -121,7 +119,7 @@ export function gallery(designs) {
         <nav aria-label="Main">
           <a href="/demo/" aria-current="page">Live demos</a>
           <a href="/#workflow">How it works</a>
-          <a href="/#setup">Get started</a>
+          <a href="/#sponsor">Sponsor</a>
         </nav>
         <a class="button header-cta" href="/#setup">Get started <span aria-hidden="true">→</span></a>
       </div>
@@ -163,18 +161,8 @@ ${cards}
 </html>`;
 }
 
-export function preview(designs, design, routes) {
-  const list = normalizeList(designs);
-  const current = (design &&
-    (list.find((d) => d.slug === design.slug && d.slug != null) ||
-      list.find((d) => d.id === design.id && d.id != null))) ||
-    design ||
-    list[0] || { slug: 'default', name: 'Template', brand: '', tagline: '' };
-  const name = String(current.name || current.id || current.slug || 'Template');
-  const brand = String(current.brand || '').trim();
-  const description = String(
-    current.description || current.tagline || `${name} storefront live preview.`,
-  );
+export function preview(list, current, routes) {
+  const { name, brand, description } = current;
   const shopBase = shopHref(current);
   const currentSlug = slugSegment(current);
   const use = esc(useHref(current));
@@ -193,7 +181,7 @@ export function preview(designs, design, routes) {
     title: `${name} — Live storefront demo · StoreKit MCP`,
     description,
   })}
-  <body class="preview-page" data-page="preview" data-slug="${esc(String(current.slug ?? current.id ?? ''))}" data-shop-base="${esc(shopBase)}">
+  <body class="preview-page" data-page="preview" data-slug="${esc(current.slug)}" data-shop-base="${esc(shopBase)}">
     <a class="skip" href="#shop-frame">Skip to storefront preview</a>
     <header class="pv-toolbar">
       <div class="pv-left">
@@ -212,7 +200,7 @@ export function preview(designs, design, routes) {
           <button type="button" data-viewport-btn="desktop" aria-label="Desktop preview" aria-pressed="true" title="Desktop view (press 1)">${ICONS.monitor}<span>Desktop</span></button>
           <button type="button" data-viewport-btn="phone" aria-label="Phone preview" aria-pressed="false" title="Phone view (press 2)">${ICONS.phone}<span>Phone</span></button>
         </div>
-        <a class="pv-open" id="open-shop" href="${esc(shopBase)}" target="_blank" rel="noopener" title="Open storefront in a new tab" aria-label="Open storefront in a new tab">${ICONS.external}</a>
+        <a class="pv-open" id="open-shop" href="${esc(demoHref(current))}" target="_blank" rel="noopener" title="Open storefront in a new tab" aria-label="Open storefront in a new tab">${ICONS.external}</a>
         <a class="pv-use" href="${use}">Use this template <span aria-hidden="true">→</span></a>
       </div>
     </header>
