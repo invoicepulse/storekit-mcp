@@ -425,3 +425,11 @@ Template changes take effect on deploy — the deploy purges the previous
 version's HTML. Switching design in Admin purges it too, so shoppers get the new
 design on their next page. Admin-managed content (products, logo, navigation) purges on its
 own schedule and needs no template change.
+
+## Featured storefront
+
+Choose **Admin → Settings → Home page → Featured storefront** or pass `home_page: "showcase"` to `update_store_settings`. The default remains the product list. The featured homepage links to the full catalog at `/products`. It selects the newest product for the opening, the next four for New arrivals and the sixth for a spotlight. It previews up to six collections represented among the newest 24 active products. Missing sections drop out automatically.
+
+The theme's ProductGrid renders each shelf. An optional `Opening.astro` receives the lead card and a model with heading, eyebrow and category links. See Stillwell for an example. The shared fallback uses the theme tokens. Respect `model.listingOnly` in Catalog to avoid repeating the opening on Shop all.
+
+In a product description, use a level-two heading such as `## + Materials` followed by a blank line and the body. This creates an expandable section ending at the next level-one or level-two heading. Regular headings stay open. Content pages keep standard Markdown.

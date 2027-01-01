@@ -8,28 +8,148 @@
       "price": 13900,
       "category": "Keyboards",
       "description": "Hot-swappable switches, a gasket-mounted plate and south-facing LEDs give this compact 75% board a cushioned typing feel. Connects over USB-C, Bluetooth or 2.4 GHz and switches between three paired devices.",
-      "options": ["Matte Black", "Anodized Silver"]
+      "options": [
+        "Matte Black",
+        "Anodized Silver"
+      ],
+      "details": "Weight: 1.45 kg. Dimensions: 32.2 x 13.8 x 3.9 cm. CNC 6061 aluminum case with gasket-mounted plate and PORON foam. Hot-swappable 3/5-pin switches (preinstalled tactile, 45 gf). Tri-mode USB-C wired, Bluetooth 5.1 (3 devices) or 2.4 GHz dongle; 4,000 mAh battery. Includes USB-C braided cable, 2.4 GHz receiver, keycap and switch puller.",
+      "care": "Switch off and unplug before cleaning. Remove keycaps and brush debris away, then wipe caps and case with a microfiber cloth lightly dampened with water or 70% isopropyl alcohol. Never submerge the board or pour liquid onto switches."
     },
     {
       "name": "Compact 65% Wireless Keyboard",
       "price": 8900,
       "category": "Keyboards",
       "description": "A slim, low-profile board that slips into a backpack and types quietly at shared tables. Crisp white backlighting, dedicated arrow keys and a 2,000 mAh battery cover long sessions away from an outlet.",
-      "options": ["Standard Keycaps", "Dye-Sub PBT Keycaps"]
+      "options": [
+        "Standard Keycaps",
+        "Dye-Sub PBT Keycaps"
+      ],
+      "details": "Weight: 540 g. Dimensions: 29.5 x 11.2 x 2.4 cm. Low-profile scissor switches with 2.5 mm travel. Bluetooth 5.1 for up to 3 paired devices plus USB-C wired mode. 2,000 mAh battery lasts up to 60 hours with backlight off. USB-C charging cable included.",
+      "care": "Wipe keycaps and chassis with a slightly damp lint-free cloth and dry immediately. Use a soft brush or low-power compressed air between keys. Avoid alcohol above 70% and abrasive cleaners on the backlight legends."
     },
     {
       "name": "11-in-1 USB-C Dock",
       "price": 10400,
       "category": "Desk Accessories",
       "description": "Turn one USB-C port into 4K HDMI, gigabit Ethernet, SD and microSD readers, three USB-A ports and 100 W pass-through charging. The ribbed aluminum shell helps shed heat during heavy transfers.",
-      "options": ["Space Gray", "Natural Aluminum"]
+      "options": [
+        "Space Gray",
+        "Natural Aluminum"
+      ],
+      "details": "Housing: ribbed anodized aluminum, 12.8 x 4.4 x 1.8 cm. Ports: 2x USB-C (data plus 100 W PD pass-through), 3x USB-A 5 Gbps, HDMI 2.0 up to 4K 60 Hz, gigabit Ethernet, SD and microSD UHS-I. Detachable 25 cm USB-C host cable. Bus-powered, no external adapter required.",
+      "care": "Unplug by gripping the connector shell rather than the cable. Keep the vents along the aluminum ribs clear during heavy video or drive use. Wipe the shell with a dry microfiber cloth; do not insert metal objects into ports."
     },
     {
       "name": "Monitor Light Bar",
       "price": 6800,
       "category": "Desk Accessories",
       "description": "An asymmetric LED bar that clamps to your monitor and lights the desk instead of the screen. Stepless brightness and warm-to-cool color temperature adjust from a compact wireless dial.",
-      "options": ["45 cm", "60 cm"]
+      "options": [
+        "45 cm",
+        "60 cm"
+      ],
+      "details": "Length: 45 cm or 60 cm. Power: USB-C 5 V/2 A. CRI 95+ asymmetric optics with 2700K-6500K color temperature and stepless dimming. Weighted clamp fits monitor bezels up to 32 mm thick and screens 0.5-3.2 cm thick. Wireless dial runs on 2 AAA batteries (included).",
+      "care": "Dust the diffuser and housing with a dry or slightly damp microfiber cloth while unplugged. Never spray cleaner directly onto the LED diffuser. Keep the clamp hinge free of grit and replace dial batteries if dimming becomes erratic."
+    },
+    {
+      "name": "Split Ergonomic Mechanical Keyboard",
+      "price": 16900,
+      "category": "Keyboards",
+      "description": "A two-piece split board that keeps wrists straight and shoulders relaxed during long writing and coding days. Tenting legs lift the inner edge to a natural angle, and each half connects over USB-C or Bluetooth 5.1 with hot-swappable switches.",
+      "options": [
+        "Matte Black",
+        "Warm White"
+      ],
+      "details": "Split layout: 2 halves, 88 keys total with 6 programmable macro keys. Connection: USB-C per half plus Bluetooth 5.1 (3 profiles). Switches: hot-swappable tactile, 42 gf actuation. Includes coiled interconnect cable, USB-C cable and magnetic wrist rests.",
+      "care": "Wipe the matte case and wrist rests with a damp microfiber cloth and mild soap solution, then dry. Clean between keycaps with a soft brush. Store flat and avoid pulling the interconnect cable tight at sharp angles."
+    },
+    {
+      "name": "Adjustable Aluminum Laptop Stand",
+      "price": 4900,
+      "category": "Desk Accessories",
+      "description": "Raises a laptop screen to eye level to ease neck strain while keeping keyboards and notebooks accessible underneath. Six angle settings lock firmly, and silicone pads protect the chassis and desk surface.",
+      "options": [
+        "Space Gray",
+        "Silver"
+      ],
+      "details": "Material: anodized aluminum alloy. Folded size: 24 x 4.5 x 2.2 cm; weight: 280 g. Six height positions lifting screen 8-16 cm. Supports laptops and tablets from 10 to 17 inches up to 8 kg. Includes drawstring travel sleeve.",
+      "care": "Wipe aluminum with a damp cloth and mild soap; avoid steel wool or scouring powders. Check that hinge tension and silicone pads are clean and seated before placing a laptop on it."
+    },
+    {
+      "name": "Cardioid USB Condenser Microphone",
+      "price": 11900,
+      "category": "Audio",
+      "description": "Captures warm, focused voice for calls, podcasts and voiceovers while rejecting keyboard clicks and room echo from the sides. A touch-mute ring, gain dial and built-in headphone jack make level checks simple without software.",
+      "options": [
+        "Matte Black",
+        "Silver"
+      ],
+      "details": "Capsule: 16 mm condenser, cardioid pattern. Sample rate: 24-bit/96 kHz via USB-C. Frequency response: 50 Hz-20 kHz; signal-to-noise ratio 85 dB. Includes weighted tilt stand, 2 m USB-C cable, foam windscreen and 3.5 mm monitoring jack.",
+      "care": "Unplug when not in use for long periods. Keep the foam windscreen clean by washing it gently in lukewarm soapy water and letting it dry fully. Store covered to keep dust off the grille and avoid blowing directly into the capsule."
+    },
+    {
+      "name": "Desktop DAC and Headphone Amp",
+      "price": 14900,
+      "category": "Audio",
+      "description": "Replaces a laptop's noisy headphone jack with clean, detailed sound and enough power for demanding over-ear headphones. A solid aluminum volume knob, balanced and single-ended outputs, and optical input cover both music and gaming setups.",
+      "options": [
+        "Space Gray",
+        "Silver"
+      ],
+      "details": "DAC: ESS ES9018K2M, PCM up to 32-bit/384 kHz and DSD256. Outputs: 6.35 mm single-ended (up to 1.2 W into 32 ohms) and 4.4 mm balanced plus RCA line out. Inputs: USB-C and optical S/PDIF. Dimensions: 13 x 10.5 x 3.4 cm. Includes USB-C cable and RCA cable.",
+      "care": "Keep ventilation slots uncovered and away from direct heat or moisture. Wipe the anodized chassis with a dry microfiber cloth. Power down before plugging or unplugging headphones to protect drivers from pops."
+    },
+    {
+      "name": "Closed-Back Studio Headphones",
+      "price": 15900,
+      "category": "Audio",
+      "description": "Over-ear closed-back headphones with 45 mm drivers tuned for balanced mids and controlled bass. Deep memory-foam earcups seal out office and street noise, and both short and coiled cables detach at the earcup.",
+      "options": [
+        "Black",
+        "Tan"
+      ],
+      "details": "Drivers: 45 mm dynamic, 38-ohm impedance, frequency response 15 Hz-28 kHz. Weight: 290 g without cable. Includes 1.2 m straight cable, 2.8 m coiled cable, 6.35 mm screw-on adapter and washable protein-leather earpads.",
+      "care": "Store on a stand or in a dry bag away from sunlight and humidity. Wipe earcups and headband with a barely damp cloth after use and let dry before storing. Detach cables by the plug housing, never by yanking the cord."
+    },
+    {
+      "name": "100W GaN Desktop Charger",
+      "price": 5900,
+      "category": "Power & Charging",
+      "description": "Charges a laptop, tablet and phone at once from one compact GaN block that runs cooler than standard silicon chargers. Intelligent power sharing gives the first USB-C port up to 100 W when used alone.",
+      "options": [
+        "Black",
+        "White"
+      ],
+      "details": "Total output: 100 W max. Ports: 3x USB-C PD 3.0 (100 W/65 W/30 W single-port) and 1x USB-A 22.5 W. Dimensions: 7.2 x 7.2 x 3.1 cm; weight: 215 g. Foldable prongs and 1.5 m AC extension cord included.",
+      "care": "Unplug from the wall before dusting and keep vents clear of papers and fabric. Do not cover with clothing while charging. Use certified E-marked USB-C cables for full 100 W output."
+    },
+    {
+      "name": "2-in-1 Wireless Charging Stand",
+      "price": 6400,
+      "category": "Power & Charging",
+      "description": "Holds a magnetic phone upright at a comfortable viewing angle while charging earbuds on the base below. A weighted non-slip base and soft status LED keep nightstands tidy without bright glare.",
+      "options": [
+        "Matte Black",
+        "White"
+      ],
+      "details": "Wireless output: magnetic pad up to 15 W (MagSafe-compatible alignment), base pad 5 W. Input: USB-C PD 18 W or higher (20 W adapter and 1 m USB-C cable included). Stand tilt: fixed 60 degrees. Dimensions: 11 x 8.5 x 12 cm.",
+      "care": "Wipe surfaces with a dry or slightly damp soft cloth and never immerse. Keep credit cards, metal rings and magnetic mounts between phone and charging surface. Ensure airflow around the base while fast charging."
+    },
+    {
+      "name": "Slim USB-C Power Strip",
+      "price": 4200,
+      "category": "Power & Charging",
+      "description": "A low-profile aluminum power bar that sits neatly behind a monitor stand or under a desk edge. Three widely spaced AC outlets leave room for chunky plugs, while two USB-C and one USB-A port charge smaller devices directly.",
+      "options": [
+        "Black",
+        "White"
+      ],
+      "details": "AC outlets: 3 universal-spaced grounded outlets, 2500 W max total, 250 V / 10 A (verify local plug version). USB: 2x USB-C (20 W PD each, 30 W shared max) and 1x USB-A (12 W). 1.8 m braided power cord with flat plug and overload reset switch.",
+      "care": "Keep dry and off carpeted floors where dust collects; never daisy-chain into another power strip. Unplug and reset the overload breaker if outlets stop working after a power surge. Wipe exterior only when unplugged."
     }
+  ],
+  "artExtra": [
+    "Studio product photography on warm limestone and pale concrete backgrounds with soft side light and clean shadows, no people, text or logos. Arrange four distinct desk and audio products in exact quadrants: upper left, a matte black split ergonomic mechanical keyboard in two separated halves on a charcoal felt mat over warm limestone; upper right, a space gray anodized aluminum laptop riser stand shown open and empty beside its folded sleeve on pale concrete; lower left, a matte black cylindrical cardioid USB condenser microphone with black foam windscreen on a compact round desk stand on warm limestone; lower right, a compact space gray desktop DAC headphone amplifier with a large circular volume knob, small display and front headphone jack on pale concrete.",
+    "Studio product photography on warm limestone and pale concrete backgrounds with soft side light and clean shadows, no people, text or logos. Arrange four distinct audio and charging products in exact quadrants: upper left, matte black closed-back over-ear studio headphones with plush dark earcups resting neatly beside a coiled cable on warm limestone; upper right, a compact matte black square 100W GaN wall charger with four USB ports facing forward on pale concrete; lower left, an angled matte black magnetic wireless charging stand with a circular charging puck and flat oval base on warm limestone; lower right, a slim matte black aluminum power strip with three spaced AC outlets and two USB-C ports on a neat braided cord on pale concrete."
   ]
 }

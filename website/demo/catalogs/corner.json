@@ -11,7 +11,9 @@
       "options": [
         "Natural Finish",
         "Painted Finish"
-      ]
+      ],
+      "details": "Seven arches cut from solid beechwood, sanded satin-smooth; water-based child-safe stain; largest arch 21 cm wide and 11 cm high.",
+      "care": "Wipe with a damp cloth and dry immediately. Do not soak in water or sterilise; apply food-safe mineral oil occasionally if wood looks dry."
     },
     {
       "name": "Shape Sorter Cube",
@@ -21,7 +23,9 @@
       "options": [
         "Standard Size",
         "Jumbo Size"
-      ]
+      ],
+      "details": "Solid beechwood cube with twelve shaped blocks and sliding base panel; non-toxic water-based paint; cube measures 15 x 15 x 15 cm.",
+      "care": "Remove blocks and wipe surfaces with a lightly damp cloth. Dry before closing the base and store all twelve shapes inside."
     },
     {
       "name": "Tabletop Ring Toss",
@@ -31,7 +35,9 @@
       "options": [
         "2-Player Set",
         "4-Player Set"
-      ]
+      ],
+      "details": "Beechwood pegboard with ten angled pegs and ten braided cotton rope rings in two colours; rounded edges; board measures 30 x 20 cm.",
+      "care": "Wipe wooden board clean and air-dry rope rings flat. Check rope for fraying before play and store pieces in the supplied bag."
     },
     {
       "name": "Wooden Domino Run",
@@ -41,7 +47,109 @@
       "options": [
         "80-Piece Set",
         "100-Piece Set"
-      ]
+      ],
+      "details": "Solid beech dominoes with colour-dipped ends and standard pip layouts; cotton storage bag included; each tile measures 7 x 3.5 x 0.8 cm.",
+      "care": "Wipe dominoes with a soft damp cloth and dry at once. Keep dry and away from radiators so tiles do not warp."
+    },
+    {
+      "name": "Chunky Garden Puzzle",
+      "price": 3000,
+      "category": "Wooden Toys",
+      "description": "Five thick garden friends — a ladybird, butterfly, bee, tulip and leaf — lift out of a recessed maple board by easy-grasp knobs. Bright water-based colours help little hands match each silhouette.",
+      "options": [
+        "Maple Frame",
+        "Painted Frame"
+      ],
+      "details": "Five solid maple pieces in a recessed birch-plywood board; rounded finger knobs; water-based non-toxic paint; board measures 28 x 21 cm; pieces are 1.5 cm thick.",
+      "care": "Wipe with a damp cloth and dry straight away. Do not immerse in water; keep knobs dry and check fit occasionally."
+    },
+    {
+      "name": "Colour-Tip Stacking Blocks",
+      "price": 3600,
+      "category": "Family Games",
+      "description": "Forty-eight smooth beech blocks with coral, mustard, teal and cobalt painted ends turn a classic pull-and-stack game into a bright table centrepiece. Play by colour rules or build open-ended towers and bridges.",
+      "options": [
+        "48 Blocks",
+        "54 Blocks"
+      ],
+      "details": "48 beechwood blocks with colour-dipped ends and rounded corners; cotton drawstring bag included; each block measures 7.5 x 2.5 x 1.5 cm.",
+      "care": "Wipe clean with a dry or slightly damp cloth and dry immediately. Store in the bag away from humidity."
+    },
+    {
+      "name": "Translucent Shape Tiles",
+      "price": 4400,
+      "category": "Make & Build",
+      "description": "Light passes through jewel-bright squares, triangles and diamonds, casting coloured patterns across a windowsill or light table. Magnetic edges click together for quick towers, castles and stained-glass mosaics.",
+      "options": [
+        "32-Piece Set",
+        "48-Piece Set"
+      ],
+      "details": "Food-grade ABS tiles with ultrasonic-welded edges and enclosed neodymium magnets; squares and right-angled and equilateral triangles; 32-piece set includes 16 squares and 16 triangles.",
+      "care": "Wipe with a damp cloth and mild soap, then dry. Do not soak magnets for long periods or clean with harsh solvents."
+    },
+    {
+      "name": "Wooden Marble Run Set",
+      "price": 5800,
+      "category": "Make & Build",
+      "description": "Natural beech tracks slot into coral, cobalt and yellow support blocks so children can rebuild new routes again and again. Clear glass marbles rattle down straight chutes, curves and a bell-free spiral drop.",
+      "options": [
+        "46-Piece Set",
+        "68-Piece Set"
+      ],
+      "details": "Unpainted beech tracks and non-toxic painted blocks with solid wood connector dowels; includes four 2 cm glass marbles and cotton storage bag; tracks measure 12–24 cm long.",
+      "care": "Wipe wooden pieces dry or slightly damp and dry fully. Wash marbles with warm soapy water and store separately in the bag."
+    },
+    {
+      "name": "Felt Friends Craft Kit",
+      "price": 2400,
+      "category": "Make & Build",
+      "description": "Pre-cut felt pieces in berry, marigold, mint, cobalt and lilac make six soft mini creatures without scissors. Big plastic needles and thick cotton thread keep stitching simple for first-time makers.",
+      "options": [
+        "6 Friends Kit",
+        "10 Friends Kit"
+      ],
+      "details": "Die-cut wool-blend felt shapes, self-adhesive backing details, six large blunt plastic needles, six cotton thread skeins and recycled card instructions.",
+      "care": "Store felt pieces flat and dry away from direct sunlight. Hand-wash finished felt toys cool and reshape while damp."
+    },
+    {
+      "name": "Striped Skip Rope",
+      "price": 1900,
+      "category": "Active Play",
+      "description": "A braided cotton rope striped in red, yellow and cobalt swings with a steady, predictable arc for playground practice. Smooth beech handles are painted teal and coral for an easy grip.",
+      "options": [
+        "Junior 2 m",
+        "Adult 2.6 m"
+      ],
+      "details": "Braided 8 mm cotton rope with PVC-free coating-free finish; turned beech handles with rotating rope attachment; Junior length 2 m, Adult length 2.6 m.",
+      "care": "Air out after outdoor use and wipe handles with a dry cloth. Do not wash or leave damp rope coiled in a bag."
+    },
+    {
+      "name": "Soft Boccia Bean Set",
+      "price": 3200,
+      "category": "Active Play",
+      "description": "Eight lightweight fabric boccia balls in four bright colour pairs and a small cream target ball bring gentle indoor or lawn games to mixed-age groups. Soft filling cushions impacts on furniture and floors.",
+      "options": [
+        "Indoor Soft Set",
+        "Travel Set"
+      ],
+      "details": "Cotton-canvas shells filled with recycled plastic pellets; eight 7 cm coloured balls plus one 6 cm cream target ball; zippered cotton storage bag included.",
+      "care": "Spot clean balls with mild soap and water and air-dry fully before packing. Do not machine wash or tumble dry."
+    },
+    {
+      "name": "Beach Bat & Ball Set",
+      "price": 3400,
+      "category": "Active Play",
+      "description": "Two lightweight laminated-plywood paddles with broad faces and wrapped grips make first rallies easier. Striped in coral and cobalt, they pack flat for picnics, parks and seaside days.",
+      "options": [
+        "Two Bat Set",
+        "Four Bat Set"
+      ],
+      "details": "Laminated birch plywood paddles with non-slip cotton-tape grips and smooth lacquer finish; two natural rubber balls; mesh carry bag; paddles measure 34 x 19 cm.",
+      "care": "Wipe sand and salt water off with a damp cloth, then dry before storing. Keep bats out of prolonged direct sun and never leave wet in a closed car."
     }
+  ],
+  "artExtra": [
+    "Bright sunlit studio photography on matte pastel paper backgrounds with crisp soft shadows and vivid primary accents, arranged as a clean four-quadrant overhead flat-lay. Upper left: warm cream background with a maple puzzle board holding five chunky wooden garden shapes — a coral ladybird, lilac butterfly, yellow bee, red tulip and leaf-green leaf — each with a round knob. Upper right: soft sky-blue background with smooth natural wooden tower blocks with coral, mustard, teal and cobalt painted ends, partly stacked in a neat tower with several blocks fanned beside it. Lower left: pale mint background with jewel-bright translucent geometric magnetic tiles in square, triangle and diamond shapes fanned out like stained glass in ruby, amber, emerald, sapphire and violet. Lower right: warm peach background with a small built wooden marble run of natural beech ramps and curves supported by coral, blue and yellow blocks with four clear glass marbles on the track. No people, hands, text, letters or logos.",
+    "Bright sunlit studio photography on matte pastel paper backgrounds with crisp soft shadows and vivid primary accents, arranged as a clean four-quadrant overhead flat-lay. Upper left: warm butter-yellow background with pre-cut pieces of bright berry, marigold, mint, cobalt and lilac wool felt arranged in six simple friendly creature shapes beside colourful thread spools and chunky blunt plastic needles, unbranded materials only. Upper right: soft lilac background with a neatly coiled braided cotton skipping rope striped in red, yellow and blue with smooth beechwood handles painted teal and coral. Lower left: warm cream background with eight plump cotton-canvas boccia balls in pairs of red, cobalt, marigold and emerald panels around one small cream target ball. Lower right: pale sky-blue background with two lightweight wooden beach bats diagonally crossed, striped in coral and cobalt with white grips, beside two bright yellow natural-rubber balls. No people, hands, text, letters or logos."
   ]
 }

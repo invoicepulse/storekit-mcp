@@ -43,6 +43,7 @@ let setupTokenError = '';
 /** The submitted choice, so an error in another field does not reset the picker. */
 let chosenCurrency: string | null = null;
 // The URL only preselects the first-run checkbox. Only a checked POST can seed.
+let featuredHome = !hasPassword && Astro.url.searchParams.get('home') === 'showcase';
 let loadSamples = !hasPassword && Astro.url.searchParams.get('catalog') === 'sample';
 let designError = '';
 /** Posted design id; null when the field was absent, which leaves `design` unwritten. */
@@ -56,6 +57,7 @@ if (Astro.request.method === 'POST') {
   const pw = String(form.get('admin_password') ?? '');
   // A locked picker is disabled and sends nothing, which means "leave it as it is".
   chosenCurrency = normalizeCurrency(form.get('currency') ?? (await requestCurrency(Astro.locals)));
+  featuredHome = !hasPassword && form.get('featured_home') === 'on';
   loadSamples = form.get('seed_demo') === 'on';
   const rawDesign = form.get('design');
   if (rawDesign !== null) {
@@ -108,6 +110,7 @@ if (Astro.request.method === 'POST') {
     if (designCheck && !('error' in designCheck)) {
       await setSettings(env.DB, designCheck.changes);
     }
+    if (featuredHome) await setSetting(env.DB, 'home_page', 'showcase');
     if (pw) {
       // Hash + store the admin password (server-side min-length already enforced).
       await setAdminPassword(env.DB, pw);
@@ -293,6 +296,12 @@ const selectedDesign =
       </section>
 
       {/* ── Optional demo catalog + single finish button ─────────────────────── */}
+      {!hasPassword && (
+        <label class="flex items-start gap-2 text-sm text-gray-600">
+          <input type="checkbox" name="featured_home" checked={featuredHome} class="mt-0.5" />
+          <span>Start with the <strong>featured storefront</strong> homepage. It uses your products and collections, with a separate Shop all page.</span>
+        </label>
+      )}
       {catalogEmpty && (
         <label class="flex items-start gap-2 text-sm text-gray-600">
           <input

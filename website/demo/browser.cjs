@@ -21,17 +21,32 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   await shop.locator('#demo-data').waitFor({ state: 'attached' });
   await fits(shop);
   const product = JSON.parse(await shop.locator('#demo-data').textContent()).products[0];
+  assert.equal(JSON.parse(await shop.locator('#demo-data').textContent()).products.length, 12);
   const variant = product.variants[1];
   for (const mode of mobile ? ['desktop', 'phone'] : ['phone', 'desktop']) {
     await p.locator('[data-viewport-btn=' + mode + ']').click();
     const width = await shop.locator('html').evaluate((el) => el.clientWidth);
     assert.ok(mode === 'desktop' ? width >= 1279 : width <= 412, mode + ' viewport ' + width);
+    if (!mobile && mode === 'phone') {
+      assert.deepEqual(
+        await shop.locator('html').evaluate(() => [innerWidth, innerHeight]),
+        [390, 844],
+      );
+    }
     await fits(shop);
   }
+  assert.equal(await shop.locator('.fh-shelves label').count(), 5);
+  await shop.locator('.fh-shelves label').nth(1).click();
+  assert.equal(await shop.locator('.fh-panel:visible').count(), 1);
+  await shop.locator('.fh-more:visible').waitFor();
+  await shop.locator('.fh-all').first().click();
+  await p.waitForURL(origin + base + '#/products/');
+  await shop.locator('.fh-shelves').waitFor({ state: 'detached' });
+  await fits(shop);
   const disclosure = shop.locator('[data-nav-disclosure] summary:visible').first();
   if (await disclosure.count()) {
     await disclosure.press('Enter');
-    await shop.locator('[data-nav-disclosure] a:visible').first().press('Enter');
+    await shop.locator('[data-nav-disclosure] a[href*="/categories/"]:visible').first().press('Enter');
   } else {
     await shop.locator('a[href*="/categories/"]:visible').first().press('Enter');
   }
@@ -50,6 +65,10 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   await shop.locator('[data-options-form]').waitFor();
   await p.waitForURL(origin + base + '#/products/' + product.key + '/');
   await fits(shop);
+  const sections = shop.locator('.markdown-content details');
+  assert.equal(await sections.count(), 2);
+  await sections.first().locator('summary').press('Enter');
+  await sections.first().locator('p').first().waitFor();
   assert.equal(await p.locator('#open-shop').evaluate((el) => el.href), p.url());
   if (!mobile) {
     await p.goBack();
@@ -76,9 +95,13 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   await p
     .locator('#template-switcher')
     .selectOption('/demo/' + (slug === 'classic' ? 'bloom' : 'classic') + '/');
+  await p.waitForURL(origin + '/demo/' + (slug === 'classic' ? 'bloom' : 'classic') + '/');
+  await shop.locator('.fh-shelves').waitFor();
   await shop.locator('[data-demo-cart]:visible').first().click();
   await dialog.getByText('Your cart is empty.').waitFor();
   await p.locator('#template-switcher').selectOption(base);
+  await p.waitForURL(origin + base);
+  await shop.locator('.fh-shelves').waitFor();
   await shop.locator('[data-demo-cart]:visible').first().click();
   await dialog.getByText('Proceed to checkout').click();
   await dialog.getByText('Place demo order').click();
@@ -91,7 +114,7 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   assert.equal(await p.locator('#prompt-design-select').inputValue(), id);
   assert.ok(
     (await p.locator('#instructions').innerText()).includes(
-      '/admin/setup?design=' + id + '&catalog=sample',
+      '/admin/setup?design=' + id + '&catalog=sample&home=showcase',
     ),
   );
   await p.locator('[name=catalog_mode][value=empty]').check();
@@ -103,7 +126,7 @@ async function visit(p, { slug, id, name, currency }, mobile) {
   const browser = await chromium.launch();
   try {
     const p = await browser.newPage();
-    p.setDefaultTimeout(3500);
+    p.setDefaultTimeout(9000);
     p.on('pageerror', (e) => errors.push(String(e)));
     p.on('response', (r) => {
       if (r.status() >= 400) errors.push(r.url());

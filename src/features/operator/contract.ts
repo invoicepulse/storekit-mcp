@@ -103,7 +103,7 @@ export interface OperatorInputs {
     weight_unit?: 'g' | 'kg' | 'oz' | 'lb';
     design?: string;
     logo_media_id?: string | null;
-    /** 'catalog', a page_… ID or a prod_… ID. */
+    /** 'catalog', 'showcase', a page_… ID or a prod_… ID. */
     home_page?: string;
     announcement?: string | null;
     announcement_link?: string | null;

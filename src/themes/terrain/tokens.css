@@ -1468,3 +1468,17 @@
     transform: none;
   }
 }
+
+.featured-home .fh-lead {
+  background: #132e24;
+  color: #fffdf4;
+}
+.featured-home .fh-lead h1 {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+}
+.featured-home .fh-lead .fh-action {
+  background: #fffdf4;
+  color: #132e24;
+}

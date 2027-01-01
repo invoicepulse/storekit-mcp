@@ -37,6 +37,7 @@ const PAYMENT_METHODS: PaymentMethod[] = ['stripe', 'lightning', 'opennode', 'de
 async function homeTarget(settings: StoreSettings) {
   const target = parseHomeTarget(settings.homePage);
   if (target.kind === 'products') return { choice: 'catalog', visible: true };
+  if (target.kind === 'showcase') return { choice: 'showcase', visible: true };
   if (target.kind === 'page') {
     const page = await getPage(env.DB, target.id);
     return page && { choice: publicIdOf(page), visible: page.published === 1 };
@@ -193,10 +194,9 @@ export const settingsOperations: Operations<
       // Admin's selector says which kind it is; here the ID's own prefix does.
       const choice = input.home_page.trim();
       const kind = choice.toLowerCase().startsWith('page_') ? 'page' : 'product';
-      take(
-        'home_page',
-        await updates.homePage(env.DB, choice === 'catalog' ? '' : `${kind}:${choice}`),
-      );
+      const target =
+        choice === 'catalog' ? '' : choice === 'showcase' ? 'showcase' : `${kind}:${choice}`;
+      take('home_page', await updates.homePage(env.DB, target));
     }
     if (input.announcement !== undefined || input.announcement_link !== undefined) {
       // The two are saved together, so carry over the one that was not passed.

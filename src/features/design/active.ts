@@ -54,3 +54,14 @@ export function activeDesign({ locals, url }: Pick<APIContext, 'locals' | 'url'>
     },
   };
 }
+
+// A theme can reuse its catalog's opening spread on the featured homepage.
+// Other designs inherit the shared opening styled with their own theme tokens.
+type Opening = (props: {
+  lead: ProductCardModel;
+  model: Pick<CatalogPageModel, 'categories' | 'heading' | 'eyebrow'>;
+}) => unknown;
+export async function designOpening(id: string): Promise<Opening | null> {
+  const load = templates[`../../themes/${id}/Opening.astro`];
+  return load ? (await load()) as Opening : null;
+}

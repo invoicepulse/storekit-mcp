@@ -11,7 +11,9 @@
       "options": [
         "Single",
         "Pair"
-      ]
+      ],
+      "details": "12 oz combed cotton canvas body; full-length metal top zip; one inner zip pocket plus two slip pockets; reinforced flat base; measures 38 x 32 x 12 cm with 62 cm shoulder straps.",
+      "care": "Spot clean with cool water and mild soap, then air-dry flat away from direct heat. Do not bleach, tumble dry or iron printed areas directly."
     },
     {
       "name": "Harlequin Diamond Zip Tote",
@@ -21,7 +23,9 @@
       "options": [
         "Standard",
         "Large"
-      ]
+      ],
+      "details": "Cotton-twill shell with structured side panels; top zip closure; navy woven webbing handles; two interior phone and charger slip pockets; measures 42 x 30 x 14 cm in Standard and 48 x 34 x 16 cm in Large.",
+      "care": "Brush off dry dirt and wipe marks with a barely damp cloth. Reshape and air-dry; do not machine wash or soak leather-free trims in hot water."
     },
     {
       "name": "Checkerboard Box Crossbody",
@@ -31,7 +35,9 @@
       "options": [
         "Regular",
         "Large"
-      ]
+      ],
+      "details": "Coated cotton outer with wipe-clean finish; wide-opening top zip; internal card pocket and rear travel-card slip pocket; adjustable woven strap with 110 cm maximum drop; measures 23 x 17 x 8 cm.",
+      "care": "Wipe the coated shell with a damp cloth and mild soap. Dry fully with the zip open; avoid abrasive pads and prolonged heavy rain."
     },
     {
       "name": "Squiggle Half-Moon Sling",
@@ -41,7 +47,109 @@
       "options": [
         "Classic Strap",
         "Wide Woven Strap"
-      ]
+      ],
+      "details": "Curved cotton canvas body with full lining; internal coin divider and card slot; adjustable crossbody strap from 85 to 125 cm; measures 28 x 16 x 8 cm and fits phones up to 17 cm tall.",
+      "care": "Hand-wipe stains with cool soapy water and rinse the cloth before wiping again. Air-dry open indoors and store unstuffed away from sunlight."
+    },
+    {
+      "name": "Citrus Stripe Boat Tote",
+      "price": 3600,
+      "category": "Tote Bags",
+      "description": "Wide lemon, tangerine and coral stripes run across heavy ecru canvas, anchored by deep green shoulder straps. A roomy open-top shopper with a snap tab and a flat base for market runs, beach towels or library books.",
+      "options": [
+        "Single",
+        "Pair"
+      ],
+      "details": "14 oz cotton canvas; interior hanging zip pocket and key loop; magnetic snap tab; flat reinforced base; measures 45 x 34 x 15 cm with 60 cm handles.",
+      "care": "Brush off dry sand or crumbs and spot clean with mild soap and cool water. Air-dry fully; do not tumble dry or bleach."
+    },
+    {
+      "name": "Mod Tulip Camera Bag",
+      "price": 4200,
+      "category": "Crossbody Bags",
+      "description": "Oversized tangerine and cream tulip blocks pop against a lilac cotton shell in this rounded camera bag. A padded interior divider protects a compact camera or sunglasses while a back pocket keeps a phone within reach.",
+      "options": [
+        "Regular",
+        "Wide Strap"
+      ],
+      "details": "Padded cotton-twill shell with polyester lining; two-way top zip; removable divider; adjustable strap from 95 to 135 cm; measures 22 x 16 x 9 cm.",
+      "care": "Spot clean gently with cool water and a soft cloth; do not scrub printed areas. Air-dry away from radiators and direct sun."
+    },
+    {
+      "name": "Daytrip Colourblock Backpack",
+      "price": 5400,
+      "category": "Backpacks",
+      "description": "A cobalt cotton-canvas daypack with a coral front pocket, mint zip pulls and padded shoulder straps. Clean colour blocking keeps its shape from commute to picnic without loud branding.",
+      "options": [
+        "18 L",
+        "24 L"
+      ],
+      "details": "Heavy cotton canvas with water-repellent lining; padded sleeve fits up to 14-inch laptop; front zip pocket; side bottle pockets; 18 L measures 40 x 28 x 14 cm and 24 L measures 45 x 31 x 16 cm.",
+      "care": "Empty pockets and shake out crumbs, then spot clean with lukewarm water and mild detergent. Reshape and hang to air-dry; do not machine wash."
+    },
+    {
+      "name": "Grid Pop Mini Backpack",
+      "price": 4800,
+      "category": "Backpacks",
+      "description": "Emerald and sky-blue windowpane checks make this compact backpack feel graphic rather than precious. A top carry loop, two-way zip and softly padded straps make it an easy small-bag alternative.",
+      "options": [
+        "Emerald Grid",
+        "Sky Grid"
+      ],
+      "details": "Printed cotton-twill outer, recycled polyester lining; two-way main zip and front slip pocket; padded adjustable straps; measures 27 x 21 x 11 cm and fits an A5 notebook.",
+      "care": "Spot clean only with a damp microfibre cloth and mild soap. Do not soak; dry open in shade and store with light paper inside."
+    },
+    {
+      "name": "Roll-Top Jam Backpack",
+      "price": 6200,
+      "category": "Backpacks",
+      "description": "Deep berry ripstop shrugs off showers while a mustard base adds a bright block of colour. Roll the top twice for a short day out or unroll it to pack an extra jumper and lunch.",
+      "options": [
+        "Berry",
+        "Cobalt"
+      ],
+      "details": "Ripstop recycled nylon with coated base; roll-top buckle closure plus side zip access; padded 15-inch laptop sleeve; expandable 16 to 22 L capacity; measures 44 x 29 x 14 cm unrolled.",
+      "care": "Wipe coated fabric with a damp cloth and mild soap. Rinse mud from the base, air-dry unrolled and reproof nylon seasonally if needed."
+    },
+    {
+      "name": "Weekender Wave Duffle",
+      "price": 6800,
+      "category": "Duffle Bags",
+      "description": "Turquoise and cream waves wrap a generous barrel duffle finished with tangerine handles. Wide double zips open the full length so packing shoes and folded clothes does not turn into a rummage.",
+      "options": [
+        "30 L",
+        "40 L"
+      ],
+      "details": "12 oz cotton canvas with wipe-clean recycled lining; full-length two-way zip; end shoe compartment and two interior pockets; detachable shoulder strap; 30 L measures 46 x 25 x 25 cm and 40 L measures 54 x 28 x 28 cm.",
+      "care": "Spot clean canvas and wipe lining with a damp cloth. Air-dry open and unzipped; avoid overloading the shoulder strap above 8 kg."
+    },
+    {
+      "name": "Poolside Mesh Duffle",
+      "price": 4600,
+      "category": "Duffle Bags",
+      "description": "Cobalt mesh panels meet sunny yellow ripstop ends for a light gym-and-swim bag that lets damp kit breathe. A lined wet pocket separates a swimsuit from a dry change of clothes.",
+      "options": [
+        "Standard",
+        "Compact"
+      ],
+      "details": "Ripstop nylon ends and breathable polyester mesh body; waterproof-lined wet pocket; two-way zip and carry handles plus shoulder strap; Standard 35 L measures 50 x 27 x 25 cm, Compact 25 L measures 44 x 24 x 23 cm.",
+      "care": "Empty and hang open after wet use. Hand-wash cool on a gentle cycle in a laundry bag, then drip-dry; never tumble dry or iron mesh."
+    },
+    {
+      "name": "Terrazzo Gym Duffle",
+      "price": 5900,
+      "category": "Duffle Bags",
+      "description": "Cream canvas scattered with coral, teal and ochre terrazzo chips gets a neat outline of forest-green piping. Sized for a gym change and trainers, it also packs flat inside a larger suitcase.",
+      "options": [
+        "Classic",
+        "Long Strap"
+      ],
+      "details": "Heavy cotton canvas with water-resistant base and piping; separate bottom shoe pocket; internal key clip and zip pocket; detachable strap; measures 48 x 25 x 24 cm.",
+      "care": "Wipe the base clean and spot clean canvas with mild soap. Air-dry upside down with zips open; do not bleach or machine dry."
     }
+  ],
+  "artExtra": [
+    "Overhead 2x2 studio flat-lay quad on four matte seamless paper backgrounds, bright diffused daylight, soft contact shadows, crisp woven fabric texture, clean editorial product photography. Upper left: pale aqua background with a structured ecru canvas boat tote with wide lemon, tangerine and coral stripes and deep green handles. Upper right: butter-yellow background with a rounded lilac crossbody camera bag patterned with oversized tangerine and cream tulip blocks and a slim shoulder strap. Lower left: blush-pink background with a boxy cobalt canvas backpack featuring a coral front zip pocket, mint zip pulls and neatly arranged padded straps. Lower right: warm cream background with a compact emerald and sky-blue windowpane-check mini backpack with a red top loop. No people, hands, text, letters, watermarks or logos.",
+    "Overhead 2x2 studio flat-lay quad on four matte seamless paper backgrounds, bright diffused daylight, soft contact shadows, crisp woven fabric texture, clean editorial product photography. Upper left: soft sky-blue background with a deep berry-red ripstop roll-top backpack with a mustard-yellow base and matching webbing straps. Upper right: pale lilac background with a cylindrical barrel duffle in turquoise and cream wavy stripes with tangerine handles and a neatly coiled strap. Lower left: pale mint background with a cobalt mesh-paneled duffle bag with sunny yellow ripstop ends and clean white zips. Lower right: powder-blue background with a cream canvas duffle patterned with multicolour terrazzo chips and forest-green piping and handles. No people, hands, text, letters, watermarks or logos."
   ]
 }

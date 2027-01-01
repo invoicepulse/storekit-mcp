@@ -11,7 +11,9 @@
       "options": [
         "30 ml Dropper",
         "50 ml Dropper"
-      ]
+      ],
+      "details": "Cold-pressed jojoba and calendula-infused sunflower oils with bisabolol and vitamin E; lightweight dry-oil texture for normal to dry skin. Vegan and essential-oil free.",
+      "care": "Apply 3 to 4 drops as the last step of your evening routine or before moisturizer on very dry days. Store below 25 C away from direct light and use within 6 months of opening."
     },
     {
       "name": "Botanical Whip Moisturizer",
@@ -21,7 +23,9 @@
       "options": [
         "50 ml Jar",
         "75 ml Jar"
-      ]
+      ],
+      "details": "Shea butter and murumuru butter blended with green tea leaf extract, squalane and glycerin; rich whipped texture without silicone heaviness. Suitable for dry and combination skin.",
+      "care": "Smooth a pea-sized amount over face and neck morning and night after serum. Replace the inner lid firmly and keep out of direct sun and steam."
     },
     {
       "name": "Rose Petal Face Mist",
@@ -31,7 +35,9 @@
       "options": [
         "100 ml Bottle",
         "150 ml Bottle"
-      ]
+      ],
+      "details": "Steam-distilled Damask rose water, aloe leaf juice and vegetable glycerin in a fine-mist spray; alcohol-free and pH-balanced for sensitive skin.",
+      "care": "Hold 20 cm from the face and mist after cleansing or over makeup. Close the cap between uses and store in a cool place away from sunlight."
     },
     {
       "name": "Oat Milk Cream Cleanser",
@@ -41,7 +47,109 @@
       "options": [
         "150 ml Pump",
         "250 ml Pump"
-      ]
+      ],
+      "details": "Colloidal oat kernel extract, oat oil and chamomile water in a soap-free, non-foaming milk with a skin-neutral pH. Removes light makeup and sunscreen without stripping.",
+      "care": "Massage 2 pumps onto damp or dry skin for 60 seconds, then rinse with lukewarm water or wipe with a soft damp cloth. Rinse pump clean if product dries in the nozzle."
+    },
+    {
+      "name": "Niacinamide Barrier Serum",
+      "price": 3600,
+      "category": "Serums & Mists",
+      "description": "A weightless water-gel serum with 5 percent niacinamide and panthenol to visibly even tone, soften shine and support a comfortable moisture barrier.",
+      "options": [
+        "30 ml Dropper",
+        "50 ml Dropper"
+      ],
+      "details": "Formulated with 5 percent niacinamide, 2 percent panthenol and beta-glucan in a fragrance-free water-gel base; suitable for combination, oily and sensitive skin. Layer under moisturizer.",
+      "care": "Apply 3 to 5 drops morning or night to clean skin. Keep tightly closed at room temperature away from direct light and use within 9 months of opening."
+    },
+    {
+      "name": "Aloe Gentle Gel Cleanser",
+      "price": 2600,
+      "category": "Cleansers & Creams",
+      "description": "A fresh, low-foam gel cleanser made with aloe vera juice and amino-acid surfactants. Washes away oil and daily buildup without squeakiness.",
+      "options": [
+        "150 ml Pump",
+        "250 ml Pump"
+      ],
+      "details": "Soap-free amino-acid cleansing base with 40 percent aloe leaf juice and allantoin at pH 5.5; no added fragrance, sulfates or essential oils. Ideal for normal, oily and combination skin.",
+      "care": "Lather 1 to 2 pumps with wet hands and massage over damp face for 45 seconds before rinsing. Keep the pump locked for travel and store away from shower spray."
+    },
+    {
+      "name": "Kaolin Clay Comfort Mask",
+      "price": 3000,
+      "category": "Masks & Exfoliants",
+      "description": "A creamy white clay mask cushioned with glycerin and oat oil so pores feel deeply cleaned, never parched or tight. Lifts excess oil and city grime in ten minutes.",
+      "options": [
+        "60 ml Jar",
+        "100 ml Jar"
+      ],
+      "details": "Kaolin and bentonite clays blended with 5 percent glycerin, colloidal oatmeal and allantoin; smooth spreadable cream that stays moist on skin during 10-minute wear.",
+      "care": "Smooth a thick layer onto clean skin, leave for 10 minutes without letting it fully crack dry, then rinse with warm water. Use 1 to 2 times weekly and close jar tightly."
+    },
+    {
+      "name": "Fine Oat Exfoliating Polish",
+      "price": 2800,
+      "category": "Masks & Exfoliants",
+      "description": "Micro-fine colloidal oat and rice powder that turns into a soft, creamy lather with water. Buffs away dull surface flakes gently enough for reactive skin.",
+      "options": [
+        "50g Jar",
+        "80g Jar"
+      ],
+      "details": "Powder-to-foam blend of colloidal oatmeal, rice bran powder and papaya enzyme (papain) with zero walnut shells or plastic microbeads; pH-balanced once mixed with water.",
+      "care": "Mix half a teaspoon with a few drops of water in palm, massage gently over damp skin for 30 seconds and rinse. Keep water out of the jar and use within 6 months of opening."
+    },
+    {
+      "name": "Overnight Recovery Sleeping Mask",
+      "price": 3400,
+      "category": "Masks & Exfoliants",
+      "description": "A bouncy gel-cream sleeping mask with centella asiatica and ceramides that locks in hydration overnight. Wake up to calmer, plumper-looking skin.",
+      "options": [
+        "60 ml Jar",
+        "100 ml Jar"
+      ],
+      "details": "Leave-on gel-cream with centella asiatica extract, ceramide NP, cholesterol, squalane and hyaluronic acid; fragrance-free and designed as the last step of night care.",
+      "care": "Smooth a generous layer over moisturizer 2 to 3 nights a week and rinse in the morning. Use clean hands or a spatula and keep the lid firmly closed."
+    },
+    {
+      "name": "Shea Butter Hand Cream",
+      "price": 1800,
+      "category": "Body & Hands",
+      "description": "A rich yet quick-absorbing hand cream packed with shea butter and oat lipid. Soothes rough knuckles and dry cuticles without leaving greasy fingerprints.",
+      "options": [
+        "50 ml Tube",
+        "100 ml Tube"
+      ],
+      "details": "Contains 20 percent shea butter, oat kernel oil and glycerin with a soft natural oat-citrus scent from natural isolates; absorbs in under a minute.",
+      "care": "Massage a hazelnut-sized amount into hands, nails and wrists after washing or as needed. Keep out of direct heat so the cream does not separate."
+    },
+    {
+      "name": "Botanical Body Lotion",
+      "price": 3200,
+      "category": "Body & Hands",
+      "description": "Silky everyday body lotion with jojoba oil, green tea and niacinamide. Glides over legs and arms after showering and settles to a soft, non-sticky finish.",
+      "options": [
+        "200 ml Pump",
+        "300 ml Pump"
+      ],
+      "details": "Lightweight emulsion with 4 percent niacinamide, jojoba esters, green tea extract and glycerin; pH-balanced and dermatologist tested on sensitive skin.",
+      "care": "Smooth over towel-dried skin daily, focusing on elbows, knees and shins. Store at room temperature and wipe the pump neck clean if lotion builds up."
+    },
+    {
+      "name": "Nourishing Botanical Body Oil",
+      "price": 3600,
+      "category": "Body & Hands",
+      "description": "A warm golden blend of sweet almond, sea buckthorn and camellia oils that melts into skin with a healthy sheen. Perfect for massage or sealing in moisture.",
+      "options": [
+        "100 ml Bottle",
+        "150 ml Bottle"
+      ],
+      "details": "Blend of cold-pressed sweet almond, camellia seed and jojoba oils with vitamin E and a touch of sea buckthorn oil for golden colour; free of mineral oil and synthetic dye.",
+      "care": "Warm a few drops between palms and press onto damp skin after bathing. Avoid slippery shower floors and keep the cap tight away from sunlight."
     }
+  ],
+  "artExtra": [
+    "Sunlit botanical flat-lay in one four-quadrant 2x2 grid with clean negative space and soft natural shadows: upper left clear glass serum dropper bottle of niacinamide water-gel serum on pale limestone with a drop of clear gel beside it; upper right white pump bottle of pale green aloe gel cleanser on soft sage-green linen with fresh aloe vera slices; lower left frosted glass jar of smooth white kaolin clay mask with a small wooden spatula and white clay powder on warm cream plaster; lower right open wide-mouth glass jar of creamy oat-colored exfoliating polish powder beside scattered oat flakes on warm beige linen; bright soft morning window light, no people, text or logos",
+    "Sunlit botanical flat-lay in one four-quadrant 2x2 grid with clean negative space and soft natural shadows: upper left open white cosmetic jar of translucent gel-cream sleeping mask on cool pale-grey stone with centella leaves beside it; upper right matte white squeeze tube of rich shea butter hand cream lying diagonally on warm ivory linen with a smear of white cream and raw shea nuts; lower left tall white pump bottle of silky body lotion on warm travertine with green tea leaves and a jojoba branch; lower right clear glass bottle of golden botanical body oil beside a small glass dish of oil and calendula petals on warm sand-colored stone; bright soft morning window light, no people, text or logos"
   ]
 }

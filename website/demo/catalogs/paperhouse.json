@@ -8,28 +8,148 @@
       "price": 2800,
       "category": "Stationery",
       "description": "Thread-sewn in terracotta bookcloth so it opens flat on a crowded desk, filled with 160 pages of 100 gsm ivory dotted paper that takes fountain pen ink without feathering.",
-      "options": ["A5", "A4"]
+      "options": [
+        "A5",
+        "A4"
+      ],
+      "details": "A5 is 14.8 x 21 cm with 160 pages (80 sheets) of 100 gsm acid-free dotted ivory paper; A4 is 21 x 29.7 cm; exposed Smyth-sewn spine and lay-flat opening.",
+      "care": "Keep dry and away from direct sunlight. Wipe bookcloth cover gently with a dry microfibre cloth; avoid erasers and liquid cleaners on paper edges."
     },
     {
       "name": "Deckled Cotton Letter Set",
       "price": 1800,
       "category": "Stationery",
       "description": "Heavy 300 gsm cotton rag cards with softly torn edges and matching unlined envelopes, boxed with natural twine for thank-you notes and slow Sunday letters.",
-      "options": ["Set of 25", "Set of 30"]
+      "options": [
+        "Set of 25",
+        "Set of 30"
+      ],
+      "details": "300 gsm cotton-rag cards and unlined envelopes with hand-deckled edges; blank surfaces with no pre-printed message; packed in a kraft presentation box.",
+      "care": "Store flat in a dry drawer away from humidity and sunlight. Handle deckled edges with clean dry hands to avoid crushing the cotton fibres."
     },
     {
       "name": "Vegetable-Tanned Card Sleeve",
       "price": 4200,
       "category": "Leather",
       "description": "Cut from a single piece of full-grain Italian vegetable-tanned hide and saddle-stitched by hand, holding six cards and folded bills while developing a rich patina.",
-      "options": ["Natural Tan", "Waxed Finish"]
+      "options": [
+        "Natural Tan",
+        "Waxed Finish"
+      ],
+      "details": "Full-grain Italian vegetable-tanned leather, 1.2 mm thick; four card slots, central note pocket and two quick-access slots; hand saddle-stitched with waxed linen thread; 10.5 x 8 cm.",
+      "care": "Wipe with a dry soft cloth and condition sparingly with natural leather balm every six months. Let scratches and colour shifts develop naturally; avoid water and ink spills."
     },
     {
       "name": "Wrap-Strap Leather Journal Cover",
       "price": 7500,
       "category": "Leather",
       "description": "Supple full-grain leather cover with a wraparound tie and card pocket that protects a replaceable notebook inside, softening and darkening with every trip in your bag.",
-      "options": ["A5", "A4"]
+      "options": [
+        "A5",
+        "A4"
+      ],
+      "details": "2 mm full-grain vegetable-tanned leather with wrap tie, interior card pocket and pen loop; includes one plain 80-page refill notebook; fits standard A5 or A4 refills.",
+      "care": "Condition lightly every six months with uncoloured leather balm and buff with a soft cloth. Replace the inner notebook by lifting the elastic bands, and store dry."
+    },
+    {
+      "name": "Patterned Paper Tape Trio",
+      "price": 1400,
+      "category": "Stationery",
+      "description": "Three rolls of Japanese washi paper tape — cobalt stripe, terracotta dot and sage checker — tear cleanly by hand and lift without tearing notebook pages. Reposition them on journals, gift wrap or desk notes.",
+      "options": [
+        "15 mm Wide",
+        "20 mm Wide"
+      ],
+      "details": "Three rolls of natural Japanese kozo-paper tape, 10 m per roll; acid-free low-tack adhesive; 15 mm or 20 mm widths.",
+      "care": "Keep rolls in their box away from heat, dust and direct sun so the adhesive stays clean. Press down gently with dry fingertips."
+    },
+    {
+      "name": "Zip-Top Leather Pencil Case",
+      "price": 4600,
+      "category": "Leather",
+      "description": "Cut from olive vegetable-tanned leather that burnishes at the edges, this slim case keeps pens and a small ruler from loose-bottom-bag chaos. A brass zip runs smoothly along three sides.",
+      "options": [
+        "Olive",
+        "Oxblood"
+      ],
+      "details": "1.4 mm vegetable-tanned full-grain leather; solid brass YKK-style zip with leather pull; unlined suede interior; measures 20 x 7.5 x 3 cm.",
+      "care": "Dust with a dry cloth and condition with natural leather balm twice a year. Avoid overfilling and keep away from pen ink leaks; wipe fresh marks promptly."
+    },
+    {
+      "name": "Machined Brass Rollerball Pen",
+      "price": 3400,
+      "category": "Desk Objects",
+      "description": "Solid brushed brass gives this uncapped-feel-weight pen a satisfying balance on the page. A spring-loaded cap and standard refill format make it a desk tool meant to last for years.",
+      "options": [
+        "Fine 0.5 mm",
+        "Medium 0.7 mm"
+      ],
+      "details": "CNC-turned solid C360 brass barrel and cap with knurled grip section; accepts standard international rollerball refills; 13.8 cm capped and weighs 46 g.",
+      "care": "Wipe fingerprints with a soft dry cloth to keep brighter brass, or let natural patina form. Replace cap after use and keep away from water."
+    },
+    {
+      "name": "Speckled Stoneware Pen Pot",
+      "price": 2900,
+      "category": "Desk Objects",
+      "description": "Wheel-thrown speckled cream stoneware glazed on the inside and left tactile outside keeps everyday pens upright without looking corporate. Heavy walls stop it tipping when you pull one pen free.",
+      "options": [
+        "Cream Speckle",
+        "Oatmeal"
+      ],
+      "details": "High-fired stoneware with food-safe interior glaze and unglazed textured exterior; 8.5 cm diameter by 10 cm tall; cork base pad included; holds roughly 18 pens.",
+      "care": "Wipe inside with a damp cloth and dry fully. Hand wash cool if needed and avoid sudden temperature shocks."
+    },
+    {
+      "name": "Oiled Walnut Letter Tray",
+      "price": 5200,
+      "category": "Desk Objects",
+      "description": "Solid American black walnut with a warm oil finish keeps loose papers, incoming post and notebooks in one calm stack. Chamfered front corners let you slide a sheet out with one hand.",
+      "options": [
+        "Single Tray",
+        "Stack of Two"
+      ],
+      "details": "Solid American black walnut joined with mortise-and-tenon corner joints, finished in hardwax oil; interior fits A4 and US Letter; external size 34 x 25 x 6.5 cm.",
+      "care": "Dust with a dry or lightly damp cloth along the grain. Re-oil lightly once a year and never soak or place in a dishwasher."
+    },
+    {
+      "name": "Botanical Linen Sketchbook",
+      "price": 3100,
+      "category": "Journals & Albums",
+      "description": "Moss-green Irish linen wraps a hardcover sketchbook sewn in signatures so it opens 180 degrees on a drawing board. The 120 gsm natural-white paper suits pencil, charcoal and fineliner studies.",
+      "options": [
+        "A5 Portrait",
+        "Square 20 cm"
+      ],
+      "details": "Bookbound linen over 2 mm greyboard covers; 96 sheets (192 pages) of acid-free 120 gsm natural-white paper; ribbon marker; A5 or 20 x 20 cm square format.",
+      "care": "Brush linen gently with a clean soft clothes brush and keep covers away from wet washes. Store flat with sheets closed."
+    },
+    {
+      "name": "Cotton Watercolour Block",
+      "price": 3600,
+      "category": "Journals & Albums",
+      "description": "Twenty glued-edge sheets of thick mould-made cotton paper let washes pool and lift without buckling like thin sketch paper. A subtle cold-press tooth catches pigment for soft gradients and crisp dry-brush marks.",
+      "options": [
+        "A5 20 Sheets",
+        "A4 20 Sheets"
+      ],
+      "details": "100% cotton mould-made 300 gsm cold-press paper, four-side gummed block on rigid backing board; 20 sheets; A5 or A4.",
+      "care": "Store flat and dry away from humidity. Peel one sheet at a time only after paint is completely dry using a clean palette knife."
+    },
+    {
+      "name": "Oxblood Keepsake Photo Album",
+      "price": 8600,
+      "category": "Journals & Albums",
+      "description": "Deep oxblood leather and a terracotta linen spine wrap a lay-flat album of thick ivory pages for prints and ticket stubs. An unembossed cover stays quiet on a shelf and ages handsomely with handling.",
+      "options": [
+        "20-Page Album",
+        "30-Page Album"
+      ],
+      "details": "Full-grain vegetable-tanned leather with linen spine and endpapers; archival acid-free 250 gsm ivory pages with interleaving tissue; lay-flat binding; A5 landscape format.",
+      "care": "Handle with clean dry hands and buff leather gently with a soft cloth. Store upright or flat in a cool dry place away from direct sun."
     }
+  ],
+  "artExtra": [
+    "Overhead 2x2 flat lay on warm natural surfaces in soft diffused daylight with gentle shadows and quiet editorial styling. Upper left: warm oatmeal linen background with three rolls of Japanese paper washi tape loosely fanned out — one cobalt blue stripe, one terracotta dot and one sage green checker pattern. Upper right: pale sage paper background with a closed slim olive vegetable-tanned leather zip-top pencil case with brass zip and leather pull tab. Lower left: warm pale oak surface with a single solid brushed brass rollerball pen resting diagonally with its cap beside it, showing subtle machining texture and no markings. Lower right: warm oatmeal linen background with a heavy wheel-thrown speckled cream ceramic pen pot with unglazed textured exterior holding three plain unbranded natural-cedar pencils. No people, hands, text, letters, watermarks or logos.",
+    "Overhead 2x2 flat lay on warm natural surfaces in soft diffused daylight with gentle shadows and quiet editorial styling. Upper left: warm pale oak surface with an oiled solid walnut rectangular letter tray with chamfered corners and clean joinery, holding three completely blank thick cream paper sheets. Upper right: warm oatmeal linen background with a closed moss-green linen hardcover sketchbook with rounded corners, visible sewn spine texture and a terracotta ribbon marker, completely unbranded cover. Lower left: pale clay paper background with a four-side gummed cold-press cotton watercolour paper block with deckled page edges and kraft backing board, one top sheet left blank. Lower right: warm oatmeal linen background with a small closed oxblood vegetable-tanned leather photo album with a terracotta linen spine and rounded corners, unembossed cover. No people, hands, text, letters, watermarks or logos."
   ]
 }

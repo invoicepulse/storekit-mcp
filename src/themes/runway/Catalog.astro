@@ -1,11 +1,11 @@
 ---
+import { leadingOf } from './poster';
 import type { CatalogPageModel } from '../../features/storefront/models';
-import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import Opening from './Opening.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
 import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 import ProductGrid from './ProductGrid.astro';
-import { leadingOf, posterLines } from './poster';
 
 /**
  * Part of a shipped design: copy the folder before you change it (CUSTOMIZING.md).
@@ -32,40 +32,13 @@ const untouched =
   model.products.length > 1 &&
   newest?.current &&
   newest.direction === 'desc';
-const lead = untouched ? model.products[0] : undefined;
+const lead = !model.listingOnly && untouched ? model.products[0] : undefined;
 const wall = lead ? model.products.slice(1) : model.products;
 ---
 
 {
   lead && (
-    <section class="runway-opening" aria-label="Newest product">
-      <div class="runway-opening-text">
-        <h2 class="font-serif">
-          <a href={lead.href} class="runway-opening-link">
-            <span class="runway-poster">
-              {posterLines(lead.name).map((line) => (
-                <Fragment>
-                  <span class="runway-poster-line" style={`--em:${line.em.toFixed(3)};--leading:${line.leading}`}>
-                    {line.text}
-                  </span>{' '}
-                </Fragment>
-              ))}
-            </span>
-          </a>
-        </h2>
-        <p class="mt-4 text-[0.9375rem] tabular-nums">
-          {!lead.inStock && 'Sold out · '}
-          {lead.formattedPrice}
-        </p>
-      </div>
-      <div class="runway-opening-photo">
-        <StoreImage
-          image={lead.image}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          class="aspect-[3/4] w-full bg-surface object-cover"
-        />
-      </div>
-    </section>
+    <Opening lead={lead} model={model} />
   )
 }
 

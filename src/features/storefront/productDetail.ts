@@ -5,7 +5,7 @@ import { listVariants, listExtras } from '../products/variants';
 import { categoriesForProduct, relatedProducts } from '../categories/db';
 import { getRelatedStored, storeRelatedIds } from '../search';
 import { enabledMethods } from '../payments';
-import { markdownExcerpt, renderMarkdown } from '../pages/markdown.ts';
+import { markdownExcerpt, renderProductDescription } from '../pages/markdown.ts';
 import { productImageSources, productImageUrl, type ImageDelivery } from '../products/image';
 import { stockState } from '../products/stock';
 import { catalogPath } from '../settings/home';
@@ -166,7 +166,9 @@ export async function loadProductDetail(
     '@type': 'Product',
     name: product.name,
     // Structured data wants prose, not Markdown syntax characters.
-    ...(product.description ? { description: markdownExcerpt(product.description, 5000) } : {}),
+    ...(product.description
+        ? { description: markdownExcerpt(product.description, 5000, { productSections: true }) }
+        : {}),
     image: new URL(imagePath, options.origin).href,
     offers: {
       '@type': 'Offer',
@@ -192,7 +194,9 @@ export async function loadProductDetail(
     seo: {
       title: product.name,
       // Meta/og description: plain text, truncated on a word boundary.
-      description: product.description ? markdownExcerpt(product.description, 160) : null,
+      description: product.description
+        ? markdownExcerpt(product.description, 160, { productSections: true })
+        : null,
       imagePath,
       // Escape "<" so a product name can't break out of the <script> tag.
       jsonLd: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
@@ -202,7 +206,7 @@ export async function loadProductDetail(
       name: product.name,
       description: product.description,
       descriptionHtml: product.description
-        ? renderMarkdown(product.description, { baseUrl: options.imageBaseUrl })
+        ? renderProductDescription(product.description, { baseUrl: options.imageBaseUrl })
         : null,
       formattedPrice: formatMoney(displayPriceCents, options.currency),
       priceCents: product.price_cents,

@@ -509,3 +509,11 @@ nav[aria-label='Pagination'] a[aria-current] {
   text-decoration: underline;
   text-underline-offset: 0.25rem;
 }
+
+.featured-home .runway-opening {
+  margin: 0;
+}
+.featured-home :is(.fh-line, .fh-collections, .fh-spot) h2 {
+  text-transform: uppercase;
+  letter-spacing: 0;
+}

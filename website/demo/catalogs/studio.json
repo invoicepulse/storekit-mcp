@@ -8,28 +8,148 @@
       "price": 3000,
       "category": "Drinkware",
       "description": "Wheel-thrown stoneware with natural iron speckles under a satin oatmeal glaze. A curved handle and steady base suit morning coffee, tea or cocoa, and each kiln firing leaves subtle shifts in tone.",
-      "options": ["10 oz", "14 oz"]
+      "options": [
+        "10 oz",
+        "14 oz"
+      ],
+      "details": "Wheel-thrown stoneware clay fired to cone 6 (about 1222 C); satin oatmeal glaze over iron-bearing clay body. Holds 300 ml (10 oz) or 415 ml (14 oz) and weighs roughly 340 g.",
+      "care": "Dishwasher and microwave safe. Rinse tea or coffee residue promptly to keep the matte glaze bright and avoid extreme thermal shock."
     },
     {
       "name": "Handleless Stoneware Tumbler",
       "price": 3200,
       "category": "Drinkware",
       "description": "A softly tapered cup dipped in a matte celadon glaze, with an unglazed raw-clay foot that feels grounded in the hand. A calm everyday vessel for iced water, filter coffee or tea.",
-      "options": ["8 oz", "12 oz"]
+      "options": [
+        "8 oz",
+        "12 oz"
+      ],
+      "details": "Hand-thrown tapered tumbler in matte celadon glaze with an unglazed polished foot ring; holds 240 ml (8 oz) or 350 ml (12 oz).",
+      "care": "Hand washing is recommended to protect the matte celadon surface from harsh detergents, though it is dishwasher safe. Do not pour boiling water into a cold cup."
     },
     {
       "name": "Wide Stoneware Serving Bowl",
       "price": 7600,
       "category": "Tableware",
       "description": "Thrown with broad, gently curved walls for green salads, roasted vegetables, fruit or shared pasta. Finished in a warm sand glaze that sits easily beside both plain and patterned dishes.",
-      "options": ["9 inch", "11 inch"]
+      "options": [
+        "9 inch",
+        "11 inch"
+      ],
+      "details": "Wheel-thrown stoneware serving bowl with warm sand speckled glaze; 9 inch (23 cm, 1.8 L) or 11 inch (28 cm, 3.2 L). Stacks neatly with other Tableware pieces.",
+      "care": "Dishwasher, microwave and oven safe up to 220 C (not for broiler or direct hob use). Place on a dry trivet and let come to room temperature before refrigerating."
     },
     {
       "name": "Stackable Stoneware Dinner Plate",
       "price": 3800,
       "category": "Tableware",
       "description": "A flat stoneware base framed by a low, lifted rim that keeps dressings and sauces neatly contained. Stacks cleanly in the cupboard and gives weeknight dinners a warm, earthy backdrop.",
-      "options": ["10 inch", "11 inch"]
+      "options": [
+        "10 inch",
+        "11 inch"
+      ],
+      "details": "High-fired stoneware plate with a low lifted rim and unglazed foot ring; 10 inch (25.5 cm) or 11 inch (28 cm). Low water absorption (under 0.5 percent) prevents staining.",
+      "care": "Dishwasher and microwave safe; oven safe up to 220 C when preheated gradually. Stack with felt protectors if storing for long periods."
+    },
+    {
+      "name": "Fluted Stoneware Mug",
+      "price": 3400,
+      "category": "Drinkware",
+      "description": "Subtle vertical flutes wrap the outside of this generous stoneware mug, giving fingers a gentle grip. Finished inside in a creamy gloss glaze that rinses clean.",
+      "options": [
+        "10 oz",
+        "12 oz"
+      ],
+      "details": "Hand-thrown stoneware with hand-carved vertical fluting and a satin white exterior over a glossy cream interior; holds 300 ml (10 oz) or 350 ml (12 oz) with a roomy loop handle.",
+      "care": "Dishwasher and microwave safe. Dry the unglazed foot thoroughly before placing on wooden surfaces."
+    },
+    {
+      "name": "Stoneware Side Plate",
+      "price": 2800,
+      "category": "Tableware",
+      "description": "A smaller everyday plate for toast, pastries, cake or salad courses. The soft oatmeal glaze and slightly irregular rim give it an easy, hand-made charm.",
+      "options": [
+        "7 inch",
+        "8 inch"
+      ],
+      "details": "Wheel-thrown speckled stoneware plate with a 1 cm raised lip; diameter 18 cm (7 inch) or 20.5 cm (8 inch), stacks under 2 cm high per plate.",
+      "care": "Dishwasher, microwave and oven safe up to 220 C. Avoid cutting hard crusts with serrated knives in the same spot to preserve the satin glaze."
+    },
+    {
+      "name": "Oval Stoneware Platter",
+      "price": 8200,
+      "category": "Serveware",
+      "description": "A long, gently curved oval platter that frames roasted fish, mezze spreads or a Sunday roast. Deep warm-ash glaze breaks slightly lighter along the rim.",
+      "options": [
+        "12 inch",
+        "15 inch"
+      ],
+      "details": "Hand-built and wheel-finished stoneware oval platter measuring 30 x 21 cm (12 inch) or 38 x 26 cm (15 inch) with a slight 2.5 cm rim and warm ash glaze.",
+      "care": "Dishwasher safe on a secure rack or hand wash with a soft sponge. Oven safe up to 220 C after gradual preheating; never move directly from fridge to hot oven."
+    },
+    {
+      "name": "Handled Stoneware Pitcher",
+      "price": 6400,
+      "category": "Serveware",
+      "description": "A generous stoneware pitcher for water, iced tea, flower stems or table wine. The pulled handle stays cool and comfortable and the spout pours cleanly without dribbles.",
+      "options": [
+        "1 Liter",
+        "1.5 Liter"
+      ],
+      "details": "Wheel-thrown stoneware pitcher holding 1 L or 1.5 L with a pulled strap handle, hand-pinched pouring lip and soft translucent celadon-white glaze.",
+      "care": "Hand wash recommended to care for the handle join over time; avoid citrus or vinegar soaks on unglazed foot. Dry upside down on a rack."
+    },
+    {
+      "name": "Small Stoneware Prep Bowl",
+      "price": 2900,
+      "category": "Serveware",
+      "description": "A handy little stoneware bowl for mis en place, dipping sauces, olives, nuts or morning yogurt and berries. Compact enough to tuck beside the chopping board.",
+      "options": [
+        "12 oz",
+        "16 oz"
+      ],
+      "details": "Thrown stoneware bowl with a creamy oatmeal glaze and raw toasted rim; 12 oz (350 ml) or 16 oz (470 ml) capacity and 11 cm or 12.5 cm diameter.",
+      "care": "Dishwasher and microwave safe. Nests inside our Wide Stoneware Serving Bowl for compact cupboard storage."
+    },
+    {
+      "name": "Stoneware Loaf Dish",
+      "price": 5200,
+      "category": "Bakeware",
+      "description": "Heavy stoneware walls heat gently and evenly for golden banana bread, pound cake or a small terrine. Deep glaze releases slices cleanly once greased.",
+      "options": [
+        "8.5 inch",
+        "9.5 inch"
+      ],
+      "details": "High-fired stoneware loaf pan measuring 21.5 x 12 x 7 cm (8.5 inch) or 24 x 13 x 7.5 cm (9.5 inch) with rounded corners and a glossy cream interior glaze.",
+      "care": "Oven safe up to 250 C. Grease lightly before baking and soak in warm soapy water to lift baked-on sugars; always place a hot dish on a dry trivet, never a cold wet surface."
+    },
+    {
+      "name": "Deep Stoneware Pie Dish",
+      "price": 4800,
+      "category": "Bakeware",
+      "description": "A classic fluted pie dish with generous depth for fruit pies, quiches and crumbles. Thick stoneware gives pastry bases an even, crisp bake.",
+      "options": [
+        "9 inch",
+        "10 inch"
+      ],
+      "details": "Thick-walled high-fired stoneware with a crimped rim and glazed fluted sides; 9 inch (23 cm) or 10 inch (25.5 cm) rim-to-rim diameter, 5.5 cm deep, holds 1.4 L.",
+      "care": "Oven safe up to 250 C and microwave safe. Bring to room temperature before reheating refrigerated pies to avoid thermal shock and wash by hand or dishwasher once cool."
+    },
+    {
+      "name": "Rectangular Stoneware Baker",
+      "price": 6800,
+      "category": "Bakeware",
+      "description": "From bubbling lasagne and baked pasta to roasted root vegetables, this deep rectangular baker goes straight from oven to table with two sculpted side handles.",
+      "options": [
+        "11 x 7 inch",
+        "13 x 9 inch"
+      ],
+      "details": "High-fired dense stoneware roasting and baking dish in a warm white satin glaze; outer dimensions 28 x 18 x 7 cm (11 x 7 inch, 2 L) or 33 x 23 x 7.5 cm (13 x 9 inch, 3.4 L) including handles.",
+      "care": "Oven safe up to 250 C, microwave and dishwasher safe. Always use oven mitts on the handles and place on a wooden or cloth trivet after baking."
     }
+  ],
+  "artExtra": [
+    "Soft natural window light over pale oak and warm limewash plaster backgrounds with simple linen accents, in one clean four-quadrant 2x2 grid: upper left a hand-fluted stoneware mug with vertical ridges in satin white glaze on pale oak; upper right a small side plate in warm oatmeal speckled stoneware glaze stacked in a neat pair on warm limewash plaster with a folded natural linen napkin; lower left a wide oval stoneware serving platter in warm ash glaze on pale oak with a soft linen runner edge; lower right a rounded stoneware pitcher with a curved handle and pouring lip in soft celadon-white glaze on warm limewash plaster; styled ceramics only, no people, text or logos",
+    "Soft natural window light over pale oak and warm limewash plaster backgrounds with simple linen accents, in one clean four-quadrant 2x2 grid: upper left a small oatmeal-glaze stoneware prep bowl with a raw toasted rim on pale oak; upper right a cream-glazed rectangular stoneware loaf pan with rounded corners on warm limewash plaster with a folded linen cloth; lower left a deep cream stoneware pie dish with a fluted rim on pale oak beside a small wooden pastry brush (no food); lower right a glossy warm-white rectangular stoneware baking dish with two side handles on warm limewash plaster with natural linen accents; styled ceramics only, no people, text or logos"
   ]
 }

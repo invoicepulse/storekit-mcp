@@ -76,6 +76,13 @@ export interface RenderOptions {
    * behaviour, so a page mixing measured and unmeasured images still works.
    */
   dimensions?: Map<string, { width: number; height: number }>;
+  /**
+   * Product descriptions only: render top-level `## + Title` headings and the
+   * body beneath each (up to the next top-level H1 or H2) as native
+   * <details>/<summary> disclosures. Off by default so ordinary Markdown pages
+   * and the admin preview render `## + Title` as an ordinary heading.
+   */
+  productSections?: boolean;
 }
 
 /**
@@ -116,6 +123,88 @@ function installImageRule(
   };
 }
 
+
+/**
+ * Opt-in product disclosures: a top-level ATX `## + Title` opens a native
+ * `<details class="product-disclosure">` with `<summary>Title</summary>`,
+ * holding the following blocks until the next top-level H1/H2 (or the end).
+ *
+ * Working on parsed block tokens — not raw lines — is what guarantees that
+ * fenced/indented code blocks, blockquotes (`level > 0`), list items and
+ * non-`+` headings keep their normal Markdown meaning. Content inside the
+ * summary and body is still rendered by markdown-it with `html: false`, so
+ * escaping, links and images behave identically to ordinary descriptions.
+ * Native `<details>`/`<summary>` supplies keyboard and screen-reader state
+ * with no client JS.
+ */
+function installProductSectionRule(instance: MarkdownItInstance): void {
+  instance.core.ruler.push('product_disclosures', (state) => {
+    const src = state.tokens;
+    const out: Token[] = [];
+    let i = 0;
+    while (i < src.length) {
+      const token = src[i];
+      const inline = src[i + 1];
+      if (
+        token.type === 'heading_open' &&
+        token.level === 0 &&
+        token.tag === 'h2' &&
+        token.markup === '##' &&
+        inline?.type === 'inline' &&
+        /^\+\s+\S/.test(inline.content)
+      ) {
+        let end = i + 3;
+        while (end < src.length) {
+          const t = src[end];
+          if (t.type === 'heading_open' && t.level === 0 && (t.tag === 'h1' || t.tag === 'h2')) {
+            break;
+          }
+          end += 1;
+        }
+
+        const detailsOpen = new state.Token('details_open', 'details', 1);
+        detailsOpen.block = true;
+        detailsOpen.map = token.map ? [token.map[0], token.map[1]] : null;
+        detailsOpen.attrSet('class', 'product-disclosure');
+
+        const summaryOpen = new state.Token('summary_open', 'summary', 1);
+        summaryOpen.block = true;
+        summaryOpen.map = token.map ? [token.map[0], token.map[1]] : null;
+
+        inline.content = inline.content.replace(/^\+\s+/, '');
+        const firstChild = inline.children?.[0];
+        if (firstChild && firstChild.type === 'text') {
+          firstChild.content = firstChild.content.replace(/^\+\s+/, '');
+          if (firstChild.content === '') inline.children?.shift();
+        }
+
+        const summaryClose = new state.Token('summary_close', 'summary', -1);
+        summaryClose.block = true;
+
+        const detailsClose = new state.Token('details_close', 'details', -1);
+        detailsClose.block = true;
+        detailsClose.map = token.map ? [token.map[0], token.map[1]] : null;
+
+        out.push(detailsOpen, summaryOpen, inline, summaryClose);
+        for (let j = i + 3; j < end; j += 1) out.push(src[j]);
+        out.push(detailsClose);
+        i = end;
+        continue;
+      }
+      out.push(token);
+      i += 1;
+    }
+    state.tokens = out;
+  });
+}
+
+export function renderProductDescription(
+  markdown: string,
+  options: RenderOptions = {},
+): string {
+  return renderMarkdown(markdown, { ...options, productSections: true });
+}
+
 export function renderMarkdown(markdown: string, options: RenderOptions = {}): string {
   const baseUrl = options.baseUrl ?? '';
   const instance = new MarkdownIt({
@@ -125,6 +214,7 @@ export function renderMarkdown(markdown: string, options: RenderOptions = {}): s
     typographer: false,
   });
   installImageRule(instance, baseUrl, options.dimensions);
+  if (options.productSections) installProductSectionRule(instance);
 
   if (options.sourceMap) {
     // Block tokens carry `map: [startLine, endLine]`. Stamping the start line on
@@ -152,16 +242,30 @@ export function renderMarkdown(markdown: string, options: RenderOptions = {}): s
  * rather than the raw source, so `## Heading`, `**bold**`, and link syntax don't
  * leak punctuation into the description.
  */
-export function markdownExcerpt(markdown: string, maxLength = 160): string {
-  const text = md
-    .parse(markdown, {})
-    .filter((token) => token.type === 'inline')
-    .map((token) =>
-      (token.children ?? [])
+export function markdownExcerpt(
+  markdown: string,
+  maxLength = 160,
+  options: Pick<RenderOptions, 'productSections'> = {},
+): string {
+  const tokens = md.parse(markdown, {});
+  const text = tokens
+    .map((token, index) => ({ token, prev: tokens[index - 1] }))
+    .filter(({ token }) => token.type === 'inline')
+    .map(({ token, prev }) => {
+      const value = (token.children ?? [])
         .filter((child) => child.type === 'text' || child.type === 'code_inline')
         .map((child) => child.content)
-        .join(''),
-    )
+        .join('');
+      if (
+        options.productSections &&
+        prev?.type === 'heading_open' &&
+        prev.level === 0 &&
+        prev.tag === 'h2'
+      ) {
+        return value.replace(/^\+\s+/, '');
+      }
+      return value;
+    })
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();

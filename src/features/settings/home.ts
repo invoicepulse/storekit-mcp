@@ -7,6 +7,7 @@ import type { D1Database } from '@cloudflare/workers-types';
  */
 export type HomeTarget =
   | { kind: 'products' }
+  | { kind: 'showcase' }
   | { kind: 'page'; id: number }
   | { kind: 'product'; id: number };
 
@@ -18,6 +19,7 @@ export const DEFAULT_HOME: HomeTarget = { kind: 'products' };
  */
 export function parseHomeTarget(value: string | null | undefined): HomeTarget {
   if (!value) return DEFAULT_HOME;
+  if (value === 'showcase') return { kind: 'showcase' };
   const [kind, rawId] = value.split(':');
   const id = Number(rawId);
   if ((kind === 'page' || kind === 'product') && Number.isInteger(id) && id > 0) {
@@ -28,7 +30,9 @@ export function parseHomeTarget(value: string | null | undefined): HomeTarget {
 
 /** Serialize for storage. The default is stored as '' so setSetting deletes it. */
 export function serializeHomeTarget(target: HomeTarget): string {
-  return target.kind === 'products' ? '' : `${target.kind}:${target.id}`;
+  if (target.kind === 'products') return '';
+  if (target.kind === 'showcase') return 'showcase';
+  return `${target.kind}:${target.id}`;
 }
 
 /**
@@ -47,7 +51,9 @@ export function catalogPath(homePage: string | null | undefined): string {
 }
 
 /**
- * The path `/` should render, or null to render the catalog list.
+ * The path `/` should rewrite to, or null when no rewrite applies: either the
+ * catalog list (the default) or the built-in featured storefront, which the `/`
+ * route renders itself.
  *
  * Resolution is deliberate about visibility: an unpublished page or an inactive
  * product resolves to null. Falling back to the catalog is the only acceptable
@@ -58,7 +64,7 @@ export async function resolveHomePath(
   value: string | null | undefined,
 ): Promise<string | null> {
   const target = parseHomeTarget(value);
-  if (target.kind === 'products') return null;
+  if (target.kind === 'products' || target.kind === 'showcase') return null;
 
   if (target.kind === 'page') {
     const row = await db
@@ -83,6 +89,6 @@ export async function homeTargetIsValid(
   db: D1Database,
   value: string,
 ): Promise<boolean> {
-  if (!value) return true; // the default
+  if (!value || value === 'showcase') return true; // default or built-in showcase
   return (await resolveHomePath(db, value)) !== null;
 }

@@ -83,3 +83,13 @@
   --prose-h2-tracking: -0.01em;
   --prose-h3-size: 1.125rem;
 }
+
+/* Classic product page on phones: --page-pad-y is 3rem on both ends, which put
+   48px of blank paper between the header and "Back to shop" and pushed the
+   product name and price off a 390x844 screen. Trim only the top of the product
+   page on small viewports; other pages and desktop spacing keep --page-pad-y. */
+@media (max-width: 767px) {
+  .page-shell:has(> .classic-pdp) {
+    padding-top: 1rem;
+  }
+}

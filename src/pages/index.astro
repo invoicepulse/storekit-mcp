@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import Layout from '../layouts/Layout.astro';
+import FeaturedHome from '../features/storefront/FeaturedHome.astro';
 import ProductList from '../features/products/ProductList.astro';
 import { resolveHomePath } from '../features/settings/home';
 
@@ -15,5 +16,5 @@ if (homePath) return Astro.rewrite(homePath);
 ---
 
 <Layout>
-  <ProductList />
+  {Astro.locals.settings?.homePage === 'showcase' ? <FeaturedHome /> : <ProductList />}
 </Layout>

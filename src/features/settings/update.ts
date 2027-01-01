@@ -53,13 +53,16 @@ export function design(value: unknown): SettingCheck {
 }
 
 /**
- * `choice` is '' for the product list, or `page:page_…` / `product:prod_…`. It is
- * stored with the row id, so renaming the page or product cannot break it.
+ * `choice` is '' for the product list, 'showcase' for the featured storefront, or
+ * `page:page_…` / `product:prod_…`. Page and product choices are stored with the
+ * row id, so renaming one cannot break it.
  */
 export async function homePage(db: D1Database, choice: string): Promise<SettingCheck> {
   let stored: string | null = null;
   if (choice === '') {
     stored = '';
+  } else if (choice === 'showcase') {
+    stored = 'showcase';
   } else if (choice.startsWith('page:')) {
     const pid = parsePublicId(choice.slice('page:'.length), 'page');
     const page = pid ? await getPageByPublicId(db, pid) : null;

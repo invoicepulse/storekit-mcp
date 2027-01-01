@@ -1,0 +1,48 @@
+---
+import type { CatalogPageModel, ProductCardModel } from '../../features/storefront/models';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+interface Props {
+  lead: ProductCardModel;
+  model: Pick<CatalogPageModel, 'categories' | 'heading' | 'eyebrow'>;
+}
+const { lead, model } = Astro.props;
+---
+<section class="singular-stage" aria-labelledby="singular-stage-heading">
+  <div class="singular-stage-copy">
+    {model.eyebrow && <p class="singular-eyebrow">{model.eyebrow}</p>}
+    <h1 id="singular-stage-heading" class="singular-stage-title">{model.heading}</h1>
+    <h2 class="singular-stage-name">{lead.name}</h2>
+    <p class="singular-stage-price">
+      <span>{lead.formattedPrice}</span>
+      {!lead.inStock && <span class="singular-stage-sold"> · Sold out</span>}
+    </p>
+    <a href={lead.href} class="singular-stage-cta">
+      <span>View product</span>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
+    </a>
+  </div>
+
+  <div class="singular-stage-visual">
+    <div class="singular-pool singular-stage-pool">
+      <a href={lead.href} class="singular-stage-mat" aria-label={lead.name}>
+        <StoreImage
+          image={lead.image}
+          sizes="(min-width: 64rem) 50vw, 92vw"
+          class="singular-stage-img"
+        />
+      </a>
+    </div>
+  </div>
+</section>

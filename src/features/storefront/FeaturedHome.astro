@@ -1,0 +1,93 @@
+---
+import { env } from 'cloudflare:workers';
+import { getConfig } from '../../config';
+import { activeDesign, designOpening } from '../design/active';
+import { requestCurrency } from '../currency/request';
+import { featuredProducts } from './featured';
+import StoreImage from './controls/StoreImage.astro';
+
+const design = activeDesign(Astro);
+const config = getConfig();
+const brand = Astro.locals.settings?.storeName ?? config.storeName;
+const { cards, shelves, intro, story } = await featuredProducts(env.DB, Astro.response.headers, {
+  currency: await requestCurrency(Astro.locals),
+  baseUrl: config.images.baseUrl,
+  delivery: Astro.locals.settings?.imageDelivery,
+  sizes: '(min-width: 900px) 30vw, 50vw',
+});
+const [lead] = cards;
+const spotlight = cards[5];
+const Opening = await designOpening(design.id);
+const Grid = await design.template('ProductGrid');
+const opening = { eyebrow: 'In focus', heading: brand, categories: shelves };
+const latest = cards.slice(1, 5);
+const groups = [{ text: 'New arrivals', href: '/products', cards: latest }, ...shelves];
+---
+<div class="featured-home" data-design-id={design.id}>
+  {!lead ? (
+    <section class="fh-empty"><h1>{brand}</h1><p role="status">No products yet.</p></section>
+  ) : (
+    <>
+      {Opening ? (
+        <>
+          {['runway','tutti'].includes(design.id) && <h1 class="sr-only">{brand}</h1>}
+          <Opening lead={lead} model={opening} />
+        </>
+      ) : (
+        <section class="fh-lead">
+          <div class="fh-copy">
+            <p class="fh-kicker">{shelves.find(s => s.cards.some(c => c.id === lead.id))?.text ?? brand}</p>
+            <h1>{lead.name}</h1>
+            {intro && <p class="fh-intro">{intro}</p>}
+            <a class="fh-action" href={lead.href}>View product <span>{lead.inStock ? lead.formattedPrice : 'Sold out'}</span></a>
+          </div>
+          <a href={lead.href} class="fh-photo" aria-label={lead.name}>
+            <StoreImage image={lead.image} sizes="(min-width: 768px) 54vw, 100vw" />
+          </a>
+        </section>
+      )}
+      <div class="fh-content">
+        <div class="fh-line">
+          <h2>{latest.length ? 'Discover' : brand}</h2>
+          <a href="/products" class="fh-all">Shop all <span aria-hidden="true">↗</span></a>
+        </div>
+        {latest.length > 0 && (
+          <fieldset class="fh-shelves">
+            <legend class="sr-only">Choose a collection to preview</legend>
+            {groups.map((group, index) => (
+              <Fragment>
+                <label><input type="radio" name="home-collection" checked={index === 0} />{group.text}</label>
+                <section aria-label={group.text} class="fh-panel">
+                  <Grid cards={group.cards} />
+                  {index > 0 && <a class="fh-more" href={group.href}>Shop {group.text} →</a>}
+                </section>
+              </Fragment>
+            ))}
+          </fieldset>
+        )}
+        {spotlight && (
+          <section class="fh-spot">
+            <StoreImage image={spotlight.image} />
+            <div class="fh-copy">
+              <p class="fh-kicker">In focus</p>
+              <h2>{spotlight.name}</h2>
+              {story && <p class="fh-intro">{story}</p>}
+              <a class="fh-all" href={spotlight.href}>View product <span aria-hidden="true">↗</span></a>
+            </div>
+          </section>
+        )}
+        {shelves.length > 1 && (
+          <nav class="fh-collections" aria-label="Explore collections">
+            <h2>Shop by collection</h2>
+            <div>{shelves.map(group => (
+              <a href={group.href}>
+                <StoreImage image={group.cards[group.cards.length - 1].image} />
+                <span>{group.text} ↗</span>
+              </a>
+            ))}</div>
+          </nav>
+        )}
+      </div>
+    </>
+  )}
+</div>

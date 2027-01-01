@@ -1,6 +1,6 @@
 ---
 import type { CatalogPageModel } from '../../features/storefront/models';
-import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import Opening from './Opening.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
 import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
@@ -28,58 +28,15 @@ const untouched =
   model.products.length > 1 &&
   Boolean(newest?.current) &&
   newest?.direction === 'desc';
-const lead = untouched ? model.products[0] : undefined;
+const lead = !model.listingOnly && untouched ? model.products[0] : undefined;
 const ShopHeading = lead ? 'h2' : 'h1';
 const shopCards = lead ? model.products.slice(1) : model.products;
 
-const trimmed = lead ? lead.name.trim() : '';
-const gap = trimmed.search(/\s/);
-const firstWord = gap === -1 ? trimmed : trimmed.slice(0, gap);
-const restOfName = gap === -1 ? '' : trimmed.slice(gap).trim();
 ---
 
 {
   lead && (
-    <section class="sw-hero" aria-label={lead.name}>
-      <div class="sw-hero-media">
-        <StoreImage
-          image={lead.image}
-          sizes="(min-width: 900px) 79vw, 100vw"
-          class="sw-hero-img"
-        />
-      </div>
-      <div class="sw-hero-shade" aria-hidden="true" />
-      <div class="sw-hero-copy">
-        <h1 class="sw-hero-title">
-          <a href={lead.href} class="sw-hero-link">
-            <em class="sw-hero-first">{firstWord}</em>{' '}
-            {restOfName && <span class="sw-hero-rest">{restOfName}</span>}
-          </a>
-        </h1>
-        <div class="sw-hero-meta">
-          <a href={lead.href} class="sw-hero-cta">
-            <span>View product</span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3.5 12.5 12.5 3.5M5 3.5h7.5V11" />
-            </svg>
-          </a>
-          <p class="sw-hero-price">
-            {!lead.inStock && <span class="sw-hero-sold">Sold out · </span>}
-            {lead.formattedPrice}
-          </p>
-        </div>
-      </div>
-    </section>
+    <Opening lead={lead} model={model} />
   )
 }
 

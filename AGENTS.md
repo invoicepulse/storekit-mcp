@@ -27,6 +27,7 @@ Say "task" and use these numbers when talking to the maintainer.
 | 11 | Optional setup and management skills | After 9 | Done |
 | 12 | Flagship storefronts and six parallel designs | After 11, remote only | Done |
 | 13 | Interactive template demos and setup selection | After 12 | Done |
+| 14 | Featured homepages and expanded template demos | After 13 | Done |
 
 When you finish, set your task's status to Done in your pull request, and add a line under the task with anything the next chat should know.
 
@@ -174,6 +175,10 @@ Design 01 Stillwell and 02 Dotparade have shipped. Both mockups were approved on
 ### Task 13: Interactive template demos
 
 All 14 templates have static, interactive previews under `/demo/<slug>/`. See [website/README.md](website/README.md) for the build, browser checks and catalog assets. Public slugs can differ from saved design IDs. Keep both in sync when adding a design. Confirm the domain before launch.
+
+### Task 14: Featured homepages and expanded template demos
+
+Choose Featured storefront in Admin → Settings → Home page. The default stays Product list. See CUSTOMIZING.md for the optional opening component and product description sections. Run website:build and the browser checks in website/README.md after changing a preview.
 
 ## Keep the maintainer posted
 

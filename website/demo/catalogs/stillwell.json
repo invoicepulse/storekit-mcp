@@ -11,7 +11,9 @@
       "options": [
         "Undyed flax",
         "Botanical dye"
-      ]
+      ],
+      "details": "Fabric: 100% European flax linen, 175 gsm, garment-washed. Features: open camp collar, single chest patch pocket, genuine corozo buttons, side vents and a slightly curved hem. Cut for a relaxed straight fit; model-free flat measurements: chest 56 cm in size M.",
+      "care": "Machine wash cold on gentle cycle with mild detergent. Reshape and line dry in shade. Cool to warm iron on reverse while slightly damp; do not bleach."
     },
     {
       "name": "Pleated drawstring trouser",
@@ -21,7 +23,9 @@
       "options": [
         "Undyed flax",
         "Botanical dye"
-      ]
+      ],
+      "details": "Fabric: 100% linen, 185 gsm. Details: twin front pleats, elasticated back waist with internal drawstring, belt loops, deep side pockets and single back welt pocket. Inseam 74 cm; straight leg opening 22 cm (size M).",
+      "care": "Machine wash cold inside out on gentle cycle. Line dry or hang from cuffs. Warm iron on reverse if a crisper crease is wanted; dry clean only if heavily soiled with oil."
     },
     {
       "name": "Boxy utility overshirt",
@@ -31,7 +35,9 @@
       "options": [
         "Undyed flax",
         "Botanical dye"
-      ]
+      ],
+      "details": "Fabric: textured plain-weave 100% linen, 210 gsm, pre-shrunk. Features: squared collar, two oversized patch pockets, wide button cuffs and straight hem. Relaxed boxy cut designed to layer over shirts; chest 60 cm in size M.",
+      "care": "Machine wash cold on gentle cycle and line dry on a hanger. Steam or warm iron on reverse. Buttons are corozo; close before washing to protect buttonholes."
     },
     {
       "name": "Wide-leg tailored trouser",
@@ -41,7 +47,109 @@
       "options": [
         "Undyed flax",
         "Botanical dye"
-      ]
+      ],
+      "details": "Fabric: midweight 100% linen, 195 gsm with full cotton pocketing. Details: high rise, double front pleats, concealed YKK zip fly with corozo button, side-seam pockets and clean 24 cm hem opening. Inseam 79 cm (size M).",
+      "care": "Gentle machine wash cold inside out; line dry from waistband. Steam to release creases or press with medium-hot iron and pressing cloth. Wash dark dyes separately for the first three cycles."
+    },
+    {
+      "name": "Relaxed Linen Popover Shirt",
+      "price": 15200,
+      "category": "Tops",
+      "description": "A pull-over shirt with a half-open button placket and soft mandarin-adjacent camp neckline that sits flat without fuss. Deep side vents and a single chest pocket keep the line clean over trousers.",
+      "options": [
+        "Sand",
+        "Undyed Flax"
+      ],
+      "details": "Fabric: 100% garment-washed linen, 170 gsm. Details: four-button half placket, chest patch pocket, curved shirttail hem. Chest 58 cm, back length 72 cm (size M).",
+      "care": "Machine wash cold on gentle cycle with mild soap. Reshape and line dry away from direct sun; steam lightly or iron warm on reverse."
+    },
+    {
+      "name": "Cropped Linen Pull-On Trouser",
+      "price": 15400,
+      "category": "Trousers",
+      "description": "An easy cropped trouser with a covered elastic waist and hidden drawstring that never twists in the wash. Room through the hip tapers slightly toward the ankle so the cropped hem reads intentional.",
+      "options": [
+        "Natural Oat",
+        "Charcoal Flax"
+      ],
+      "details": "Fabric: 100% linen, 180 gsm. Details: internal drawstring waist, side-seam pockets, 61 cm inseam and 19 cm hem opening (size M).",
+      "care": "Machine wash cold in a mesh bag to protect drawcord; line dry. Warm iron on reverse while slightly damp. Do not tumble dry on high heat."
+    },
+    {
+      "name": "Sleeveless Linen Column Dress",
+      "price": 19800,
+      "category": "Dresses",
+      "description": "A long, straight column dress with a clean bateau neckline and narrow shoulder straps that cover bra straps. Deep side splits let you stride easily, and in-seam pockets disappear into the drape.",
+      "options": [
+        "Undyed Flax",
+        "Soft Olive"
+      ],
+      "details": "Fabric: 100% midweight linen, 190 gsm, pre-washed. Details: bateau neckline, side-seam pockets, 38 cm side vents, 128 cm centre-back length (size M).",
+      "care": "Gentle machine wash cold inside out and line dry on a padded hanger. Steam or warm iron on reverse; wash separately from rough denim for the first few wears."
+    },
+    {
+      "name": "Belted Linen Shirt Dress",
+      "price": 21400,
+      "category": "Dresses",
+      "description": "A midi shirt dress with a neat collar, half placket and self-fabric belt you can tie at the waist or leave loose. Cuffed sleeves roll neatly to the elbow for warmer afternoons.",
+      "options": [
+        "Warm Sand",
+        "Botanical Indigo"
+      ],
+      "details": "Fabric: 100% linen, 180 gsm. Details: convertible point collar, six corozo buttons, self-belt with belt loops, two chest pockets. Length 122 cm, chest 56 cm (size M).",
+      "care": "Machine wash cold on delicate cycle; hang belt separately. Line dry and iron on medium heat while slightly damp. Close buttons before laundering."
+    },
+    {
+      "name": "Wrap-front Linen Midi Dress",
+      "price": 20800,
+      "category": "Dresses",
+      "description": "A true wrap dress that ties at the side for an adjustable fit through the waist, with an overlapping V-neckline secured by a discreet interior button. Short kimono sleeves fall loosely from the shoulder.",
+      "options": [
+        "Clay Rose",
+        "Undyed Flax"
+      ],
+      "details": "Fabric: 100% lightweight linen, 165 gsm, lined through bodice with soft cotton voile. Details: internal anchor button, removable tie belt, midi length 123 cm (size M).",
+      "care": "Machine wash cold in a laundry bag; fasten interior button first. Line dry in shade and steam on low to medium heat. Avoid chlorine bleach, especially on botanical dyes."
+    },
+    {
+      "name": "Open-front Linen Duster Coat",
+      "price": 19800,
+      "category": "Layers",
+      "description": "An unlined, collarless duster with dropped shoulders and deep patch pockets that layers cleanly over dresses and matching trousers. A removable self-fabric sash lets you wear it open or belted.",
+      "options": [
+        "Oat Beige",
+        "Charcoal"
+      ],
+      "details": "Fabric: 100% slub-textured linen, 215 gsm. Details: open front with internal ties, two large patch pockets, removable sash, length 118 cm (size M).",
+      "care": "Air between wears. Gentle cold hand wash or machine delicate in a garment bag; line dry on a wide hanger. Steam seams lightly rather than pressing flat."
+    },
+    {
+      "name": "Quilted Linen Liner Jacket",
+      "price": 22400,
+      "category": "Layers",
+      "description": "A lightweight quilted layer with narrow vertical channel stitching that traps warmth without bulk. Rounded collarless neckline slips under a trench, and snap front closures fasten one-handed.",
+      "options": [
+        "Soft Olive",
+        "Undyed Flax"
+      ],
+      "details": "Fabric: 100% linen shell with lightweight recycled-polyester batting (80 gsm) and cotton lining. Details: matte metal snaps, two welt pockets, length 68 cm (size M).",
+      "care": "Machine wash cold on gentle cycle with mild liquid detergent. Tumble dry low with dryer balls until fully lofted, or lay flat to dry; do not dry clean."
+    },
+    {
+      "name": "Linen-Cotton Knit Cardigan",
+      "price": 16400,
+      "category": "Layers",
+      "description": "A breathable open-stitch cardigan in a slub linen-cotton blend that adds warmth on cool evenings without feeling heavy. Ribbed cuffs and hem hold their shape, and mother-of-pearl buttons close the V-neck.",
+      "options": [
+        "Warm Ecru",
+        "Slate Blue"
+      ],
+      "details": "Material: 55% linen, 45% organic cotton knit. Details: dropped shoulder, ribbed cuffs and hem, six buttons. Chest 55 cm, body length 64 cm (size M).",
+      "care": "Hand wash cool or machine wool cycle in a mesh bag with mild detergent. Reshape and dry flat away from heat; never hang wet to avoid stretching the knit."
     }
+  ],
+  "artExtra": [
+    "Editorial garment flat-lay photography in soft north-window daylight on warm limewash plaster and pale oak backgrounds with gentle natural shadows; quad layout with upper left a sand linen popover shirt with half-open button placket and single chest pocket, upper right natural oat cropped linen pull-on trousers with drawstring waist neatly laid flat, lower left an undyed flax sleeveless column dress with bateau neckline laid straight, lower right a warm sand belted linen shirt dress with self-fabric belt loosely tied at the side; no people, text or logos.",
+    "Editorial garment flat-lay photography in soft north-window daylight on warm limewash plaster and pale oak backgrounds with gentle natural shadows; quad layout with upper left a muted clay-rose wrap-front midi dress with V-neckline and side tie laid flat, upper right an oat beige open-front linen duster coat with long sleeves spread naturally and no buttons, lower left a soft olive collarless quilted linen liner jacket with vertical channel stitching, lower right a warm ecru open-stitch linen-cotton knit cardigan with ribbed cuffs and cream buttons; no people, text or logos."
   ]
 }

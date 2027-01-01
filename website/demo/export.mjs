@@ -20,7 +20,7 @@ async function save(dir, html) {
 // the build rather than escaping to a merchant API or the marketing site.
 function shopPath(url) {
   const { pathname, search, searchParams } = new URL(url, 'https://shop.test');
-  let path = pathname === '/' || pathname === '/products' ? '' : pathname.slice(1) + '/';
+  let path = pathname === '/' ? '' : pathname.slice(1) + '/';
   if (search) {
     assert(sorts.includes(search), url);
     path += 'by-' + searchParams.get('sort') + '-' + searchParams.get('dir') + '/';
@@ -144,10 +144,11 @@ export async function exportDemos() {
       const photo = design.slug + '/' + i + '.webp';
       await cp('website/demo/photos/' + photo, join(dir, 'photos', i + '.webp'));
     }
-    const pages = ['/', ...design.categories.map((c) => '/categories/' + c.key)].flatMap((path) => [
+    const pages = ['/products', ...design.categories.map((c) => '/categories/' + c.key)].flatMap((path) => [
       path,
       ...sorts.map((s) => path + s),
     ]);
+    pages.unshift('/');
     pages.push(...design.products.map((p) => '/products/' + p.key));
     const routes = new Set(pages.map(shopPath));
     await save(dir, preview(designs, design, routes));

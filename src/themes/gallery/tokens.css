@@ -1366,3 +1366,19 @@
     transform: none;
   }
 }
+
+.featured-home .fh-lead .fh-photo {
+  margin: clamp(2rem, 4vw, 5rem);
+  padding: 1.35rem;
+  background: white;
+  border: 0.55rem solid var(--color-ink);
+  box-shadow: 0 1rem 2rem #15141020;
+}
+.featured-home .fh-lead .fh-photo img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.featured-home .fh-lead .fh-kicker {
+  border-top: 1px solid;
+  padding-top: 1rem;
+}

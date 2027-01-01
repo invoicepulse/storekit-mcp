@@ -121,6 +121,8 @@ export interface StorefrontPaginationModel {
  * URL stays clean and cacheable.
  */
 export interface CatalogPageModel {
+  /** The separate catalog after a featured home has already shown the lead. */
+  listingOnly?: boolean;
   eyebrow: string;
   heading: string;
   /** On a category page, the way back: the shop, each parent category, then this

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { renderMarkdown, markdownExcerpt, extractMediaKeys } from './markdown';
+import {
+  renderMarkdown,
+  renderProductDescription,
+  markdownExcerpt,
+  extractMediaKeys,
+} from './markdown';
 
 describe('renderMarkdown — structure', () => {
   it('renders headings, lists, links, and emphasis', () => {
@@ -253,5 +258,105 @@ describe('renderMarkdown — block extent', () => {
     const html = renderMarkdown('Alpha\nstill alpha\n\nBeta.', { sourceMap: true });
     expect(html).toMatch(/<p [^>]*data-source-line="1"[^>]*data-source-end="3"/);
     expect(html).toMatch(/<p [^>]*data-source-line="4"[^>]*data-source-end="5"/);
+  });
+});
+
+describe('product description disclosures (## + …)', () => {
+  const sample =
+    'Intro text.\n\n## + Product details\n\nSpecs.\n\n## + Care & use\n\nHandwash.';
+
+  it('turns `## + Title` sections into native closed details/summary blocks', () => {
+    const html = renderProductDescription(sample);
+
+    expect(html).toContain('<p>Intro text.</p>');
+    expect(html).toContain('<details class="product-disclosure">');
+    expect(html).toContain('<summary>Product details</summary>');
+    expect(html).toContain('<summary>Care &amp; use</summary>');
+    expect(html).toContain('<p>Specs.</p>');
+    expect(html).toContain('<p>Handwash.</p>');
+    expect(html).not.toContain('open');
+    expect(html).not.toContain('<h2>');
+
+    // Intro stays outside the first section; each body sits inside its own.
+    expect(html.indexOf('<p>Intro text.</p>')).toBeLessThan(html.indexOf('<details'));
+    expect(html).toMatch(
+      /<details class="product-disclosure">\s*<summary>Product details<\/summary>\s*<p>Specs.<\/p>\s*<\/details>/,
+    );
+    expect(html).toMatch(
+      /<details class="product-disclosure">\s*<summary>Care &amp; use<\/summary>\s*<p>Handwash.<\/p>\s*<\/details>/,
+    );
+  });
+
+  it('leaves ordinary renderMarkdown untouched, `+` prefix and all', () => {
+    const html = renderMarkdown(sample);
+    expect(html).toContain('<h2>+ Product details</h2>');
+    expect(html).toContain('<h2>+ Care &amp; use</h2>');
+    expect(html).not.toContain('<details');
+  });
+
+  it('ends a disclosure at the next non-plus H2 or an H1, keeping H3s inside', () => {
+    const html = renderProductDescription(
+      '## + Details\n\nSpecs.\n\n### Materials\n\nCotton.\n\n## Shipping\n\n2 days.\n\n## + Returns\n\n30 days.\n\n# Footnote\n\nEnd.',
+    );
+    expect(html).toMatch(
+      /<details class="product-disclosure">[\s\S]*?<h3>Materials<\/h3>\s*<p>Cotton.<\/p>\s*<\/details>\s*<h2>Shipping<\/h2>\s*<p>2 days.<\/p>\s*<details class="product-disclosure">\s*<summary>Returns<\/summary>\s*<p>30 days.<\/p>\s*<\/details>\s*<h1>Footnote<\/h1>/,
+    );
+  });
+
+  it('does not activate inside fenced or indented code blocks', () => {
+    const html = renderProductDescription(
+      '```\n## + Not real\n\ncode\n```\n\n    ## + Also code\n\n## + Real\n\nBody.',
+    );
+    expect((html.match(/<details /g) ?? [])).toHaveLength(1);
+    expect(html).toContain('<summary>Real</summary>');
+    expect(html).toContain('## + Not real');
+    expect(html).toContain('## + Also code');
+  });
+
+  it('does not activate inside blockquotes, lists, H3s, setext headings or a bare plus', () => {
+    const html = renderProductDescription(
+      '> ## + Quote\n\n- ## + List item\n\n### + Subhead\n\n+ Setext\n---\n\n## +\n\n## +Plus',
+    );
+    expect(html).not.toContain('<details');
+    expect(html).not.toContain('<summary');
+  });
+
+  it('escapes raw HTML in summary and body while keeping links and inline formatting', () => {
+    const html = renderProductDescription(
+      '## + **Care** & <img src=x onerror=alert(1)>\n\n<script>alert(2)</script>\n\n[Guide](https://example.com/care) and [bad](javascript:alert(3)).',
+    );
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<img src=x');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(html).toMatch(/<summary><strong>Care<\/strong> &amp; &lt;img/);
+    expect(html).toContain('<a href="https://example.com/care">Guide</a>');
+    expect(html).not.toMatch(/href="javascript:/);
+  });
+
+  it('keeps images, alt text and media URLs working inside a disclosure', () => {
+    const dimensions = new Map([['media/care.webp', { width: 800, height: 600 }]]);
+    const html = renderProductDescription(
+      '## + How it looks\n\n![Care label \[front\]](/images/media/care.webp)',
+      { baseUrl: 'https://images.example.com', dimensions },
+    );
+    expect(html).toContain('<img src="https://images.example.com/media/care.webp"');
+    expect(html).toContain('alt="Care label [front]"');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('width="800"');
+    expect(html).toContain('height="600"');
+  });
+
+  it('works with sourceMap stamping without losing the summary text', () => {
+    const html = renderProductDescription('Intro.\n\n## + Details\n\nBody.', { sourceMap: true });
+    expect(html).toContain('<summary');
+    expect(html).toContain('Details</summary>');
+    expect(html).not.toContain('+ Details');
+  });
+
+  it('omits the plus prefix from product excerpts without changing default excerpts', () => {
+    expect(markdownExcerpt(sample, 160, { productSections: true })).toBe(
+      'Intro text. Product details Specs. Care & use Handwash.',
+    );
+    expect(markdownExcerpt(sample, 160)).toContain('+ Product details');
   });
 });

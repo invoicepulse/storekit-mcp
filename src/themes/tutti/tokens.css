@@ -1716,3 +1716,17 @@
     transition: none;
   }
 }
+
+.featured-home .fh-spot {
+  background: var(--butter);
+  border: 2px solid;
+}
+.featured-home .fh-shelves label:has(:checked) {
+  background: var(--butter);
+  border: 2px solid;
+  border-radius: 4rem;
+  padding-inline: 1rem;
+}
+.featured-home .fh-collections img {
+  border: 2px solid;
+}

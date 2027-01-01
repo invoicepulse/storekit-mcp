@@ -177,3 +177,18 @@
 .studio-story img {
   aspect-ratio: 1 / 1;
 }
+
+.featured-home .fh-lead {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+}
+.featured-home .fh-lead .fh-photo {
+  grid-column: 1;
+  grid-row: 1;
+}
+.featured-home .fh-lead .fh-photo img {
+  aspect-ratio: 1;
+}
+.featured-home .fh-lead .fh-kicker {
+  letter-spacing: 0.25em;
+}
