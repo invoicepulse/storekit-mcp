@@ -34,3 +34,7 @@ Storefront, cart, search, categories, product variants, admin, orders, refunds, 
 ## Later
 
 Translated storefronts, more payment providers, and further designs.
+
+### Featured storefronts
+
+Template demos open on an optional homepage merchants can select during setup or later in Settings. Visitors can browse collections, open the full catalog and inspect product details before choosing a design. The twelve fictional products per preview stay on the website. Store setup still offers an empty store or the shared 30-product catalog.

@@ -8,28 +8,148 @@
       "price": 38000,
       "category": "Table Lamps",
       "description": "A low, pebble-rounded shade rests on a turned stone base, casting a soft pool of light for bedside tables and reading corners. An inline dimmer adjusts brightness from subtle glow to task-ready light.",
-      "options": ["Chalk Alabaster", "Smoked Alabaster"]
+      "options": [
+        "Chalk Alabaster",
+        "Smoked Alabaster"
+      ],
+      "details": "Dimensions: 28 cm diameter x 24 cm height. Materials: solid turned stone base and honed translucent stone-look shade. Bulb: E26/E27 socket, max 9 W LED (2700K dimmable LED bulb included). Cord: 2 m linen-braided cord with inline dimmer. Weight: 4.8 kg. CE/UKCA/ETL plug options.",
+      "care": "Switch off and allow 15 minutes to cool before cleaning. Dust stone with a dry or barely damp microfiber cloth and dry at once; never use acidic, citrus or vinegar-based cleaners on stone. Replace with an LED bulb of 9 W or less."
     },
     {
       "name": "Sora Arc Table Lamp",
       "price": 42000,
       "category": "Table Lamps",
       "description": "A slender curved stem carries a tilted metal dome that directs light onto books, desks or sideboards. Its weighted base keeps the silhouette steady, while a rotary switch offers three brightness levels.",
-      "options": ["Brushed Brass", "Bronzed Brass"]
+      "options": [
+        "Brushed Brass",
+        "Bronzed Brass"
+      ],
+      "details": "Reach: 38 cm from base edge; height: 52 cm adjustable via swivel shade. Base diameter: 20 cm weighted steel core in satin brass finish. Shade: spun aluminum inner reflector in matte white. Bulb: E14/E12 socket, max 6 W LED (3-step rotary dimming; bulb included). Cord: 1.8 m black fabric cord.",
+      "care": "Unplug before dusting and wipe brass with a soft dry cloth; do not use metal polish on brushed lacquered finishes. Clean fingerprints with a barely damp cloth and dry immediately. Never exceed 6 W LED bulb rating."
     },
     {
       "name": "Mira Column Floor Lamp",
       "price": 56000,
       "category": "Floor Lamps",
       "description": "Vertical pleats diffuse light into an even, room-filling wash, balanced by a slim column and compact circular foot. A footswitch controls the glow without bending down, ideal beside sofas or accent chairs.",
-      "options": ["Natural Linen", "Oat Linen"]
+      "options": [
+        "Natural Linen",
+        "Oat Linen"
+      ],
+      "details": "Overall height: 152 cm; base diameter: 28 cm; shade diameter: 38 cm at widest. Shade: hand-pleated natural linen over self-supporting frame. Stem: powder-coated steel with marble-weighted foot. Bulb: 2x E27 sockets, max 12 W LED each (bulbs included). Cord: 2.5 m clear footswitch cord. Assembly: 3 tool-free sections.",
+      "care": "Vacuum pleats gently on lowest suction with a soft brush attachment or use a feather duster weekly. For marks on linen, dab lightly with a barely damp cloth and air dry; never soak the shade. Dust stem with a dry microfiber cloth and tighten shade fittings annually."
     },
     {
       "name": "Venn Balance Floor Lamp",
       "price": 64000,
       "category": "Floor Lamps",
       "description": "An offset arm and counterweight create a poised geometric profile that reaches over lounge seating without crowding it. The spun-metal shade swivels to aim focused light precisely where you need it.",
-      "options": ["Matte Black", "Deep Umber"]
+      "options": [
+        "Matte Black",
+        "Deep Umber"
+      ],
+      "details": "Height range: 130-175 cm; horizontal reach: 95 cm. Materials: powder-coated steel arm and counterweight with solid steel base plate (28 cm diameter, 8 kg). Shade: spun metal, 22 cm diameter, internal white reflector, swivels 90 degrees. Bulb: E14/E12 socket, max 7 W LED (bulb included). Cord: 2.5 m fabric cord with inline rotary dimmer.",
+      "care": "Keep base clear of moisture and wipe powder-coated steel with a slightly damp cloth then dry. Do not force the counterweight past its balance stop or overtighten swivel knobs. Use LED bulbs only within the 7 W limit to keep the shade cool."
+    },
+    {
+      "name": "Vetra Glass Globe Table Lamp",
+      "price": 34000,
+      "category": "Table Lamps",
+      "description": "A hand-blown opal glass sphere resting directly on a compact cylindrical stone plinth, diffusing light evenly in every direction like frosted moonlight. Its low profile slips onto bedside ledges, bookshelves and bathroom vanities.",
+      "options": [
+        "Opal Glass",
+        "Smoked Glass"
+      ],
+      "details": "Dimensions: 22 cm globe diameter, 26 cm overall height; base diameter 14 cm. Materials: mouth-blown triplex opal glass (or smoke-grey translucent glass) and honed limestone base. Bulb: E27 socket accessed by lifting globe, 2700K 6 W dimmable LED bulb included. Cord: 2 m fabric cord with inline dimmer. Weight: 3.6 kg.",
+      "care": "Unplug and cool completely before lifting the globe by its lower rim to change bulbs; never carry by the cord. Wipe glass with a soft lint-free cloth slightly dampened with water, never ammonia-based glass spray directly on the rim. Dust stone base dry."
+    },
+    {
+      "name": "Tova Tripod Floor Lamp",
+      "price": 62000,
+      "category": "Floor Lamps",
+      "description": "Three tapered solid oak legs lean into a crisp, tapered linen drum shade for a warm architectural silhouette that suits mid-century and Scandinavian rooms. A diffusing bottom liner eliminates bulb hotspots from below.",
+      "options": [
+        "Natural Oak",
+        "Smoked Oak"
+      ],
+      "details": "Height: 148 cm; shade 45 cm top diameter, 52 cm bottom diameter, 28 cm high. Legs: solid white oak with matte hardwax oil finish and non-marking felt pads. Bulb: E26/E27 socket, max 12 W LED (bulb included). Cord: 2.2 m braided cord with foot dimmer switch. Includes assembly wrench and spare felt pads.",
+      "care": "Dust legs with a soft dry cloth along the grain and refresh with clear furniture wax once a year; avoid silicone sprays and wet mopping on wood feet. Clean linen shade with a lint roller or soft brush attachment. Check leg collar screws gently every few months."
+    },
+    {
+      "name": "Halden Saucer Pendant",
+      "price": 39000,
+      "category": "Pendant Lights",
+      "description": "A wide, thin-lipped spun metal saucer floats above a dining table, throwing broad glare-free light downward while casting a soft upward halo through its recessed top opening. Hand-spun curves give it a light, architectural presence.",
+      "options": [
+        "Matte White",
+        "Charcoal"
+      ],
+      "details": "Shade diameter: 50 cm, height: 14 cm. Materials: hand-spun aluminum in matte powder-coat with frosted acrylic bottom diffuser disc. Max drop: 200 cm adjustable textile cord with matching ceiling canopy (12 cm diameter) and ceiling mounting bracket. Bulb: E27/E26, max 15 W LED (bulb included). Canopy rated for sloped ceilings up to 20 degrees.",
+      "care": "Turn off power at the breaker and let cool before cleaning. Dust shade and wipe acrylic diffuser with a damp microfiber cloth; dry fully to avoid water marks. Hold the shade with both hands while adjusting cord grip so canopy wiring is never strained."
+    },
+    {
+      "name": "Kora Pleated Paper Pendant",
+      "price": 29000,
+      "category": "Pendant Lights",
+      "description": "Ribbed bamboo filaments support hand-pleated translucent paper in an organic oval lantern that glows warm amber when lit. Incredibly light at just 850 g, it hangs on a standard ceiling rose without extra reinforcement.",
+      "options": [
+        "Rice Paper",
+        "Warm Linen"
+      ],
+      "details": "Dimensions: 45 cm wide x 52 cm high (oval lantern). Materials: mulberry rice paper or linen-blend paper laminated to bamboo ribbing with matte black top and bottom collars. Drop: adjustable 40-180 cm fabric cord and ceiling canopy. Bulb: E27/E26, max 9 W LED only (heat-sensitive paper; 2700K LED bulb included). Weight: 850 g.",
+      "care": "Never use incandescent or halogen bulbs; LED only up to 9 W to protect the paper. Dust gently with a clean feather duster or cool hair dryer on low from 30 cm away. Keep away from steam, humid bathrooms and damp cloths, which warp paper pleats."
+    },
+    {
+      "name": "Ola Opal Globe Pendant",
+      "price": 36000,
+      "category": "Pendant Lights",
+      "description": "A seamless hand-blown opal glass globe suspended from a machined metal collar on a slender fabric drop. Clean geometry pairs effortlessly in rows of three over kitchen islands or solo above a reading chair.",
+      "options": [
+        "Brushed Brass",
+        "Blackened Brass"
+      ],
+      "details": "Globe diameter: 30 cm. Materials: triplex hand-blown opal glass and solid CNC-machined brass collar with matching finish. Cord: 2.5 m adjustable fabric flex with strain-relief grip and metal ceiling canopy (11 cm diameter). Bulb: E27/E26 ceramic socket, max 11 W LED (bulb included). Weight: 2.9 kg.",
+      "care": "Switch off at the wall and let bulb cool before handling. Unscrew collar gently to remove glass globe for washing in warm soapy water, dry with a lint-free towel and refit before relamping. Polish brass collar with a dry microfiber cloth only."
+    },
+    {
+      "name": "Veo Alabaster Disc Wall Sconce",
+      "price": 27000,
+      "category": "Wall Sconces",
+      "description": "A slim disc of translucent stone set forward from a brass wall plate washes the wall behind it in a warm, eclipse-like halo. Install vertically in pairs beside a bed or hallway mirror, or singly along a corridor.",
+      "options": [
+        "Brushed Brass",
+        "Bronzed Brass"
+      ],
+      "details": "Disc diameter: 25 cm; projection from wall: 7 cm. Materials: natural translucent Spanish alabaster disc with visible unique veining (each piece varies) and solid brass backplate. Bulb: integrated 8 W 2700K high-CRI LED halo module plus central E14 accent socket. Hardwired installation by a licensed electrician; fits standard junction boxes.",
+      "care": "Always switch off circuit at the breaker before cleaning. Dust alabaster with a soft dry cloth or soft natural bristle brush; never apply vinegar, lemon or marble cleaner to alabaster. Wipe metal plate with a dry microfiber cloth and avoid abrasive pads."
+    },
+    {
+      "name": "Lina Swing-Arm Wall Sconce",
+      "price": 31000,
+      "category": "Wall Sconces",
+      "description": "An articulated two-joint arm extends reading light exactly where you want it, then folds neatly flat against the wall when you are done. The conical shade tilts independently to aim onto pages without shining into eyes.",
+      "options": [
+        "Matte Black",
+        "Brushed Brass"
+      ],
+      "details": "Reach extended: 65 cm from wall; backplate diameter: 12 cm; shade diameter: 15 cm. Materials: powder-coated steel (Matte Black) or lacquered brushed brass with steel tensioners. Switch: full-range rotary dimmer on backplate. Bulb: E14/E12 socket, max 7 W LED (bulb included). Hardwired for junction box with terminal block.",
+      "care": "Switch off circuit power and cool lamp before adjusting or cleaning. Tighten arm pivot thumbscrews by hand if joints feel loose; never lubricate with oil sprays. Dust conical shade with a dry cloth and wipe metal with microfiber."
+    },
+    {
+      "name": "Terra Up-Down Wall Sconce",
+      "price": 24000,
+      "category": "Wall Sconces",
+      "description": "A textured cylinder of raw mineral plaster or terracotta sculpts dramatic cones of light upward and downward against a plain wall. Its open-ended form creates warm architectural grazing along brick, limewash and plaster.",
+      "options": [
+        "Raw Terracotta",
+        "Chalk Plaster"
+      ],
+      "details": "Dimensions: 11 cm diameter x 22 cm height; projection from wall 11 cm. Materials: hand-cast mineral plaster or unglazed terracotta body on die-cast aluminum mounting bracket. Light: two independent 5 W 2700K LED modules (up and down, TRIAC dimmable, total 10 W). Hardwired indoor dry-location use; IP20 rated.",
+      "care": "Switch off power at the breaker and let cool. Dust with a dry soft brush to lift mineral pores; for scuffs on Chalk Plaster use a clean art gum eraser gently. Never wet-wipe unsealed plaster or terracotta. Keep dry-location use only."
     }
+  ],
+  "artExtra": [
+    "Warm studio product photography on tactile stone and lime-plaster backgrounds with soft directional shadows and diffused amber glow, no people, text or logos. Arrange four distinct sculptural lamps switched on with warm soft light in exact quadrants: upper left, a glowing hand-blown opal glass globe table lamp resting on a short honed limestone cylindrical base on travertine; upper right, a tripod floor lamp with three tapered natural oak legs and a glowing warm beige pleated linen drum shade on warm lime plaster; lower left, a wide saucer-shaped matte white spun aluminum pendant lamp hanging on a thin black fabric cord with its canopy out of frame, softly glowing underneath, against warm limewash plaster; lower right, a glowing oval pleated rice-paper lantern pendant with fine bamboo ribs hanging on a thin fabric cord against textured travertine.",
+    "Warm studio product photography on tactile stone and lime-plaster backgrounds with soft directional shadows and diffused amber glow, no people, text or logos. Arrange four distinct ceiling and wall lights switched on with warm soft light in exact quadrants: upper left, a 30 cm glowing opal glass globe pendant lamp suspended from a brushed brass collar on a slim black cord against warm lime plaster; upper right, a round translucent veined alabaster disc wall sconce on a brushed brass wall plate mounted on warm plaster casting a soft circular halo glow on the wall; lower left, a matte black articulated swing-arm wall sconce with a conical shade mounted on warm travertine with arm partially extended and casting warm light downward; lower right, an unglazed terracotta cylindrical up-down wall sconce mounted on pale chalk plaster casting crisp warm cones of light upward and downward."
   ]
 }

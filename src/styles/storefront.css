@@ -19,3 +19,221 @@
 :where(.page-shell) :where(h1, h2, h3) {
   overflow-wrap: anywhere;
 }
+
+/* Featured storefront. The radio group remains keyboard-operable without JS. */
+.page-shell:has(> .featured-home) {
+  padding: 0;
+  max-width: none;
+}
+.featured-home {
+  --fh-gap: clamp(2.4rem, 6vw, 6rem);
+  overflow-wrap: anywhere;
+}
+.fh-empty,
+.fh-content {
+  width: 100%;
+  max-width: var(--page-max, 76rem);
+  margin: auto;
+  padding: var(--fh-gap) max(1rem, var(--page-pad-x, 3vw));
+}
+.fh-lead,
+.fh-spot {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  align-items: center;
+  background: color-mix(in srgb, var(--color-brand) 6%, var(--color-paper));
+}
+.fh-photo {
+  display: block;
+  align-self: stretch;
+}
+.fh-photo img,
+.fh-spot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 1.18;
+  max-height: 48rem;
+}
+.fh-copy {
+  min-width: 0;
+  padding: clamp(2rem, 6vw, 7rem);
+}
+.fh-lead h1,
+.fh-line h2,
+.fh-spot h2,
+.fh-collections h2,
+.fh-empty h1 {
+  font: 400 clamp(2.1rem, 3.6vw, 3.8rem)/1.03 var(--font-serif);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.fh-lead h1 {
+  font-size: clamp(2.6rem, 5.3vw, 6.4rem);
+}
+.fh-kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 1.35rem;
+}
+.fh-intro {
+  max-width: 42ch;
+  line-height: 1.6;
+  margin: 1.3rem 0;
+}
+.fh-action,
+.fh-all,
+.fh-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+.fh-action {
+  padding: 0.9rem 1.3rem;
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+  margin-top: 0.75rem;
+  border-radius: var(--radius-md);
+}
+.fh-action span {
+  padding-left: 0.8rem;
+  border-left: 1px solid currentColor;
+}
+.fh-action:hover {
+  background: var(--color-brand-hover);
+}
+.fh-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.fh-all,
+.fh-more {
+  border-bottom: 1px solid;
+}
+.fh-all:hover,
+.fh-more:hover,
+.fh-collections a:hover {
+  color: var(--color-accent);
+}
+.fh-shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  min-width: 0;
+  margin-top: 1.25rem;
+  border: 0;
+}
+.fh-shelves label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+}
+.fh-shelves label:has(:checked) {
+  border-color: currentColor;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.fh-shelves label:has(:focus-visible) {
+  outline: 2px solid var(--focus-ring, var(--color-brand));
+  outline-offset: 3px;
+}
+.fh-shelves input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.fh-panel {
+  display: none;
+  order: 1;
+  flex-basis: 100%;
+  min-width: 0;
+  padding-top: 1.5rem;
+}
+.fh-shelves label:has(:checked) + .fh-panel {
+  display: block;
+}
+.fh-more {
+  margin-top: 1.5rem;
+}
+.fh-spot,
+.fh-collections {
+  margin-top: var(--fh-gap);
+}
+.fh-spot {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.fh-spot img {
+  aspect-ratio: 1;
+  max-height: 36rem;
+}
+.fh-spot .fh-copy {
+  padding: clamp(1.5rem, 4vw, 4rem);
+}
+.fh-collections > div {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.25rem;
+}
+.fh-collections img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.fh-collections span {
+  display: block;
+  font-weight: 600;
+  margin: 0.75rem 0;
+}
+@media (max-width: 47.99rem) {
+  .fh-lead,
+  .fh-spot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fh-photo {
+    grid-row: 1;
+  }
+  .fh-photo img,
+  .fh-spot img {
+    height: auto;
+    aspect-ratio: 1.22;
+  }
+  .fh-copy {
+    padding: 1.6rem 1.25rem 2rem;
+  }
+  .fh-lead h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+  .fh-kicker {
+    margin-bottom: 0.7rem;
+  }
+  .fh-intro {
+    font-size: 0.95rem;
+    margin: 0.8rem 0;
+  }
+  .fh-shelves {
+    gap: 0 1rem;
+    font-size: 0.9rem;
+  }
+  .fh-collections > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}

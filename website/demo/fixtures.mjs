@@ -20,40 +20,46 @@ export async function catalogs() {
         products: items,
       } = JSON.parse(await readFile(new URL('./catalogs/' + slug + '.json', import.meta.url)));
       const root = '/demo/' + slug + '/';
-      assert(brand && tagline && items.length === 4, slug);
-      const products = items.map(({ name, price, category, description, options }, i) => {
-        assert(
-          name &&
-            description &&
-            category &&
-            Number.isSafeInteger(price) &&
-            price > 0 &&
-            options.length === 2,
-          slug,
-        );
-        const key = slugify(name);
-        return {
-          name,
-          price,
-          category,
-          description,
-          key,
-          id: publicId('prod', i + 1),
-          href: root + 'shop/products/' + key + '/',
-          image: root + 'photos/' + i + '.webp',
-          variants: options.map((label, j) => ({
-            label,
-            id: publicId('var', 2 * i + j + 1),
-            price: Math.round(price * (1 + j * 0.2)),
-          })),
-        };
-      });
+      assert(brand && tagline && items.length === 12, slug);
+      const products = items.map(
+        ({ name, price, category, description, details, care, options }, i) => {
+          assert(
+            name &&
+              description &&
+              details &&
+              care &&
+              category &&
+              Number.isSafeInteger(price) &&
+              price > 0 &&
+              options.length === 2,
+            slug,
+          );
+          const key = slugify(name);
+          return {
+            name,
+            price,
+            category,
+            description,
+            details,
+            care,
+            key,
+            id: publicId('prod', i + 1),
+            href: root + 'shop/products/' + key + '/',
+            image: root + 'photos/' + i + '.webp',
+            variants: options.map((label, j) => ({
+              label,
+              id: publicId('var', 2 * i + j + 1),
+              price: Math.round(price * (1 + j * 0.2)),
+            })),
+          };
+        },
+      );
       const categories = [...new Set(products.map((p) => p.category))].map((name) => ({
         name,
         key: slugify(name),
       }));
-      assert.equal(new Set(categories.map((c) => c.key)).size, 2, slug);
-      assert.equal(new Set(products.map((p) => p.key)).size, 4, slug);
+      assert.equal(new Set(categories.map((c) => c.key)).size, 4, slug);
+      assert.equal(new Set(products.map((p) => p.key)).size, items.length, slug);
       return {
         ...design,
         currency: 'usd',
@@ -82,8 +88,18 @@ export async function withStore(design, render) {
       { 'x-requested-with': 'fetch' },
     );
     assert.equal(saved.status, 204);
+    const home = await post(
+      '/admin/settings',
+      { _action: 'save_home', home_page: 'showcase' },
+      { 'x-requested-with': 'fetch' },
+    );
+    assert.equal(home.status, 204);
     const sql = (s, ...args) => db.prepare(s).bind(...args);
-    const rows = [];
+    const rows = [
+      db.prepare(
+        "INSERT INTO menu_items(location,target_type,position) VALUES ('header','catalog',0), ('footer','home',0), ('footer','catalog',1)",
+      ),
+    ];
     for (const [i, c] of design.categories.entries()) {
       rows.push(
         sql(
@@ -96,7 +112,7 @@ export async function withStore(design, render) {
         sql(
           "INSERT INTO menu_items(location,target_type,target_id,position) VALUES ('header','category',?,?)",
           i + 1,
-          i,
+          i + 1,
         ),
       );
     }
@@ -110,10 +126,12 @@ export async function withStore(design, render) {
           p.id,
           p.name,
           p.key,
-          p.description,
+          [p.description, '## + Product details', p.details, '## + Care & use', p.care].join(
+            '\n\n',
+          ),
           p.price,
           image,
-          '2025-01-0' + (4 - i) + ' 12:00:00',
+          '2025-01-' + String(25 - i).padStart(2, '0') + ' 12:00:00',
         ),
         sql(
           'INSERT INTO product_categories(product_id,category_id) VALUES (?,?)',

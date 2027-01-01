@@ -144,20 +144,49 @@
     if (location.hash) followLink();
     switcher.addEventListener('change', () => location.assign(switcher.value));
 
-    // On narrow screens keep a real desktop layout available at a reduced scale.
+    // Phone is a 390x844 CSS px viewport inside a 412x880 handset scaled to fit
+    // the stage. Real phones (<=560px) get the native stage size without bezel
+    // or scaling; desktop keeps its reduced-scale wide layout on narrow screens.
     const screen = iframe.parentElement;
+    const stage = device.parentElement;
+    const nativePhone = window.matchMedia('(max-width: 560px)');
     function fitFrame() {
+      if (device.dataset.viewport === 'phone') {
+        iframe.style.transformOrigin = '';
+        iframe.style.transform = 'none';
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        if (nativePhone.matches) {
+          device.style.setProperty('--pv-phone-scale', '1');
+          return;
+        }
+        const stageStyle = getComputedStyle(stage);
+        const availableWidth =
+          stage.clientWidth -
+          parseFloat(stageStyle.paddingLeft || 0) -
+          parseFloat(stageStyle.paddingRight || 0);
+        const availableHeight =
+          stage.clientHeight -
+          parseFloat(stageStyle.paddingTop || 0) -
+          parseFloat(stageStyle.paddingBottom || 0);
+        const scale = Math.min(1, availableWidth / 412, availableHeight / 880);
+        device.style.setProperty('--pv-phone-scale', String(scale > 0 ? scale : 1));
+        return;
+      }
+      device.style.setProperty('--pv-phone-scale', '1');
       const width = screen.clientWidth;
-      const scale = device.dataset.viewport === 'desktop' && width ? Math.min(1, width / 1280) : 1;
+      const scale = width ? Math.min(1, width / 1280) : 1;
       iframe.style.transformOrigin = 'top left';
       iframe.style.transform = 'scale(' + scale + ')';
       iframe.style.width = iframe.style.height = 100 / scale + '%';
     }
-    new ResizeObserver(fitFrame).observe(screen);
+    new ResizeObserver(fitFrame).observe(stage);
+    if (nativePhone.addEventListener) nativePhone.addEventListener('change', fitFrame);
 
     function setViewport(mode, announce) {
       if (mode !== 'desktop' && mode !== 'phone') return;
       device.dataset.viewport = mode;
+      stage.dataset.viewport = mode;
       fitFrame();
       viewportButtons.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.viewportBtn === mode));

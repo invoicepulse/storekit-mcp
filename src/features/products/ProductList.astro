@@ -33,6 +33,7 @@ const model = await loadCatalogPage(env.DB, {
   eyebrow,
   heading,
 });
+if (Astro.locals.settings?.homePage === 'showcase') model.listingOnly = true;
 const Catalog = await activeDesign(Astro).template('Catalog');
 ---
 

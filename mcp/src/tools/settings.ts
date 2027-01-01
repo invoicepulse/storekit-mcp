@@ -67,9 +67,9 @@ export function registerSettingsTools(server: McpServer, env: Env): void {
           .min(1)
           .optional()
           .describe(
-            '"catalog" for the product list, or the page_… or prod_… public ID to show instead. It ' +
-              'must be published or active. The product list then moves to /products, so link it ' +
-              'from a menu',
+            '"catalog" for the product list, "showcase" for the featured storefront, or the ' +
+              'page_… or prod_… public ID to show instead. A page or product must be published or ' +
+              'active. A custom home page moves the product list to /products, so link it from a menu',
           ),
         announcement: z
           .string()

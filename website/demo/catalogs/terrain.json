@@ -8,28 +8,148 @@
       "price": 4600,
       "category": "Camp Kitchen",
       "description": "A pocket-sized burner with a wide flame spread that simmers sauce as easily as it boils morning coffee. Folds down to nest inside most cook pots, with serrated pot supports that hold small mugs and wide pans steady.",
-      "options": ["Brushed Steel", "Matte Black"]
+      "options": [
+        "Brushed Steel",
+        "Matte Black"
+      ],
+      "details": "Weight: 98 g stove only (312 g packed in case). Boil time: approx. 3 min 20 s per liter of water at sea level. Folded size: 10 x 7.5 cm. 4 serrated stainless pot supports spanning 14 cm. Piezo ignition with backup match lighting hole; heat output 3,200 W (11,000 BTU). Fuel canister not included; fits standard threaded isobutane-propane canisters. Includes hard-shell carry case.",
+      "care": "Let cool fully before folding and pack dry in the case. Brush soot off pot supports and clear burner ports with a soft dry brush. Never use compressed air into the jet, never lubricate valves, and inspect O-rings before each trip. Store with fuel canister detached."
     },
     {
       "name": "Basecamp Nesting Kettle",
       "price": 3200,
       "category": "Camp Kitchen",
       "description": "Pour-over mornings at camp without extra bulk. The short spout pours slow and steady, the folding handle locks upright above the heat, and the snug lid keeps trail dust out between boils.",
-      "options": ["0.9 Liter", "1.2 Liter"]
+      "options": [
+        "0.9 Liter",
+        "1.2 Liter"
+      ],
+      "details": "Capacity: 0.9 L or 1.2 L. Material: hard-anodized aluminum body with 304 stainless spout and rim. Packed size: 15.5 x 8.5 cm (0.9 L). Weight: 245 g (0.9 L) including lid. Locking silicone-wrapped steel handle folds flat; fits standard fuel canisters and small stove nests inside.",
+      "care": "Hand wash with warm water, mild soap and a soft sponge; avoid steel wool that scratches anodized surfaces. Dry thoroughly before nesting. Never heat an empty kettle over a flame and descale mineral buildup occasionally with diluted white vinegar."
     },
     {
       "name": "Ember Camp Lantern",
       "price": 5400,
       "category": "Camp Lighting",
       "description": "Casts a warm, even glow across a picnic table or inside a tent without harsh glare. Hang it from the collapsible bail handle or set it on a flat rock, then dial the brightness down to stretch battery life through the weekend.",
-      "options": ["Olive Green", "Sandstone"]
+      "options": [
+        "Olive Green",
+        "Sandstone"
+      ],
+      "details": "Brightness: 10-350 lumens continuous dial with warm 2700K LEDs plus a candle-flicker mode. Battery: 5,200 mAh USB-C rechargeable, 12 hours at high or up to 90 hours at low. Dimensions: 11 x 8.5 cm (14.5 cm bail extended). Weight: 340 g. IPX4 splash resistance. Includes USB-C charging cable.",
+      "care": "Wipe the diffuser globe and silicone sleeve with a damp cloth and dry fully before storing. Charge the battery every 3 months during storage to preserve cell life. Keep the collapsible bail pivots free of sand and do not submerge the lantern."
     },
     {
       "name": "Ridgebeam Headlamp",
       "price": 3900,
       "category": "Camp Lighting",
       "description": "Keeps both hands free for pitching a tent after dusk or spotting the next trail marker. A tilt hinge aims light at your feet or into the trees, and the low red mode protects night vision around camp.",
-      "options": ["Charcoal", "Rust Orange"]
+      "options": [
+        "Charcoal",
+        "Rust Orange"
+      ],
+      "details": "Max output: 450 lumens spot beam plus wide flood, low red night-vision mode and SOS strobe. Beam distance: 85 m on high. Battery: 1,800 mAh USB-C rechargeable with battery-level indicator. Weight: 78 g with strap. Tilt hinge adjusts 60 degrees; elastic headband fits 45-62 cm. IPX4 rated.",
+      "care": "Rinse sweat and mud from the elastic strap in cool soapy water and air-dry flat. Wipe the lens with a microfiber cloth to preserve brightness. Recharge every 2 months if unused and remove the battery compartment cover seal debris if damp."
+    },
+    {
+      "name": "Ultralight Titanium Cook Pot",
+      "price": 4800,
+      "category": "Camp Kitchen",
+      "description": "A 0.9-liter titanium pot that boils water fast on a canister stove and nests a 230 g fuel canister and small stove inside. Titanium walls resist corrosion and keep weight under 160 g, with folding wire handles that lock upright for lifting.",
+      "options": [
+        "0.9 Liter",
+        "1.3 Liter"
+      ],
+      "details": "Material: 0.4 mm pure TA1 titanium with graduated interior ml markings. Capacity: 0.9 L (150 g with lid) or 1.3 L (185 g with lid). Diameter 11.4 cm, height 9.5 cm (0.9 L). Includes vented titanium lid with folding tab and mesh storage sack.",
+      "care": "Wash with warm soapy water and a non-scratch sponge after meals; burnt starch lifts with a 10-minute warm water soak. Always add water or food before heating and dry fully before storing to avoid mineral spots."
+    },
+    {
+      "name": "Collapsible Solar Lantern",
+      "price": 3400,
+      "category": "Camp Lighting",
+      "description": "Expands from a flat disc into a soft-glowing cube lantern for tents, picnic tables and emergencies. Recharge from the top solar panel on sunny days or top up faster over USB-C, then collapse flat to slip into a side pocket.",
+      "options": [
+        "Olive",
+        "Sand"
+      ],
+      "details": "Brightness: 15-180 lumens across low, medium, high and SOS flash. Battery: 2,400 mAh, up to 40 hours on low. Dimensions: 13 x 13 x 11 cm open, 13 x 13 x 3.5 cm collapsed; weight: 210 g. Top 1.2 W solar panel plus USB-C charging. Shatterproof TPU body, IP67 water resistance.",
+      "care": "Wipe the TPU shell with a damp cloth and dry before collapsing. Clean dust from the solar panel with a soft cloth so it charges efficiently. Do not fold down when damp inside and recharge every 3 months in storage."
+    },
+    {
+      "name": "Hollow-Fiber Squeeze Filter",
+      "price": 3900,
+      "category": "Water & Filtration",
+      "description": "Turns stream, lake and tap water into safe drinking water by removing 99.9999% of bacteria and protozoa down to 0.1 microns. Squeeze the soft pouch straight into a bottle, drink from the mouthpiece, or attach inline to a hydration hose.",
+      "options": [
+        "1 Liter Kit",
+        "2 Liter Kit"
+      ],
+      "details": "Filter: 0.1 micron hollow-fiber membrane, 2,000 liter lifespan with backflushing. Flow rate: up to 1.7 L per minute when squeezed. Threaded ends fit standard 28 mm bottles and included soft flask. Weight: 68 g filter alone. Includes soft flask, backflush syringe and mesh pouch.",
+      "care": "Backflush with clean water using the syringe after every trip and whenever flow slows. Shake out excess water and air-dry completely before storage; never allow a used filter to freeze, which cracks internal fibers. Replace after 2,000 liters or if seal damage occurs."
+    },
+    {
+      "name": "Insulated Steel Trail Bottle",
+      "price": 3600,
+      "category": "Water & Filtration",
+      "description": "Keeps water cold for 24 hours on desert trails or coffee hot through a frosty morning. Double-wall vacuum insulation prevents exterior sweat, and the powder-coated shell grips securely in wet hands.",
+      "options": [
+        "Matte Forest",
+        "Clay"
+      ],
+      "details": "Capacity: 710 ml (24 oz). Material: 18/8 (304) double-wall vacuum stainless steel, BPA-free polypropylene lid with silicone gasket and carry loop. Dimensions: 26.5 cm tall x 7.4 cm diameter; weight: 365 g. Fits standard cup holders and pack side pockets.",
+      "care": "Hand wash body with warm soapy water and bottle brush; lid is top-rack dishwasher safe. Never seal carbonated drinks or dry ice inside. Leave lid off to air-dry fully and check gasket monthly for trapped residue."
+    },
+    {
+      "name": "Collapsible Water Reservoir",
+      "price": 3100,
+      "category": "Water & Filtration",
+      "description": "A soft, taste-free hydration bladder that packs flat when empty and slides into a pack sleeve. A wide slide-seal top makes filling from taps or streams easy and doubles as a spill-proof carry handle.",
+      "options": [
+        "2 Liter",
+        "3 Liter"
+      ],
+      "details": "Capacity: 2 L (115 g) or 3 L (135 g). Material: food-grade odor-free TPU film with smooth inner lining. Tube: 100 cm insulated cover with high-flow bite valve and magnetic hose clip. Wide opening: 8.5 cm diameter. Fits standard hydration sleeves and filter threads.",
+      "care": "Rinse after each use and wash weekly with warm water and mild dish soap (avoid bleach). Air-dry inverted with the opening propped open until no moisture remains, or store in a freezer clean and dry to prevent mildew. Inspect bite valve silicone for tears."
+    },
+    {
+      "name": "Ridgeline Two-Person Tent",
+      "price": 24900,
+      "category": "Shelter & Sleep",
+      "description": "A trekking-pole ridge tent that pitches in five minutes with generous headroom for two sleepers and dual vestibules for wet packs and boots. 20D ripstop silnylon walls and taped seams shrug off sustained rain while weighing under 1.6 kg on the trail.",
+      "options": [
+        "Olive",
+        "Sand"
+      ],
+      "details": "Capacity: 2 person, floor 220 x 135 cm, peak height 118 cm. Weight: 1.58 kg trail weight (poles sold separately), 1.85 kg packed weight. Fabric: 20D silnylon fly (PU 3000 mm) and 70D nylon bathtub floor (PU 5000 mm), factory-sealed seams. Inner mesh body with 2 doors and 2 0.6 m2 vestibules. Includes stakes, guylines and stuff sack.",
+      "care": "Never pack away damp; pitch loosely at home until completely dry to prevent mildew. Sweep dirt from floor before packing and zip doors before stuffing. Spot clean with cool water and non-detergent soap; reapply seam sealer or DWR only with silnylon-compatible products."
+    },
+    {
+      "name": "Down Quilt Sleeping Bag",
+      "price": 11800,
+      "category": "Shelter & Sleep",
+      "description": "A warm, packable 650-fill duck-down sleeping bag with a water-repellent ripstop shell for three-season nights. Draft collar and two-way zipper seal out cold air at the shoulders and feet, and internal stash pocket keeps phone and headlamp warm.",
+      "options": [
+        "Deep Pine",
+        "Rust"
+      ],
+      "details": "Temperature rating: comfort 0°C (32°F), lower limit -7°C (20°F). Fill: 650-fill RDS-certified hydrophobic duck down, 650 g fill weight (Regular). Total weight: 1,180 g Regular. Packed size: 24 x 38 cm. Shell: 20D ripstop nylon with DWR finish. Includes compression sack and cotton storage bag.",
+      "care": "Air out after each trip and store uncompressed in the included cotton sack in a dry place. Use a liner to keep body oils off down. Spot clean shell; machine wash only in a large front-loader with down-specific cleaner on gentle cycle and tumble dry low with clean dryer balls until loft is fully restored."
+    },
+    {
+      "name": "Insulated Air Sleeping Pad",
+      "price": 9800,
+      "category": "Shelter & Sleep",
+      "description": "A 7 cm-thick baffled air pad with an R-value of 4.2 for three- and four-season ground insulation. Die-cut baffles cradle hips and shoulders without rolling off, and the dual-valve inflates quickly by pump sack without moisture entering.",
+      "options": [
+        "Regular",
+        "Wide"
+      ],
+      "details": "R-value: 4.2 (ASTM F3340). Size: Regular 183 x 51 x 7 cm (540 g) or Wide 183 x 64 x 7 cm (650 g). Packed: 23 x 10 cm. Material: 20D ripstop nylon with TPU laminate. Includes 40 L pump sack, repair patches and storage bag.",
+      "care": "Clear sharp twigs and stones before unrolling. Leave valve open and store loosely unrolled in a cool dry place out of direct sun, not tightly rolled long-term. Clean with mild soap and water, air dry fully, and patch pinholes with included adhesive patches per instructions."
     }
+  ],
+  "artExtra": [
+    "Four-quadrant outdoor flat-lay in soft natural morning light, each item resting on its own textured natural background, generous clean space between items, no people, no text, no logos. Upper left: a brushed silver titanium cook pot with folding wire handles upright and vented lid resting slightly ajar on weathered grey granite; upper right: a compact collapsible olive-green cube camping lantern expanded open on warm tan waxed canvas; lower left: a compact clear-and-slate hollow-fiber water filter cartridge beside a rolled clear soft water flask and backflush syringe on pale river pebbles; lower right: a powder-coated matte forest-green insulated stainless steel water bottle with loop cap on weathered pine bark.",
+    "Four-quadrant outdoor flat-lay in soft natural morning light, each item resting on its own textured natural background, generous clean space between items, no people, no text, no logos. Upper left: a 3-liter translucent grey water reservoir bladder with clear drinking tube and bite valve neatly coiled beside it on dark slate rock; upper right: a small pitched olive-green two-person A-frame ridge tent with taut guy lines staked neatly around it on mossy granite; lower left: a rolled deep pine-green down sleeping bag cinched with webbing straps beside a loosely lofted corner on weathered bark; lower right: a neatly folded olive-sage rectangular insulated air sleeping pad partly unrolled showing baffles on pale sandstone."
   ]
 }

@@ -8,28 +8,148 @@
       "price": 2400,
       "category": "Tableware",
       "description": "A gently raised rim and fine iron speckles frame everything from weekday eggs to a slow Sunday roast. High-fired stoneware stands up to daily knocks and cleans easily by hand or in the dishwasher.",
-      "options": ["Matte Oat", "Glazed Moss"]
+      "options": [
+        "Matte Oat",
+        "Glazed Moss"
+      ],
+      "details": "Material: 100% high-fired stoneware. Size: 27 cm diameter, 2.2 cm rim height, 620 g. Sold as a single plate; glaze speckle varies slightly from piece to piece.",
+      "care": "Dishwasher and microwave safe. Avoid thermal shock and steel wool. Soak baked-on food in warm soapy water before wiping."
     },
     {
       "name": "Stoneware Pour-Over Carafe",
       "price": 3800,
       "category": "Tableware",
       "description": "Shaped with a steady pouring lip and a balanced loop handle, this carafe holds enough coffee or loose-leaf tea for two unhurried cups. The satin glaze feels smooth in the hand and resists staining.",
-      "options": ["Cream Glaze", "Iron Ash"]
+      "options": [
+        "Cream Glaze",
+        "Iron Ash"
+      ],
+      "details": "Material: glazed stoneware with unglazed base ring. Capacity: 600 ml; height 15 cm, 11 cm spout-to-handle width. Includes fitted ceramic drip collar; filters and carafe stand sold separately.",
+      "care": "Hand wash with warm soapy water and rinse thoroughly to protect the pouring lip. Not for stovetop use; avoid pouring boiling water into a cold carafe."
     },
     {
       "name": "Heavyweight Linen Table Runner",
       "price": 3200,
       "category": "Textiles",
       "description": "Woven from thick, pre-washed flax with a natural slub texture that drapes without fuss across bare wood or a cloth. It shrugs off creases and grows softer with every wash.",
-      "options": ["Flax Natural", "Clay Stripe"]
+      "options": [
+        "Flax Natural",
+        "Clay Stripe"
+      ],
+      "details": "Material: 100% pre-washed European flax linen, 210 gsm. Size: 45 x 220 cm with 3 cm hem and mitered corners. One runner per pack; slight slub variation is characteristic of the weave.",
+      "care": "Machine wash cold on gentle cycle and line dry or tumble dry low. Iron damp on medium heat, or leave unironed for a relaxed drape."
     },
     {
       "name": "Basketweave Cushion Cover",
       "price": 2600,
       "category": "Textiles",
       "description": "A tactile cotton basketweave that brings quiet depth to a sofa arm or reading chair. Neatly bound seams hold their shape, and a concealed base zip makes cover changes simple.",
-      "options": ["Natural Ecru", "Rust Melange"]
+      "options": [
+        "Natural Ecru",
+        "Rust Melange"
+      ],
+      "details": "Material: 100% cotton basketweave outer with cotton twill backing. Fits a 50 x 50 cm insert (insert not included). Concealed YKK zip along the bottom seam and overlocked inner seams.",
+      "care": "Machine wash cold inside out on gentle cycle. Reshape and line dry; warm iron on reverse if needed. Do not bleach."
+    },
+    {
+      "name": "Stoneware Breakfast Bowl",
+      "price": 1800,
+      "category": "Tableware",
+      "description": "A wide, low bowl with gently angled sides that keep cereal, grain bowls and soup greens neatly in place. The speckled matte glaze pairs with the dinner plate without matching too perfectly.",
+      "options": [
+        "Matte Oat",
+        "Glazed Moss"
+      ],
+      "details": "Material: high-fired stoneware. Size: 16 cm diameter, 6.5 cm height, 750 ml capacity, 410 g. Sold individually.",
+      "care": "Dishwasher and microwave safe. Avoid direct flame and sudden temperature changes; use a non-abrasive sponge on the matte exterior."
+    },
+    {
+      "name": "Washed Linen Napkins, Set of Four",
+      "price": 2800,
+      "category": "Textiles",
+      "description": "Soft, absorbent napkins woven from midweight flax with neat hemmed edges that frame a casual supper or a set table. They wash and reuse beautifully, developing a softer hand over time.",
+      "options": [
+        "Flax Natural",
+        "Clay Stripe"
+      ],
+      "details": "Material: 100% flax linen, 185 gsm. Size: 45 x 45 cm each. Set of four matching napkins in the selected colourway.",
+      "care": "Machine wash warm with like colours and tumble dry low or line dry. Remove promptly and fold, or iron on medium steam for crisp edges."
+    },
+    {
+      "name": "Oval Stoneware Serving Platter",
+      "price": 4400,
+      "category": "Serveware",
+      "description": "A broad oval platter with a shallow raised rim that holds roasted vegetables, sliced bread or a whole fish without crowding. Wide, steady proportions make it easy to carry from oven-side counter to table.",
+      "options": [
+        "Matte Oat",
+        "Glazed Moss"
+      ],
+      "details": "Material: high-fired stoneware. Size: 38 cm long, 26 cm wide, 2.5 cm rim height, 1.1 kg. Sold individually.",
+      "care": "Dishwasher safe; hand washing recommended for large pieces in crowded racks. Not for oven or stovetop heating. Wipe dry before stacking."
+    },
+    {
+      "name": "Carved Acacia Salad Servers",
+      "price": 2600,
+      "category": "Serveware",
+      "description": "Hand-shaped from solid acacia with broad, shallow spoon heads and tapered handles that are comfortable to grip. One spoon has a notched edge for gripping slippery leaves and pasta.",
+      "options": [
+        "Natural Acacia",
+        "Dark Oiled Acacia"
+      ],
+      "details": "Material: solid acacia wood with food-safe mineral oil finish. Length: 30 cm each; head width 8 cm. One pair per set.",
+      "care": "Hand wash promptly with mild soap and dry upright. Re-oil monthly with food-safe mineral oil; never soak or put in the dishwasher."
+    },
+    {
+      "name": "Stoneware Olive Oil Cruet",
+      "price": 3000,
+      "category": "Serveware",
+      "description": "A compact stoneware cruet that shields olive oil from light, with a narrow non-drip spout for steady seasoning over salads and pans. The small loop handle sits securely between thumb and finger.",
+      "options": [
+        "Cream Glaze",
+        "Iron Ash"
+      ],
+      "details": "Material: glazed stoneware with cork-lined stainless pourer. Capacity: 450 ml; height 18 cm including spout, base diameter 8 cm.",
+      "care": "Hand wash bottle with warm soapy water and dry completely before refilling. Rinse spout weekly; remove cork stopper before washing."
+    },
+    {
+      "name": "Textured Stoneware Bud Vase",
+      "price": 2900,
+      "category": "Decor",
+      "description": "A small bottle-necked vase with a ribbed matte body that holds a single branch or a few short stems without toppling. Its quiet profile suits a windowsill, bedside table or shelf corner.",
+      "options": [
+        "Matte Oat",
+        "Unglazed Terracotta"
+      ],
+      "details": "Material: matte stoneware, unglazed textured exterior and glazed interior. Size: 8 cm diameter, 16 cm height, neck opening 2.5 cm.",
+      "care": "Change water every two days. Rinse interior with warm water and a bottle brush; wipe outside with a damp cloth and dry fully."
+    },
+    {
+      "name": "Stoneware Taper Holders, Pair",
+      "price": 3400,
+      "category": "Decor",
+      "description": "Two low, weighty candle holders in stepped heights that anchor a dining table without blocking conversation across it. Sized for standard taper candles, with wide bases that catch drips.",
+      "options": [
+        "Matte Oat",
+        "Iron Ash"
+      ],
+      "details": "Material: matte stoneware. Heights 8 cm and 11 cm, base diameter 9 cm. Fits standard 2.2 cm taper candles; candles not included.",
+      "care": "Wipe cooled wax away with a soft dry cloth, or freeze briefly to lift stubborn wax. Do not immerse hot holders in cold water."
+    },
+    {
+      "name": "Handwoven Seagrass Table Basket",
+      "price": 3600,
+      "category": "Decor",
+      "description": "A sturdy coiled seagrass basket that corrals bread rolls on the table, fruit on the counter or extra napkins on an open shelf. Tight stitching keeps its round shape even when empty.",
+      "options": [
+        "Natural Seagrass",
+        "Charcoal Rim"
+      ],
+      "details": "Material: natural seagrass over a rigid coiled core. Size: 26 cm diameter, 10 cm height. Wipe-clean cotton-lined interior base.",
+      "care": "Wipe clean with a barely damp cloth and air dry immediately. Keep away from prolonged damp and direct radiators to prevent fibre brittleness."
     }
+  ],
+  "artExtra": [
+    "Editorial still-life photography in warm diffused morning light on pale oak and unbleached linen backgrounds with soft natural shadows; quad layout with upper left a speckled matte oat stoneware breakfast bowl with gently angled sides, upper right a neat stack of four flax-natural linen napkins with one corner softly draped, lower left a wide oval speckled matte oat stoneware serving platter with low raised rim, lower right a pair of natural acacia wood salad servers with broad spoon heads laid parallel; no people, no text, no logos.",
+    "Editorial still-life photography in warm diffused morning light on pale oak and unbleached linen backgrounds with soft natural shadows; quad layout with upper left a cream glazed stoneware olive oil cruet with narrow spout and small loop handle, upper right a small matte oat ribbed stoneware bud vase with narrow neck, lower left two matte oat stoneware taper candle holders in stepped heights without candles, lower right a round handwoven natural seagrass table basket with tight coiled stitching; no people, no text, no logos."
   ]
 }

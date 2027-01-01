@@ -611,3 +611,17 @@ main form[role='search'] input {
     scale: none;
   }
 }
+
+.featured-home .fh-lead {
+  background: var(--color-surface);
+  margin: 1rem;
+  border-radius: 1.8rem;
+}
+.featured-home .fh-lead .fh-photo img {
+  border-radius: 1.8rem;
+}
+.featured-home .fh-lead h1,
+.featured-home .fh-spot h2 {
+  font-weight: 650;
+  letter-spacing: -0.055em;
+}

@@ -8,28 +8,148 @@
       "price": 9500,
       "category": "Earth Pigments",
       "description": "A sun-warmed terracotta arch rests over soft cream pigment, printed with rich matte depth on archival cotton-rag paper. Framed and ready to hang with fitted hardware, it anchors an entryway, reading nook or dining wall with grounded warmth and clean, modern geometry.",
-      "options": ["Natural Oak Frame", "Smoked Walnut Frame"]
+      "options": [
+        "Natural Oak Frame",
+        "Smoked Walnut Frame"
+      ],
+      "details": "Print: giclée on 310 gsm 100% cotton-rag archival matte paper (museum-grade, acid-free). Frame: solid natural oak, 20 mm face width, 22 mm depth, shatter-resistant acrylic glazing with off-white archival mount. Outer size matches selected frame; ready-to-hang D-rings and cord fitted.",
+      "care": "Hang away from direct sunlight, radiators and humid bathrooms. Dust frame and acrylic gently with a dry microfibre cloth; never spray glass cleaner directly onto acrylic or paper."
     },
     {
       "name": "Cobalt Meridian",
       "price": 12800,
       "category": "Geometric Studies",
       "description": "Crisp bands of cobalt blue and deep ink stack like a distant horizon at dusk. The sharp edges and layered tones print cleanly on heavyweight matte paper, giving a living room or workspace a striking focal point. Arrives framed with hanging hardware fitted.",
-      "options": ["50 x 70 cm", "60 x 80 cm"]
+      "options": [
+        "50 x 70 cm",
+        "60 x 80 cm"
+      ],
+      "details": "Print: pigment giclée on 315 gsm heavyweight matte cotton paper with deep matte blacks. Frame: slim profile with archival mount, acrylic glazing and fitted hanging hardware; select 50 x 70 cm or 60 x 80 cm outer print size. Ships flat in protective corner guards and a rigid recycled board box.",
+      "care": "Display in indirect natural or LED light to preserve pigment vibrancy. Clean acrylic only with a lightly damp microfibre cloth and wipe dry; avoid abrasive cloths and household solvents."
     },
     {
       "name": "Sage Estuary",
       "price": 8900,
       "category": "Earth Pigments",
       "description": "Meandering lines of muted sage and warm sand trace an imagined river delta across an uncoated matte surface. Subtle tonal shifts reward a closer look while the soft palette sits easily beside linen, wood and stone. Supplied framed and ready to hang.",
-      "options": ["Matte Black Frame", "Brushed Brass Frame"]
+      "options": [
+        "Matte Black Frame",
+        "Brushed Brass Frame"
+      ],
+      "details": "Print: giclée on archival cotton-rag matte paper with warm off-white ground. Frame: made-to-order moulding in chosen finish with acid-free bevel-cut mount and crystal-clear acrylic front. Fitted wall fixings included; weighs 1.8 kg in 50 x 70 cm size.",
+      "care": "Keep out of steam-prone rooms such as bathrooms without ventilation. Wipe frame and glazing with a clean dry microfibre cloth; lift from the frame sides when moving."
     },
     {
       "name": "Ochre Monolith",
       "price": 11200,
       "category": "Geometric Studies",
       "description": "Stacked charcoal blocks and a bold golden-ochre form build a quietly dramatic composition with strong vertical rhythm. Printed on heavyweight matte paper and set in a clean-edged frame, it brings structure to a hallway, studio or open-plan wall. Hanging hardware included.",
-      "options": ["40 x 50 cm", "50 x 70 cm"]
+      "options": [
+        "40 x 50 cm",
+        "50 x 70 cm"
+      ],
+      "details": "Print: archival pigment print on textured matte fine-art paper. Frame: clean-edged moulding with deep-set bevel mount and UV-filtering acrylic sheet; pre-fitted brass D-rings suit a single wall hook or picture wire. Made to order and inspected before dispatch.",
+      "care": "Avoid hanging in direct afternoon sun for prolonged periods. Remove surface dust weekly with a soft dry cloth and never use ammonia-based cleaners near the glazing."
+    },
+    {
+      "name": "Burnt Sienna Horizon",
+      "price": 10400,
+      "category": "Earth Pigments",
+      "description": "Soft horizontal bands of burnt sienna, dusty clay and muted rose settle like desert light just after sunset. Warm and unhurried, it brings colour to a neutral dining room or bedside wall without dominating the space.",
+      "options": [
+        "Natural Oak Frame",
+        "Smoked Walnut Frame"
+      ],
+      "details": "Print: archival giclée on 310 gsm cotton-rag matte paper with white border. Frame: solid wood moulding with acrylic glazing and fitted hanging hardware; select frame finish.",
+      "care": "Hang in indirect daylight away from damp walls and heat sources. Dust acrylic gently with a clean dry microfibre cloth; avoid household glass sprays."
+    },
+    {
+      "name": "Indigo Diagonal",
+      "price": 11800,
+      "category": "Geometric Studies",
+      "description": "Intersecting planes of deep indigo, slate blue and chalk white cut across the page in crisp architectural angles. The cool contrast sharpens a minimalist workspace or hallway and pairs cleanly with pale oak and concrete.",
+      "options": [
+        "50 x 70 cm",
+        "60 x 80 cm"
+      ],
+      "details": "Print: pigment giclée on 315 gsm archival matte cotton paper. Supplied framed in a slim natural oak frame with acrylic glazing, archival mount and ready-fitted hanging hardware.",
+      "care": "Display out of direct sunlight to keep indigo tones saturated. Clean glazing only with a slightly damp microfibre cloth and dry immediately; handle by frame edges."
+    },
+    {
+      "name": "Olive Branch Silhouette",
+      "price": 9200,
+      "category": "Botanical Forms",
+      "description": "A single arching olive branch rendered in muted sage and olive tones against warm unbleached cream. Quietly organic rather than literal, it softens hard modern lines in kitchens, bedrooms and narrow entryways.",
+      "options": [
+        "Matte Black Frame",
+        "Natural Oak Frame"
+      ],
+      "details": "Print: giclée on 310 gsm archival cotton-rag matte paper. Framed and ready to hang with acid-free off-white mount, shatter-resistant acrylic glazing and pre-fitted D-rings.",
+      "care": "Keep away from steam and direct heat such as radiators. Dust frame and acrylic with a soft dry microfibre cloth and never press hard on the glazing."
+    },
+    {
+      "name": "Pressed Fern Study",
+      "price": 9800,
+      "category": "Botanical Forms",
+      "description": "Overlapping fern fronds in moss, forest green and soft olive layer with the delicacy of a botanical herbarium specimen. Fine tonal detail rewards close viewing while the rich greens read clearly from across a room.",
+      "options": [
+        "Smoked Walnut Frame",
+        "Matte Black Frame"
+      ],
+      "details": "Print: archival pigment print on 310 gsm cotton-rag matte paper with museum-grade inks. Made-to-order wood frame with bevel-cut mount, acrylic sheet and hanging hardware fitted.",
+      "care": "Hang in stable indoor humidity (40–60%) away from bathrooms and sunny windowpanes. Wipe frame with a barely damp cloth and polish acrylic dry with microfibre."
+    },
+    {
+      "name": "Terracotta Seed Pods",
+      "price": 9600,
+      "category": "Botanical Forms",
+      "description": "Three rounded seed-pod forms in terracotta, rust and deep umber balance on fine hand-drawn stems over warm oat paper. Playful yet grounded, it adds sculptural rhythm to a shelf wall, nursery or studio corner.",
+      "options": [
+        "Natural Oak Frame",
+        "Brushed Brass Frame"
+      ],
+      "details": "Print: giclée on acid-free 310 gsm cotton-rag paper with archival matte inks. Arrives framed with chosen moulding, acrylic front, archival mount and hanging cord fitted.",
+      "care": "Avoid prolonged direct sun and humid rooms. Dust gently with a lint-free dry cloth; never apply liquid cleaner directly to the frame or mount."
+    },
+    {
+      "name": "Continuous Gesture I",
+      "price": 8600,
+      "category": "Ink & Line",
+      "description": "One unbroken charcoal-black ink gesture loops and turns with the energy of a quick breath on textured off-white paper. Generous negative space makes it a calm focal point above a desk, bench or console.",
+      "options": [
+        "Matte Black Frame",
+        "Natural Oak Frame"
+      ],
+      "details": "Print: archival giclée reproduction on 315 gsm textured cotton paper capturing dry-brush grain. Framed in selected moulding with white mount, acrylic glazing and hanging fixings.",
+      "care": "Display away from direct sunlight and heat vents. Clean frame and acrylic lightly with a dry microfibre cloth; do not spray liquids near the frame edges."
+    },
+    {
+      "name": "Ink Wash Tide",
+      "price": 10800,
+      "category": "Ink & Line",
+      "description": "Diluted charcoal and mist-grey washes bleed into one another like shallow coastal water at low tide. Soft edges and paper grain give depth up close, creating a restful, atmospheric piece for living rooms and bedrooms.",
+      "options": [
+        "50 x 70 cm",
+        "40 x 50 cm"
+      ],
+      "details": "Print: pigment giclée on 315 gsm archival matte fine-art paper. Supplied framed in a slim smoked walnut frame with off-white bevel mount, acrylic glazing and fitted hanging hardware.",
+      "care": "Hang in indirect light and moderate humidity. Wipe acrylic with a clean microfibre cloth only; if marks persist, dampen cloth slightly with water and dry immediately."
+    },
+    {
+      "name": "Intersecting Arcs",
+      "price": 12400,
+      "category": "Ink & Line",
+      "description": "Overlapping hand-drawn arcs in charcoal, warm sepia and faded graphite cross with quiet precision. Subtle pressure shifts in each line give the geometry warmth, suiting minimalist and mid-century interiors alike.",
+      "options": [
+        "Matte Black Frame",
+        "Smoked Walnut Frame"
+      ],
+      "details": "Print: giclée on 310 gsm museum-grade cotton-rag matte paper. Framed to order with selected finish, archival bevel mount, UV-filtering acrylic front and brass D-rings.",
+      "care": "Keep out of direct sun and steam. Handle by the frame sides when hanging or cleaning, and remove dust with a dry soft cloth weekly."
     }
+  ],
+  "artExtra": [
+    "Editorial wall photography in soft natural daylight on warm limewash plaster, pale oak, chalky off-white brick and honed limestone backgrounds. Four framed abstract prints in a spacious two-by-two grid, mix of straight-on and gentle three-quarter angles showing frame depth, acrylic sheen-free matte paper grain and crisp soft shadows: upper left layered burnt sienna, dusty clay and muted rose horizontal bands in a natural oak frame on warm limewash plaster; upper right crisp intersecting indigo blue and chalk white diagonal geometric planes in a slim natural oak frame against pale oak panelling; lower left a single muted olive-green arching olive branch silhouette on warm cream paper in a matte black frame against chalky off-white brick; lower right overlapping fern fronds in moss and deep forest green on sand ground in a smoked walnut frame leaning on a honed limestone ledge; no people, text or logos.",
+    "Editorial wall photography in soft natural daylight on warm limewash plaster, pale oak, chalky off-white brick and honed limestone backgrounds. Four framed abstract prints in a spacious two-by-two grid, mix of straight-on and gentle three-quarter angles showing frame depth and matte paper grain, crisp soft shadows: upper left three rounded terracotta, rust and umber seed-pod shapes on fine stems over warm oat paper in a natural oak frame against warm limewash plaster; upper right one sweeping continuous black ink brush loop with generous off-white negative space in a matte black frame, straight-on on pale plaster; lower left soft charcoal and mist-grey sumi ink wash tidal gradients in a slim smoked walnut frame at a gentle three-quarter angle on a pale oak wall; lower right overlapping thin charcoal and warm sepia hand-drawn arcs on textured cotton paper in a matte black frame on honed limestone; no people, text or logos."
   ]
 }

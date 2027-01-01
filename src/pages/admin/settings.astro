@@ -289,6 +289,7 @@ if (chosenProductId && !homeProducts.some((p) => p.id === chosenProductId)) {
 // look like it vanished on its own.
 const homeChoiceMissing =
   homeChoice !== '' &&
+  homeChoice !== 'showcase' &&
   !homePages.some((page) => `page:${page.id}` === homeChoice) &&
   !homeProducts.some((product) => `product:${product.id}` === homeChoice);
 // Pointing / at a page or product moves the catalog to /products, and the header
@@ -608,6 +609,7 @@ const sections = [
             class="w-80 rounded-md border border-gray-300 px-3 py-2 text-sm normal-case tracking-normal text-gray-900 focus:border-brand focus:outline-none"
           >
             <option value="" selected={homeChoice === ''}>Product list (default)</option>
+            <option value="showcase" selected={homeChoice === 'showcase'}>Featured storefront</option>
             {
               homePages.length > 0 && (
                 <optgroup label="Page">
@@ -655,7 +657,8 @@ const sections = [
         )
       }
       <p class="mt-3 text-xs text-gray-400">
-        Only published pages and active products are listed. If the one you pick is later
+        Featured storefront always works. Only published pages and active products are
+        listed. If the page or product you pick is later
         unpublished or deleted, the home page falls back to the product list rather than
         breaking. Saving purges affected storefront pages; a 10-minute TTL bounds a
         transient purge failure.

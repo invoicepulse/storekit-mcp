@@ -18,11 +18,11 @@ Open [the gallery](http://127.0.0.1:8783/demo/) or [Dotparade](http://127.0.0.1:
 
 ## What visitors can try
 
-Each design has a fictional shop, two collections and four products with two options each. The toolbar switches templates and viewport sizes. The address bar follows product and collection pages so visitors can share a link. Changing templates opens the new shop's homepage.
+Each design has a fictional shop, a featured homepage, four collections and twelve products with two options each. Switch collections on the homepage, open Shop all for the full catalog, or expand product details and care instructions. On desktop, Phone scales a 390 × 844 viewport to fit. On phones up to 560 CSS pixels wide the preview uses the available screen without a bezel. The toolbar switches templates and viewport sizes. The address bar follows product and collection pages so visitors can share a link. Changing templates opens the new shop's homepage.
 
 Search, prices, the cart and checkout run in the browser. Each tab stores a separate cart per template in session storage. If storage is disabled, the cart lasts only until the page changes. Checkout shows a simulated receipt and never requests personal details, takes payment, changes stock, sends email or creates a real order.
 
-**Use this template** opens the setup prompt. Choose the standard 30-product demo catalog or an empty store. The prompt includes a first-run URL such as `/admin/setup?design=tutti&catalog=sample` for Dotparade. The query only preselects the design and catalog checkbox. The merchant confirms it in the normal protected setup form. Existing stores can switch in Admin → Settings → Design. The fictional brands and preview photos stay on this site.
+**Use this template** opens the setup prompt. Choose the standard 30-product demo catalog or an empty store. The prompt includes a first-run URL such as `/admin/setup?design=tutti&catalog=sample&home=showcase` for Dotparade. The query only preselects the design, sample catalog and featured homepage. The merchant confirms it in the normal protected setup form. Existing stores can switch in Admin → Settings → Design. The fictional brands and preview photos stay on this site.
 
 ## Build and checks
 
@@ -34,7 +34,7 @@ When Actions storage is available, the PR verification job attaches a seven-day 
 
 ## Adding a template
 
-Use the display name in the design registry to derive the lowercase, hyphenated public slug. Keep the internal ID stable. Add a matching file in `demo/catalogs/`, four numbered WebP images in `demo/photos/<slug>/` and a storefront screenshot in `demo/covers/<slug>.webp`. The exporter generates the setup options from the registry. Each catalog records the art direction for its images. The 56 demo product images were generated for this project with Gemini Nano Banana 3 via Neon, cropped from four-panel compositions and encoded as WebP. The gallery covers are Chromium captures of those shops.
+Use the display name in the design registry to derive the lowercase, hyphenated public slug. Keep the internal ID stable. Add a matching file in `demo/catalogs/`, twelve numbered WebP images in `demo/photos/<slug>/` and a storefront screenshot in `demo/covers/<slug>.webp`. The exporter generates the setup options from the registry. Each catalog records the art direction for its images. The 168 demo product images were generated for this project with Gemini Nano Banana 3 via Neon, cropped from four-panel compositions and encoded as WebP. The gallery covers are Chromium captures of those shops.
 
 The original six Field Supply screenshots on the homepage use the standard demo catalog. The Lab announcement illustrates the [tested workflow](../docs/research/task8-fresh-deployment.md). See [credits](../THIRD_PARTY_NOTICES.md).
 

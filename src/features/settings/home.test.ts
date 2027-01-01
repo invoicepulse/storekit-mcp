@@ -4,6 +4,8 @@ import {
   serializeHomeTarget,
   DEFAULT_HOME,
   catalogPath,
+  resolveHomePath,
+  homeTargetIsValid,
 } from './home';
 
 describe('parseHomeTarget', () => {
@@ -66,5 +68,45 @@ describe('catalogPath', () => {
     // product that replaced the catalog, not to the products.
     expect(catalogPath('page:1')).toBe('/products');
     expect(catalogPath('product:9')).toBe('/products');
+  });
+});
+
+describe('showcase home target', () => {
+  it('parses and serializes showcase without disturbing the default', () => {
+    expect(parseHomeTarget('showcase')).toEqual({ kind: 'showcase' });
+    expect(serializeHomeTarget({ kind: 'showcase' })).toBe('showcase');
+    expect(DEFAULT_HOME).toEqual({ kind: 'products' });
+    expect(serializeHomeTarget(DEFAULT_HOME)).toBe('');
+  });
+
+  it('keeps /products as the catalog path while showcase takes over /', () => {
+    expect(catalogPath('showcase')).toBe('/products');
+    expect(catalogPath('')).toBe('/');
+  });
+});
+
+describe('resolveHomePath and homeTargetIsValid for showcase', () => {
+  const noDb = {} as never;
+
+  it('returns null from resolveHomePath so / renders showcase itself, with no query', async () => {
+    expect(await resolveHomePath(noDb, 'showcase')).toBeNull();
+  });
+
+  it('is a valid home choice and never needs a page or product row', async () => {
+    expect(await homeTargetIsValid(noDb, 'showcase')).toBe(true);
+    expect(await homeTargetIsValid(noDb, '')).toBe(true);
+    expect(await homeTargetIsValid(noDb, 'unknown')).toBe(false);
+  });
+
+  it('still checks page and product visibility against the database', async () => {
+    const db = {
+      prepare: () => ({
+        bind: () => ({
+          first: async () => ({ slug: 'hello' }),
+        }),
+      }),
+    } as never;
+    expect(await homeTargetIsValid(db, 'page:7')).toBe(true);
+    expect(await resolveHomePath(db, 'page:7')).toBe('/pages/hello');
   });
 });

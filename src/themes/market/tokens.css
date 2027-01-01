@@ -90,3 +90,17 @@ main h1.font-serif,
   line-height: 1.3;
   letter-spacing: -0.025em;
 }
+
+.featured-home .fh-lead .fh-copy {
+  padding: clamp(1.5rem, 4vw, 4rem);
+}
+.featured-home .fh-lead h1 {
+  font-weight: 750;
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.featured-home .fh-lead .fh-photo img {
+  max-height: 28rem;
+}
+.featured-home .fh-content {
+  --fh-gap: 2.5rem;
+}

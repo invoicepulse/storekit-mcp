@@ -340,3 +340,16 @@ nav[aria-label='Pagination'] a[aria-current] {
   background: #eef0f3;
   color: var(--color-muted);
 }
+
+.featured-home .fh-lead :is(h1, .fh-action),
+.featured-home .fh-collections h2 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+}
+.featured-home .fh-lead .fh-photo {
+  padding: 2rem;
+}
+.featured-home .fh-lead .fh-photo img {
+  border-radius: 1.2rem;
+  box-shadow: 0.5rem 0.5rem 0 var(--color-brand);
+}

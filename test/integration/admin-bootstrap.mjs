@@ -159,6 +159,9 @@ function assertWears(href, id) {
       assert.equal(/\schecked\b/.test(box), mode === 'sample');
     }
     assert.equal(await worker.db.prepare('SELECT COUNT(*) AS n FROM products').first('n'), 0);
+    const featured = await get(worker, '/admin/setup?home=showcase');
+    assert.match(await featured.text(), /name="featured_home"[^>]*checked/);
+    assert.doesNotMatch(plainHtml, /name="featured_home"[^>]*checked/);
     const unknown = await get(worker, `/admin/setup?design=${UNKNOWN_DESIGN}`);
     assert.equal(unknown.status, 200);
     assert.notEqual(selectedDesign(await unknown.text()), UNKNOWN_DESIGN, 'unknown ?design= was preselected');
@@ -174,7 +177,7 @@ function assertWears(href, id) {
   try {
     // A wrong bootstrap credential with a design in the body still writes nothing.
     const badAuth = await post(worker, {
-      ...FIELDS, setup_token: 'wrong-token', design: DESIGN_TO_TEST,
+      ...FIELDS, setup_token: 'wrong-token', design: DESIGN_TO_TEST, featured_home: 'on',
     });
     assert.equal(badAuth.status, 200);
     assert.equal(await settingsCount(worker), 0, 'unauthorized setup wrote design or settings');
@@ -184,13 +187,14 @@ function assertWears(href, id) {
     assert.equal(selectedDesign(await form.text()), DESIGN_TO_TEST);
 
     const setup = await post(worker, {
-      ...FIELDS, setup_token: TEST_ADMIN_SETUP_TOKEN, design: DESIGN_TO_TEST,
+      ...FIELDS, setup_token: TEST_ADMIN_SETUP_TOKEN, design: DESIGN_TO_TEST, featured_home: 'on',
     });
     assert.equal(setup.status, 303, await setup.text());
     const cookie = setup.headers.getSetCookie().find((line) => line.startsWith('admin_session='))?.split(';')[0];
     assert.ok(cookie, 'valid setup with design returned no admin session');
     assert.equal(await savedDesign(worker), DESIGN_TO_TEST, 'setup did not save the chosen design');
 
+    assert.equal(await worker.db.prepare("SELECT value FROM settings WHERE key = 'home_page'").first('value'), 'showcase');
     // Same Worker, never rebuilt or restarted: shoppers get the chosen design on `/`.
     assertWears(await homepageStylesheet(worker), DESIGN_TO_TEST);
 

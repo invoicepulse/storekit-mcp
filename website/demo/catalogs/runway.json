@@ -8,28 +8,148 @@
       "price": 12800,
       "category": "Bags",
       "description": "A compact crossbody cut from smooth black leather with a zip top, an interior card slot and an adjustable strap that sits neatly under a coat. Holds a phone, keys and a small wallet on days when you travel light.",
-      "options": ["Compact", "Large"]
+      "options": [
+        "Compact",
+        "Large"
+      ],
+      "details": "Material: full-grain smooth cowhide leather with cotton-twill lining and brushed silver-tone zips. Size Compact: 22 x 15 x 7 cm; strap adjusts 105–125 cm. Holds a 6.7-inch phone, cardholder and keys; one internal card slot.",
+      "care": "Wipe with a soft dry cloth and condition with neutral leather balm every 3–4 months. Keep away from prolonged rain and direct heat; stuff with paper when storing in the dust bag."
     },
     {
       "name": "Crosstown Structured Tote",
       "price": 19800,
       "category": "Bags",
       "description": "A structured tote in warm camel leather that stands on its own and keeps a laptop sleeve, notebook and daily essentials organized. Twin top handles and a detachable shoulder strap carry you from commute to dinner.",
-      "options": ["Standard", "Oversized"]
+      "options": [
+        "Standard",
+        "Oversized"
+      ],
+      "details": "Material: structured pebbled cowhide with suede-touch microfibre lining and protective metal feet. Size Standard: 38 x 28 x 13 cm, handle drop 22 cm, detachable strap 95 cm; fits a 14-inch laptop in the padded sleeve.",
+      "care": "Wipe spills immediately with a dry lint-free cloth. Apply colourless leather protector before first wear. Do not overload above 4 kg; store upright in its dust bag with tissue inside."
     },
     {
       "name": "Meridian Wool Scarf",
       "price": 5400,
       "category": "Accessories",
       "description": "Woven from soft brushed wool in a tonal herringbone, this scarf adds warmth without bulk over a wool coat or trench. Clean frayed ends drape easily looped once or twice.",
-      "options": ["Classic", "Oversized"]
+      "options": [
+        "Classic",
+        "Oversized"
+      ],
+      "details": "Material: 100% brushed merino wool in a tonal herringbone weave. Size Classic: 30 x 180 cm, 240 g, with 3 cm self-fringe at both ends. Warmth without itch for cold-weather city commuting.",
+      "care": "Air out between wears. Hand wash cold with wool detergent or dry clean; never wring. Reshape and dry flat on a towel; comb fringe gently with fingers when dry."
     },
     {
       "name": "Signal Acetate Sunglasses",
       "price": 9600,
       "category": "Accessories",
       "description": "Sculpted tortoiseshell acetate frames with a subtle brow line and slim temples that sit comfortably from morning meetings to late walks. Choose standard tinted lenses or upgrade to polarized lenses for high-glare days.",
-      "options": ["Standard Lenses", "Polarized Lenses"]
+      "options": [
+        "Standard Lenses",
+        "Polarized Lenses"
+      ],
+      "details": "Material: plant-based cellulose acetate frame with five-barrel stainless hinges and scratch-resistant CR-39 lenses (100% UVA/UVB protection, UV400). Size Standard: 50 mm lens width, 21 mm bridge, 145 mm temples.",
+      "care": "Rinse dust off lenses with lukewarm water before wiping with the supplied microfibre cloth. Store in the hard case; never leave on a hot dashboard or rest lens-down on stone."
+    },
+    {
+      "name": "Suede Crescent Shoulder Bag",
+      "price": 16800,
+      "category": "Bags",
+      "description": "A curved underarm bag cut from velvety calf suede with a clean magnetic tab closure and a flat bottom that sits flush against the hip. Its slim strap tucks neatly under a tailored coat.",
+      "options": [
+        "Espresso Suede",
+        "Black Leather"
+      ],
+      "details": "Material: calf suede exterior, smooth leather trim and cotton lining. Size: 26 x 16 x 7 cm; shoulder drop 22 cm. Internal zip pocket fits a cardholder.",
+      "care": "Brush gently with a suede brush in one direction and protect with suede spray before wear. Keep dry; blot wet spots with a clean cloth and air dry naturally away from radiators."
+    },
+    {
+      "name": "Merino Ribbed Knit Beanie",
+      "price": 4800,
+      "category": "Accessories",
+      "description": "A close-fitting double-cuff beanie knitted from fine-gauge merino that traps warmth without itching or overheating on crowded trains. The 7 cm cuff folds cleanly above the ear or sits slightly slouched.",
+      "options": [
+        "Charcoal",
+        "Camel"
+      ],
+      "details": "Material: 100% extra-fine merino wool, 19.5 micron, 2x2 rib knit. Unfolded height 27 cm, flat width 23 cm; stretches to fit most head sizes.",
+      "care": "Hand wash cold with wool wash and press water out in a towel without wringing. Reshape and dry flat. Store folded rather than hung to keep the rib tension."
+    },
+    {
+      "name": "Slim Leather Card Holder",
+      "price": 4200,
+      "category": "Small Leather Goods",
+      "description": "A pocket-flat card sleeve with four outer slots and a central slip pocket sized for folded notes and receipts. Edges are hand-burnished so it slides into a front pocket without bulk.",
+      "options": [
+        "Black",
+        "Chestnut"
+      ],
+      "details": "Material: vegetable-tanned smooth cowhide, 1.2 mm thick, unlined with painted edges. Size: 10.5 x 7.5 x 0.6 cm; holds 6–8 cards comfortably once broken in.",
+      "care": "Wipe clean with a slightly damp cloth and buff dry. Condition lightly with neutral leather cream twice a year; avoid overstuffing slots beyond 10 cards."
+    },
+    {
+      "name": "Zip-Around Leather Wallet",
+      "price": 7800,
+      "category": "Small Leather Goods",
+      "description": "A compact zip-around wallet that keeps cards, coins and folded bills separated and secure inside a jacket pocket. Six card slots, a gusseted coin pocket and a full-length note compartment open flat.",
+      "options": [
+        "Chestnut",
+        "Black"
+      ],
+      "details": "Material: pebbled cowhide with brushed metal zip and cotton twill lining. Size closed: 12 x 10 x 2.5 cm. Six card slots plus ID window and coin gusset.",
+      "care": "Spot clean with a soft damp cloth and mild soap if needed. Keep coins within the gusset to protect the zip track; condition leather lightly every few months."
+    },
+    {
+      "name": "Reversible Leather Belt",
+      "price": 6800,
+      "category": "Small Leather Goods",
+      "description": "A clean 3 cm dress belt that rotates at the buckle to switch between two finishes without visible stitching. The low-profile brushed buckle lies flat through trouser loops.",
+      "options": [
+        "Black",
+        "Espresso"
+      ],
+      "details": "Material: full-grain leather strap (3 cm wide) with reversible gunmetal-brushed alloy buckle. Sizes S–XL by waist; cut-to-fit instructions and punch tool included in box.",
+      "care": "Wipe with a dry cloth after wear and hang or roll loosely, never crease-fold. Apply leather balm sparingly to the outer face once or twice a year."
+    },
+    {
+      "name": "Polished Leather Penny Loafer",
+      "price": 21500,
+      "category": "Footwear",
+      "description": "A sleek penny loafer with a rounded almond toe and cushioned leather insole that carries you from desk to dinner without a sock change feeling stuffy. Blake-stitched rubber-inset leather soles grip wet pavement.",
+      "options": [
+        "Oxblood",
+        "Black"
+      ],
+      "details": "Material: polished calf leather upper, leather lining and insole, leather sole with non-slip rubber forefoot insert. Heel height 2.5 cm. EU sizes 36–46, standard D width; runs half size large.",
+      "care": "Brush off dust after wear and apply matching cream polish weekly with a soft cloth. Use cedar shoe trees between wears and let wet shoes dry naturally for 24 hours before wearing again."
+    },
+    {
+      "name": "Suede Chelsea Boot",
+      "price": 26800,
+      "category": "Footwear",
+      "description": "A clean-lined chelsea boot in matte calf suede with elastic side gussets and a heel pull tab for easy mornings. Stacked leather heel and studded rubber outsole handle city rain and long pavements.",
+      "options": [
+        "Taupe Suede",
+        "Black Suede"
+      ],
+      "details": "Material: water-resistant treated calf suede upper, breathable leather lining, stitched rubber outsole. Shaft height 14 cm, heel 3 cm. EU sizes 36–46; true to size.",
+      "care": "Brush nap with a crepe or suede brush after each wear and reapply waterproofing spray monthly. Avoid salt stains by wiping promptly with a vinegar-dampened cloth; dry away from direct heat."
+    },
+    {
+      "name": "Minimal Leather Sneaker",
+      "price": 17200,
+      "category": "Footwear",
+      "description": "A stripped-back low-top sneaker with clean unbranded panels, tonal waxed laces and a stitched cupsole that pairs with tailoring or weekend denim. Padded collar and removable cushioned footbed keep long days comfortable.",
+      "options": [
+        "Chalk White",
+        "Triple Black"
+      ],
+      "details": "Material: smooth nappa leather upper, soft leather lining, natural rubber cupsole (2.8 cm sole height). EU sizes 36–46; fits true to size with medium socks.",
+      "care": "Wipe leather with a damp cloth and mild sneaker cleaner, then dry with a towel. Clean soles with a soft brush; air dry laces separately and never machine wash."
     }
+  ],
+  "artExtra": [
+    "Clean editorial studio product photography on brushed concrete, limestone and slate backdrops with soft directional daylight and crisp architectural shadows, no people, text or logos. Quad layout with upper left an espresso brown suede crescent shoulder bag with slim strap resting on cool brushed concrete, upper right a charcoal grey ribbed merino wool beanie standing upright on a pale limestone block, lower left a slim black smooth-leather card holder angled slightly on pale travertine stone, lower right a closed chestnut brown pebbled leather zip-around wallet on dark slate.",
+    "Clean editorial studio product photography on brushed concrete, limestone and slate backdrops with soft directional daylight and crisp architectural shadows, no people, text or logos. Quad layout with upper left a neatly coiled black leather belt with minimal brushed silver buckle on cool grey concrete, upper right a pair of polished oxblood leather penny loafers side by side on warm limestone, lower left a pair of taupe suede chelsea boots photographed at a slight three-quarter angle on brushed concrete, lower right a pair of clean chalk-white unbranded minimal leather sneakers on pale honed limestone."
   ]
 }

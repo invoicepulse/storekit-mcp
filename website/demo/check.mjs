@@ -253,14 +253,15 @@ for (const d of designs) {
   const catKeys = [...new Set(catalog.products.map((p) => p.category))].map(slugify);
   if (new Set(catKeys).size !== catKeys.length) fail(label, 'duplicate category slugs in catalog');
 
-  const basePaths = ['/', ...catKeys.map((k) => '/categories/' + k)];
+  const basePaths = ['/products', ...catKeys.map((k) => '/categories/' + k)];
   const pages = [
+    '/',
     ...basePaths.flatMap((p) => [p, ...SORTS.map((s) => p + s)]),
     ...pKeys.map((k) => '/products/' + k),
   ];
   for (const p of pages) {
     const u = new URL(p, ORIGIN);
-    let tail = u.pathname === '/' || u.pathname === '/products' ? '' : u.pathname.slice(1) + '/';
+    let tail = u.pathname === '/' ? '' : u.pathname.slice(1) + '/';
     if (u.search) {
       if (!SORTS.includes(u.search)) {
         fail(label, `unexpected sort query ${u.search}`);
@@ -328,6 +329,28 @@ for (const page of docs.values()) {
   const shopCtx = shopSlug && expectedRoutesBySlug.get(shopSlug);
 
   if (isShop) {
+    const root = '/demo/' + shopSlug + '/shop/';
+    const sectionCount = (name) =>
+      nodes.filter((n) => n.tagName && (attrs(n).class || '').split(/\s+/).includes(name)).length;
+    if (url === root) {
+      if (sectionCount('fh-panel') !== 5 || !sectionCount('fh-spot') || !sectionCount('fh-collections'))
+        fail(label, 'expected new arrivals, four collections and a spotlight');
+    } else if (url === root + 'products/' && sectionCount('fh-shelves')) {
+      fail(label, 'Shop all must open the catalog');
+    }
+    const productURLs = new Set(
+      shopCtx?.catalog?.products.map((p) => root + 'products/' + slugify(p.name) + '/'),
+    );
+    if (productURLs.has(url)) {
+      const related = new Set(
+        nodes
+          .filter((n) => n.tagName === 'a')
+          .map((n) => attrs(n).href)
+          .filter((href) => href !== url && productURLs.has(href)),
+      );
+      if (sectionCount('product-disclosure') !== 2 || related.size < 2)
+        fail(label, 'expected two product sections and at least two related items');
+    }
     if (!slugs.has(shopSlug)) fail(label, `shop page belongs to unknown slug "${shopSlug}"`);
     shopPageCountBySlug.set(shopSlug, (shopPageCountBySlug.get(shopSlug) || 0) + 1);
   }

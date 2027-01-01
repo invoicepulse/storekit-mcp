@@ -1,11 +1,10 @@
 ---
 import type { CatalogPageModel } from '../../features/storefront/models';
-import StoreImage from '../../features/storefront/controls/StoreImage.astro';
+import Opening from './Opening.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
 import CatalogTrail from '../../features/storefront/controls/CatalogTrail.astro';
 import ProductGrid from './ProductGrid.astro';
-import Flower from './Flower.astro';
 import Motif from './Motif.astro';
 
 /**
@@ -31,104 +30,17 @@ const onFirstPage = model.pagination.page === 1;
 const newest = model.sort.options[0];
 const showHero = !isCategory && onFirstPage && model.products.length > 1 &&
   newest?.current && newest.direction === 'desc';
-const lead = showHero ? model.products[0] : undefined;
+const lead = !model.listingOnly && showHero ? model.products[0] : undefined;
 const shopCards = lead ? model.products.slice(1) : model.products;
 
 const categories = model.categories;
-const manyBands = categories.length > 6;
-const showPillNav = !isCategory && !showHero && categories.length > 0;
+const showPillNav = !isCategory && !lead && categories.length > 0;
 ---
 
 <div class="tutti-catalog">
   {
     lead && (
-      <section class="tutti-cat-hero" aria-label="Shop categories and featured product">
-        <div class="tutti-cat-photo">
-          <a href={lead.href} class="tutti-cat-photo-link">
-            <StoreImage
-              image={lead.image}
-              sizes="(min-width: 900px) 49vw, 100vw"
-              class="tutti-cat-hero-img"
-            />
-            <span class="tutti-cat-flower-sticker">
-              <Flower class="tutti-cat-flower-svg" />
-            </span>
-            <span class="tutti-cat-hero-pill">
-              <span class="tutti-cat-hero-pill-body">
-                <span class="tutti-cat-hero-name">{lead.name}</span>
-                <span class="tutti-cat-hero-price">
-                  {!lead.inStock && <span class="tutti-cat-sold">Sold out · </span>}
-                  {lead.formattedPrice}
-                </span>
-              </span>
-              <span class="tutti-cat-hero-pill-arrow">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 12H19M13.5 6L19.5 12L13.5 18" />
-                </svg>
-              </span>
-            </span>
-          </a>
-        </div>
-
-        <div class:list={['tutti-cat-bands', manyBands && 'tutti-cat-bands-many']}>
-          {
-            categories.length === 0 ? (
-              <a href="#tutti-cat-shop" class="tutti-cat-band tutti-cat-tone-0">
-                <Motif name="" class="tutti-cat-band-icon" />
-                <span class="tutti-cat-band-title">Shop all</span>
-                <span class="tutti-cat-band-arrow">
-                  <svg
-                    viewBox="0 0 32 32"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="3.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 16C12 15.5 20 16.5 26.5 16" />
-                    <path d="M20.5 9.5C22.5 12 25 14 27.5 16C25 18 22.5 20.5 20.5 23" />
-                  </svg>
-                </span>
-              </a>
-            ) : (
-              categories.map((category, index) => (
-                <a
-                  href={category.href}
-                  class:list={['tutti-cat-band', 'tutti-cat-tone-' + (index % 6)]}
-                >
-                  <Motif name={category.text} class="tutti-cat-band-icon" />
-                  <span class="tutti-cat-band-title">{category.text}</span>
-                  <span class="tutti-cat-band-arrow">
-                    <svg
-                      viewBox="0 0 32 32"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="3.2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 16C12 15.5 20 16.5 26.5 16" />
-                      <path d="M20.5 9.5C22.5 12 25 14 27.5 16C25 18 22.5 20.5 20.5 23" />
-                    </svg>
-                  </span>
-                </a>
-              ))
-            )
-          }
-        </div>
-      </section>
+      <Opening lead={lead} model={model} shopHref="#tutti-cat-shop" />
     )
   }
 

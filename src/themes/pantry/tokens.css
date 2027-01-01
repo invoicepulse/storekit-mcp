@@ -1470,3 +1470,17 @@
     font-size: clamp(1.5rem, 6.7vw, 2.3rem);
   }
 }
+
+.featured-home .fh-lead .fh-action {
+  border-radius: 4rem;
+}
+.featured-home .fh-lead .fh-photo {
+  padding: clamp(1rem, 3vw, 3rem);
+}
+.featured-home .fh-lead .fh-photo img,
+.featured-home .fh-spot {
+  border-radius: var(--radius-lg);
+}
+.featured-home .fh-lead h1 {
+  color: var(--color-brand);
+}

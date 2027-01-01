@@ -1639,3 +1639,18 @@
 .bloom-footer-cols-3 .bloom-footer-col {
   flex-basis: 10rem;
 }
+
+.featured-home .fh-lead {
+  background: radial-gradient(ellipse at left bottom, #f4dedf, transparent 66%), #e2efe6;
+}
+.featured-home .fh-lead .fh-action,
+.featured-home .fh-collections img {
+  border-radius: 5rem;
+}
+.featured-home .fh-lead .fh-photo {
+  padding: clamp(1.25rem, 4vw, 4rem);
+}
+.featured-home .fh-lead img {
+  border-radius: 50% 50% 2rem 2rem;
+  aspect-ratio: 1.04;
+}

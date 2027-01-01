@@ -802,12 +802,19 @@ a {
   background: #fff;
   box-shadow: 0 14px 34px -20px rgba(32, 34, 31, 0.28);
 }
+/* 390x844 screen plus 25px top bezel and 11px side/bottom rails = 412x880 handset. */
 .pv-device[data-viewport='phone'] {
-  flex: 0 1 auto;
-  max-width: 412px;
+  flex: 0 0 auto;
+  width: 412px;
+  height: 880px;
+  max-width: none;
+  margin: 0;
   padding: 0 11px 11px;
   border-radius: 34px;
   background: #20221f;
+  transform: scale(var(--pv-phone-scale, 1));
+  transform-origin: center center;
+  transition: none;
   box-shadow:
     0 28px 60px -22px rgba(32, 34, 31, 0.42),
     0 0 0 1px rgba(32, 34, 31, 0.2);
@@ -837,6 +844,13 @@ a {
   border: 0;
   background: #fff;
 }
+@media (min-width: 561px) {
+  .pv-stage[data-viewport='phone'] {
+    justify-content: center;
+    align-items: center;
+  }
+}
+
 @media (max-width: 1080px) {
   .header-inner nav {
     display: none;
@@ -947,11 +961,16 @@ a {
     border-radius: 0;
   }
   .pv-device[data-viewport='phone'] {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
     max-width: 100%;
+    margin: 0;
     padding: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+    transform: none;
   }
   .pv-device[data-viewport='phone'] .pv-bezel {
     display: none;

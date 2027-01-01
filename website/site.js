@@ -62,8 +62,8 @@ function updatePrompt() {
   promptDesign.textContent = name;
   promptDesignId.textContent = id;
   promptDesignStep.textContent =
-    `Open /admin/setup?design=${id}&catalog=${catalogMode()} on my storefront during setup ` +
-    `so ${name} is preselected in Design. Keep it selected when you finish.`;
+    `Open /admin/setup?design=${id}&catalog=${catalogMode()}&home=showcase on my storefront during setup ` +
+    `so ${name} is preselected in Design. Keep the featured storefront homepage and selected design when you finish.`;
   if (catalogMode() === "sample") {
     promptCatalogStep.textContent =
       "In /admin/setup, tick “Load the demo catalog” to add the standard 30 demo products. The preview items stay on the template site. Choose my currency in the wizard before finishing, because products lock the currency.";

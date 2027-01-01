@@ -8,28 +8,148 @@
       "price": 1800,
       "category": "Pantry Staples",
       "description": "Rounded, fragrant honey with a clean amber finish and soft floral notes. Drizzle over yogurt, whisk into dressings or stir into warm tea.",
-      "options": ["Wildflower", "Orange Blossom"]
+      "options": [
+        "Wildflower",
+        "Orange Blossom"
+      ],
+      "details": "Single-origin-style raw honey strained only, never heated above hive temperature; floral intensity varies naturally by harvest. 340 g net weight in a glass jar.",
+      "care": "Store at room temperature away from direct sunlight; crystallization is natural, so rest the open jar in warm water and stir to reliquefy. Not for infants under 12 months."
     },
     {
       "name": "Artisan Flaked Sea Salt",
       "price": 1400,
       "category": "Pantry Staples",
       "description": "Delicate, crisp crystals with a clean savoury snap. Scatter over roasted vegetables, grilled fish, eggs or dark chocolate just before serving.",
-      "options": ["Natural Flakes", "Oak-Smoked Flakes"]
+      "options": [
+        "Natural Flakes",
+        "Oak-Smoked Flakes"
+      ],
+      "details": "Hand-harvested sea salt flakes with a delicate crunch and clean mineral finish; unsprayed and free of anti-caking agents. 150 g box.",
+      "care": "Keep sealed in a dry cupboard away from steam. Sprinkle by hand at the end of cooking so the flakes stay crisp."
     },
     {
       "name": "Hand-Thrown Stoneware Bowl",
       "price": 4200,
       "category": "Kitchenware",
       "description": "A wide, gently curved serving bowl for salads, grains or shared sides. Its speckled glaze feels smooth in the hand and pairs easily with everyday plates.",
-      "options": ["Matte Oat Glaze", "Celadon Glaze"]
+      "options": [
+        "Matte Oat Glaze",
+        "Celadon Glaze"
+      ],
+      "details": "Wheel-thrown speckled stoneware with a food-safe satin glaze; approximately 24 cm diameter and 9 cm high, holding about 1.8 liters. Each piece has slight kiln variation.",
+      "care": "Dishwasher and microwave safe. Warm gradually to avoid thermal shock and avoid abrasive steel scourers."
     },
     {
       "name": "Oiled Walnut Serving Board",
       "price": 5600,
       "category": "Kitchenware",
       "description": "Rich walnut grain on a generous board for bread, cheese and sliced fruit. A carved juice groove helps keep counters tidy while you slice and serve.",
-      "options": ["Natural Oiled", "Dark Oil Finish"]
+      "options": [
+        "Natural Oiled",
+        "Dark Oil Finish"
+      ],
+      "details": "Solid American black walnut finished with food-grade mineral and tung oil; 40 x 28 x 2.2 cm with a routed juice groove and recessed handholds.",
+      "care": "Hand wash with warm soapy water and dry upright; never soak or put in a dishwasher. Re-oil with food-safe board oil when the grain looks dry."
+    },
+    {
+      "name": "Cold-Pressed Extra Virgin Olive Oil",
+      "price": 2400,
+      "category": "Pantry Staples",
+      "description": "Peppery, grassy olive oil pressed within hours of harvest, with green tomato and artichoke notes. Drizzle over soups, beans, salads and warm bread.",
+      "options": [
+        "500 ml Bottle",
+        "750 ml Bottle"
+      ],
+      "details": "Single-harvest extra virgin olive oil cold-extracted below 27 C from early-picked olives; acidity under 0.4 percent. Dark glass bottle protects against light.",
+      "care": "Store tightly capped in a cool, dark cupboard away from the stove. Best enjoyed within 6 months of opening."
+    },
+    {
+      "name": "Stoneware Pinch Salt Cellar",
+      "price": 2200,
+      "category": "Kitchenware",
+      "description": "A thumb-friendly little crock that keeps flaky salt right beside the hob. Wide mouth for easy pinching and a fitted lid for keeping steam out.",
+      "options": [
+        "Speckled Oat",
+        "Warm Charcoal"
+      ],
+      "details": "Hand-thrown stoneware crock with an unglazed exterior band and food-safe glazed interior; 9 cm wide, 7 cm high, holds about 200 ml of flakes.",
+      "care": "Dishwasher safe on the top rack. Wipe salt grains from the rim before closing the lid so it seats cleanly."
+    },
+    {
+      "name": "Bronze-Cut Spaghetti",
+      "price": 1100,
+      "category": "Pasta & Grains",
+      "description": "Slow-dried durum wheat spaghetti extruded through bronze dies for a rough surface that grips sauces. Cooks up chewy and full of wheat flavour.",
+      "options": [
+        "500g Pack",
+        "1 kg Pack"
+      ],
+      "details": "Made from 100 percent durum wheat semolina and water, extruded through bronze dies and dried slowly for 32 hours. Cook for 9 to 11 minutes in well-salted water.",
+      "care": "Keep in a cool, dry pantry in an airtight container once opened. Best within 18 months."
+    },
+    {
+      "name": "Carnaroli Risotto Rice",
+      "price": 1300,
+      "category": "Pasta & Grains",
+      "description": "Plump, starchy short-grain rice that holds its shape while releasing a silky creaminess. The dependable base for mushroom, saffron or vegetable risotto.",
+      "options": [
+        "500g Bag",
+        "1 kg Bag"
+      ],
+      "details": "Premium Italian Carnaroli superfino rice with high amylose content for a creamy texture and al dente bite; cooks in about 18 minutes. 500 g or 1 kg vacuum-sealed bag.",
+      "care": "Store sealed in a cool, dry place away from strong spices and odours. Use within 12 months of opening for best flavour."
+    },
+    {
+      "name": "Organic Rolled Oats",
+      "price": 950,
+      "category": "Pasta & Grains",
+      "description": "Creamy, nutty wholegrain oats rolled flat for quick cooking. Make a warming breakfast porridge, overnight oats or a crumbly fruit crisp topping.",
+      "options": [
+        "750g Bag",
+        "1.5 kg Bag"
+      ],
+      "details": "Whole oat groats steamed and rolled thick for a hearty texture and 10 g of fibre per 50 g serving; certified organic. Cooks on the hob in 5 minutes.",
+      "care": "Reseal the bag or transfer to an airtight tin after opening and keep in a dry cupboard; use within 6 months."
+    },
+    {
+      "name": "Seville Orange Marmalade",
+      "price": 1200,
+      "category": "Preserves & Spreads",
+      "description": "Bittersweet Seville oranges cooked in small copper pans with plenty of suspended peel. Bright, gently bitter and classic on hot buttered toast.",
+      "options": [
+        "250g Jar",
+        "450g Jar"
+      ],
+      "details": "Traditional open-pan marmalade made with 35 g of Seville oranges per 100 g and natural citrus pectin; soft-set with fine shreds of peel.",
+      "care": "Keep in a cool, dry cupboard before opening; refrigerate after opening and use a clean, dry spoon within 4 weeks."
+    },
+    {
+      "name": "Stone-Ground Almond Butter",
+      "price": 1450,
+      "category": "Preserves & Spreads",
+      "description": "Slow-roasted almonds stone-milled to a velvety, spoonable butter with a hint of natural sweetness. Stir into porridge, blend into dressings or spread on apple slices.",
+      "options": [
+        "250g Jar",
+        "500g Jar"
+      ],
+      "details": "Single ingredient: dry-roasted whole almonds with no added sugar, palm oil, salt or emulsifiers. Naturally smooth texture with fine almond flecks.",
+      "care": "Natural oil separation is normal; stir thoroughly after opening. Store in a cool cupboard or refrigerate for a firmer texture and use within 8 weeks."
+    },
+    {
+      "name": "Amber Pure Maple Syrup",
+      "price": 1650,
+      "category": "Preserves & Spreads",
+      "description": "Rich amber maple syrup with warm caramel and vanilla notes. Pour generously over pancakes, whisk into vinaigrettes or glaze roasted carrots and squash.",
+      "options": [
+        "250 ml Bottle",
+        "500 ml Bottle"
+      ],
+      "details": "100 percent pure maple sap boiled down without additives or artificial flavouring; Amber Rich grade with a deep, rounded flavour.",
+      "care": "Store unopened in a cool, dark cupboard and refrigerate after opening. Keeps for up to a year refrigerated; freeze to extend further."
     }
+  ],
+  "artExtra": [
+    "Editorial food photography in one four-quadrant 2x2 grid on warm travertine, brushed oak and muted olive-linen backgrounds with soft directional window light and gentle natural shadows: upper left a clear glass bottle of golden-green extra virgin olive oil beside a small dish of olives on warm travertine; upper right a speckled stoneware salt cellar with a tiny olivewood spoon and flaky sea salt on brushed oak; lower left a neat nest of bronze-cut dried spaghetti with golden durum wheat stalks on muted olive linen; lower right a shallow cream ceramic bowl of short-grain Carnaroli rice with a small wooden scoop on warm travertine; no people, text or logos",
+    "Editorial food photography in one four-quadrant 2x2 grid on warm travertine, brushed oak and muted olive-linen backgrounds with soft directional window light and gentle natural shadows: upper left a clear glass storage jar of rolled oats beside a small wooden bowl of loose oats on brushed oak; upper right an open glass jar of glossy amber orange marmalade with a wooden spoon and orange peel curls on warm travertine; lower left a glass jar of smooth creamy almond butter beside scattered roasted almonds on muted olive linen; lower right a clear glass bottle of rich amber maple syrup beside a tiny stoneware pitcher on warm travertine; no people, text or logos"
   ]
 }

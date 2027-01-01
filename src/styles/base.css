@@ -374,3 +374,53 @@
   border-radius: 0.375rem;
   margin: 1.5rem auto;
 }
+
+/* Opt-in product description sections (`## + Title` in a product body).
+   Native <details>/<summary> handles keyboard toggling and announced state;
+   the marker is restyled only, never faked with ARIA. Scoped to .product-disclosure
+   inside .markdown-content so ordinary headings and prose stay untouched. */
+.markdown-content .product-disclosure {
+  border-bottom: 1px solid var(--color-line, #e5e5e5);
+}
+.markdown-content .product-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0.875rem 0;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+.markdown-content .product-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.markdown-content .product-disclosure > summary::marker {
+  content: '';
+}
+.markdown-content .product-disclosure > summary::after {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+.markdown-content .product-disclosure[open] > summary::after {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+.markdown-content .product-disclosure > summary:focus-visible {
+  border-radius: 0.25rem;
+}
+.markdown-content .product-disclosure h3 {
+  margin: 1rem 0 0.375rem;
+}
+.markdown-content .product-disclosure > :not(summary):last-child {
+  margin-bottom: 1rem;
+}
